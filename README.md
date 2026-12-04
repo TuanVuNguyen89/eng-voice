@@ -1,24 +1,96 @@
-# Speak English with Sao
+<div align="center">
 
-Web app để luyện nói tiếng Anh bằng giọng nói. Bạn trò chuyện với **Sao** (nhân vật robot-sao có nón lá), Sao trả lời bằng giọng nói, chấm lỗi ngữ pháp và gợi ý phát âm. Giao diện và thông báo đều bằng tiếng Anh.
+# 🌟 Speak English with Sao
 
-Tính năng chính:
-- **Chat**: nói hoặc gõ, Sao trả lời theo 29 chủ đề, mỗi chủ đề có nhiều câu mở đầu ngẫu nhiên.
-- **Practice**: đọc câu mẫu, so khớp từng từ với những gì micro nghe được.
-- **Fix mistakes**: luyện lại các câu bạn nói sai và các từ hay phát âm sai.
-- **History**: xem lại các cuộc trò chuyện có lượt nói, nghe lại file ghi âm.
+**Web app luyện nói tiếng Anh bằng giọng nói, có AI chấm lỗi ngữ pháp và gợi ý phát âm.**
+
+[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+
+[Production](https://eng.ntuanvu89.id.vn) · [Hướng dẫn triển khai](DEPLOY.md) · [Báo lỗi](https://github.com/TuanVuNguyen89/eng-voice/issues)
+
+</div>
 
 ---
 
-## 1. Yêu cầu
+## Mục lục
 
-- **Docker Desktop** (có `docker compose`). Đây là cách chạy đơn giản nhất.
-- **Node.js 22+** và **npm**: chỉ cần khi phát triển frontend.
-- **Python 3.12+**: chỉ cần khi chạy backend trực tiếp trên máy (không qua Docker).
-- **Chrome hoặc Edge**: Firefox và Safari không hỗ trợ nhận giọng nói đầy đủ.
-- Git.
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Công nghệ](#công-nghệ)
+- [Kiến trúc](#kiến-trúc)
+- [Bắt đầu nhanh](#bắt-đầu-nhanh)
+- [Phát triển local](#phát-triển-local)
+- [Cấu hình](#cấu-hình)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [API](#api)
+- [Quy ước đóng góp](#quy-ước-đóng-góp)
+- [Kiểm thử](#kiểm-thử)
+- [Xử lý sự cố](#xử-lý-sự-cố)
+- [Triển khai](#triển-khai)
+- [Giấy phép](#giấy-phép)
 
-## 2. Chạy nhanh bằng Docker
+## Giới thiệu
+
+Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. Sao trả lời bằng giọng nói, chấm lỗi ngữ pháp trong câu bạn vừa nói và gợi ý cách phát âm. Toàn bộ giao diện và thông báo dùng tiếng Anh.
+
+Nhận giọng nói (STT) và đọc câu trả lời (TTS) chạy ngay trong trình duyệt qua **Web Speech API**. Backend chỉ lưu dữ liệu và gọi model ngôn ngữ, nên không cần dịch vụ giọng nói trả phí.
+
+## Tính năng
+
+| Tab | Mô tả |
+|---|---|
+| **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. |
+| **Practice** | Đọc câu mẫu, app so khớp từng từ với những gì micro nghe được. |
+| **Fix mistakes** | Luyện lại các câu bạn đã nói sai và các cặp âm hay phát âm nhầm. |
+| **History** | Xem lại các cuộc trò chuyện có lượt nói và nghe lại file ghi âm. |
+
+Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi.
+
+## Công nghệ
+
+| Lớp | Công nghệ |
+|---|---|
+| Frontend | React 18, Vite 5, Web Speech API, MediaRecorder |
+| Backend | FastAPI, SQLAlchemy 2, Uvicorn, httpx |
+| Cơ sở dữ liệu | PostgreSQL 16 |
+| Lưu file ghi âm | MinIO (S3-compatible) |
+| AI | Mọi endpoint tương thích OpenAI `/chat/completions` (mặc định `gpt-4o-mini`) |
+| Hạ tầng | Docker Compose, nginx, GitHub Actions, Docker Hub |
+
+## Kiến trúc
+
+```
+Trình duyệt (React + Web Speech API)
+        │  /api/*
+        ▼
+nginx (container frontend, :80) ──► FastAPI backend (:8000)
+                                        ├──► PostgreSQL   (users, sessions, messages)
+                                        ├──► MinIO        (file ghi âm)
+                                        └──► LLM API      (OpenAI-compatible)
+```
+
+- Xác thực bằng **HTTP Basic**, mật khẩu băm **PBKDF2**.
+- API key của LLM chỉ nằm ở backend. Trình duyệt không bao giờ nhận được key.
+- Bảng database được tạo bằng `create_all` khi backend khởi động.
+
+## Bắt đầu nhanh
+
+### Yêu cầu
+
+| Công cụ | Phiên bản | Khi nào cần |
+|---|---|---|
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | có `docker compose` | Luôn cần |
+| [Git](https://git-scm.com/) | bất kỳ | Luôn cần |
+| Chrome hoặc Edge | mới nhất | Firefox và Safari không hỗ trợ đầy đủ nhận giọng nói |
+| [Node.js](https://nodejs.org/) + npm | 22+ | Chỉ khi phát triển frontend |
+| [Python](https://www.python.org/) | 3.12+ | Chỉ khi chạy backend ngoài Docker |
+
+### Chạy bằng Docker
 
 ```bash
 git clone https://github.com/TuanVuNguyen89/eng-voice.git
@@ -27,24 +99,23 @@ cp .env.example .env          # Windows PowerShell: copy .env.example .env
 docker compose up -d --build
 ```
 
-Mở **http://localhost:8080**, tạo tài khoản và thử.
+Mở **<http://localhost:8080>**, tạo tài khoản và bắt đầu nói. Lần build đầu mất vài phút.
 
-Lần đầu build mất vài phút. Các lệnh hữu ích:
+Muốn bật AI chấm lỗi, điền `OPENAI_API_KEY` trong `.env` (xem [Cấu hình](#cấu-hình)) rồi chạy lại `docker compose up -d`.
+
+### Lệnh thường dùng
 
 ```bash
-docker compose ps                      # trạng thái các container
-docker compose logs -f backend         # log backend
-docker compose down                    # dừng (giữ dữ liệu)
-docker compose down -v                 # dừng và XOÁ dữ liệu database + ghi âm
+docker compose ps                  # trạng thái các container
+docker compose logs -f backend     # xem log backend
+docker compose up -d --build       # build lại sau khi sửa code
+docker compose down                # dừng, giữ dữ liệu
+docker compose down -v             # dừng và XOÁ database + file ghi âm
 ```
 
-Sau khi sửa code backend hoặc frontend, chạy lại `docker compose up -d --build`.
+## Phát triển local
 
-Bạn có thể bỏ qua API key: app vẫn chạy, Sao chỉ hỏi theo kịch bản và không chấm lỗi. Xem mục 4 để bật AI.
-
-## 3. Phát triển từng phần (nhanh hơn để debug)
-
-Chạy PostgreSQL và MinIO bằng Docker, còn backend và frontend chạy trên máy. Dev compose đã mở các port `127.0.0.1` cho việc này.
+Chạy backend và frontend trực tiếp trên máy giúp hot reload và debug nhanh hơn. PostgreSQL và MinIO vẫn chạy bằng Docker (dev compose đã mở port trên `127.0.0.1`).
 
 ```bash
 docker compose up -d postgres minio
@@ -55,23 +126,21 @@ docker compose up -d postgres minio
 ```bash
 cd backend
 python -m venv .venv
-# macOS/Linux:  source .venv/bin/activate
-# Windows:      .venv\Scripts\activate
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-Đặt biến môi trường rồi chạy (ví dụ trên PowerShell dùng `$env:NAME="..."`):
-
-```bash
 export DATABASE_URL="postgresql+psycopg://speak:speak_dev_pw@localhost:5432/speak"
 export MINIO_ENDPOINT="localhost:9000"
 export MINIO_ACCESS_KEY="minioadmin"
 export MINIO_SECRET_KEY="minioadmin123"
-export OPENAI_API_KEY="..."            # bỏ trống nếu chưa có
+export OPENAI_API_KEY="..."          # bỏ trống để chạy chế độ offline
+
 uvicorn app.main:app --reload --port 8000
 ```
 
-Kiểm tra: http://localhost:8000/docs (Swagger) và http://localhost:8000/api/health.
+> Trên PowerShell, đặt biến bằng `$env:NAME="..."`.
+
+Kiểm tra tại <http://localhost:8000/docs> (Swagger UI) và <http://localhost:8000/api/health>.
 
 ### Frontend (React + Vite)
 
@@ -81,84 +150,153 @@ npm install
 npm run dev
 ```
 
-Mở **http://localhost:5173**. Vite tự chuyển các request `/api` sang `localhost:8000`.
+Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http://localhost:8000`.
 
-## 4. Cấu hình
+| Lệnh | Mô tả |
+|---|---|
+| `npm run dev` | Dev server có hot reload |
+| `npm run build` | Build production vào `dist/` |
+| `npm run preview` | Chạy thử bản build |
 
-Mọi cấu hình nằm trong file `.env` ở thư mục gốc (không commit file này).
+### Port dùng khi phát triển
 
-| Biến | Ý nghĩa | Mặc định |
+| Dịch vụ | Địa chỉ |
+|---|---|
+| Web (Docker) | <http://localhost:8080> |
+| Frontend (Vite) | <http://localhost:5173> |
+| Backend API | <http://localhost:8000> |
+| PostgreSQL | `localhost:5432` |
+| MinIO API | `localhost:9000` |
+| MinIO Console | <http://localhost:9001> |
+
+## Cấu hình
+
+Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env.example`. File này đã được git ignore, **không commit**.
+
+| Biến | Mô tả | Mặc định |
 |---|---|---|
-| `OPENAI_API_KEY` | Key của endpoint OpenAI-compatible. Bỏ trống để tắt AI | (trống) |
-| `OPENAI_BASE_URL` | URL gốc của API, ví dụ `https://api.openai.com/v1` | `https://api.openai.com/v1` |
+| `OPENAI_API_KEY` | Key của endpoint OpenAI-compatible. Bỏ trống để chạy offline | *(trống)* |
+| `OPENAI_BASE_URL` | URL gốc của API | `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | Tên model | `gpt-4o-mini` |
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL | `speak_dev_pw` |
-| `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | Tài khoản MinIO (lưu file ghi âm) | `minioadmin` / `minioadmin123` |
-| `APP_PORT` | Port cho web trên máy bạn | `8080` |
+| `MINIO_ROOT_USER` | Tài khoản MinIO | `minioadmin` |
+| `MINIO_ROOT_PASSWORD` | Mật khẩu MinIO | `minioadmin123` |
+| `MINIO_BUCKET` | Bucket lưu file ghi âm | `speak-audio` |
+| `APP_PORT` | Port web trên máy bạn | `8080` |
+| `IMAGE_NAMESPACE` | Username Docker Hub chứa image (chỉ dùng cho `docker-compose.prod.yml`) | — |
 
-Khoá API chỉ nằm ở backend. Trình duyệt không bao giờ nhận được key.
+> 💡 Muốn dùng model chạy local (Ollama, llama.cpp, LM Studio…), đặt `OPENAI_BASE_URL` về endpoint OpenAI-compatible của server đó.
 
-Muốn dùng model chạy offline (Ollama, llama.cpp…) thì đặt `OPENAI_BASE_URL` về endpoint OpenAI-compatible của máy đó.
-
-## 5. Cấu trúc thư mục
+## Cấu trúc thư mục
 
 ```
-backend/
-  app/
-    main.py        # toàn bộ API endpoints
-    auth.py        # đăng ký, đăng nhập HTTP Basic, băm mật khẩu PBKDF2
-    llm.py         # gọi model chấm lỗi, prompt
-    db.py          # kết nối PostgreSQL, tạo bảng khi khởi động
-    models.py      # User, Session, Message
-    storage.py     # MinIO: lưu và đọc file ghi âm
-    topics.json    # 29 chủ đề (SINH RA từ samples_src.py, đừng sửa tay)
-  samples_src.py   # NGUỒN câu luyện, câu mở đầu, ghi chú phát âm
-  scripts/build_topics.py   # sinh lại topics.json từ samples_src.py
-frontend/
-  src/
-    App.jsx                 # khung app, tab, sidebar
-    api.js                  # mọi lệnh gọi API
-    speech.js               # TTS, nhận giọng nói, bộ lắng nghe theo lượt
-    drills.js               # cặp âm dễ nhầm có sẵn
-    components/
-      ChatView.jsx          # màn hình trò chuyện
-      PracticeView.jsx      # luyện câu
-      DrillView.jsx         # sửa lỗi
-      HistoryView.jsx       # lịch sử
-      Mascot.jsx            # nhân vật Sao (SVG)
-  scripts/make_og.py        # vẽ ảnh preview mạng xã hội (public/og-image.png)
-deploy/                     # agent chạy trên VPS và cấu hình nginx
-docker-compose.yml          # môi trường dev
-docker-compose.prod.yml     # môi trường production (dùng image trên Docker Hub)
-DEPLOY.md                   # hướng dẫn triển khai
+eng-voice/
+├── backend/
+│   ├── app/
+│   │   ├── main.py            # toàn bộ API endpoint
+│   │   ├── auth.py            # đăng ký, đăng nhập HTTP Basic, băm PBKDF2
+│   │   ├── config.py          # đọc biến môi trường
+│   │   ├── llm.py             # prompt và gọi model chấm lỗi
+│   │   ├── db.py              # kết nối PostgreSQL, tạo bảng khi khởi động
+│   │   ├── models.py          # User, Session, Message
+│   │   ├── storage.py         # MinIO: lưu và đọc file ghi âm
+│   │   └── topics.json        # 29 chủ đề (SINH TỰ ĐỘNG, đừng sửa tay)
+│   ├── samples_src.py         # NGUỒN câu luyện, câu mở đầu, ghi chú phát âm
+│   └── scripts/
+│       └── build_topics.py    # sinh lại topics.json từ samples_src.py
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx            # khung app, tab, sidebar
+│   │   ├── api.js             # mọi lệnh gọi API
+│   │   ├── speech.js          # TTS, nhận giọng nói theo lượt
+│   │   ├── drills.js          # các cặp âm dễ nhầm
+│   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
+│   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
+│   └── nginx.conf             # phục vụ SPA và proxy /api
+├── deploy/                    # agent chạy trên VPS và cấu hình nginx
+├── .github/workflows/         # CI build và push image lên Docker Hub
+├── docker-compose.yml         # môi trường dev
+├── docker-compose.prod.yml    # môi trường production
+└── DEPLOY.md                  # hướng dẫn triển khai
 ```
 
-## 6. Quy ước khi làm việc
+## API
 
-- **Sửa câu luyện**: sửa `backend/samples_src.py`, rồi chạy `python backend/scripts/build_topics.py`. Không sửa `topics.json` bằng tay.
-- **Ngôn ngữ**: UI, thông báo lỗi và ghi chú phát âm đều bằng tiếng Anh. Comment trong code có thể tiếng Việt hoặc tiếng Anh.
-- **Line endings**: repo dùng LF (đã có `.gitattributes`). Đừng commit file CRLF. Đặc biệt `deploy/vps-agent.sh` phải là LF, vì bash trên VPS sẽ lỗi nếu có `\r`.
-- **Không commit secret**: `.env`, key, token đều đã nằm trong `.gitignore`. Kiểm tra `git status` trước khi commit.
-- **Thay đổi schema database**: bảng được tạo bằng `create_all` khi khởi động. Thay đổi cột của bảng đã tồn tại cần viết migration thủ công (xem `db.py` làm mẫu).
-- **Push lên `main`** sẽ kích hoạt CI build image. VPS tự deploy trong vòng 1 phút sau khi image sẵn sàng.
+Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các endpoint đều yêu cầu header `Authorization: Basic`. Tài liệu đầy đủ ở `/docs` (Swagger) khi chạy backend.
 
-## 7. Kiểm tra nhanh
+| Method | Endpoint | Mô tả |
+|---|---|---|
+| `GET` | `/api/health` | Health check, trả `{"ok": true}` |
+| `POST` | `/api/auth/register` | Tạo tài khoản |
+| `POST` | `/api/auth/login` | Kiểm tra thông tin đăng nhập |
+| `GET` | `/api/config` | Trả `{"ai_enabled": bool}` (không lộ tên model) |
+| `GET` | `/api/topics` | Danh sách chủ đề |
+| `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
+| `GET` | `/api/sessions` | Danh sách cuộc trò chuyện |
+| `POST` | `/api/sessions` | Tạo cuộc trò chuyện mới |
+| `GET` | `/api/sessions/{id}` | Chi tiết một cuộc trò chuyện |
+| `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
+| `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện |
+| `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn), nhận câu trả lời và nhận xét |
+| `GET` | `/api/audio/{key}` | Tải file ghi âm (chỉ chủ sở hữu) |
+
+## Quy ước đóng góp
+
+### Quy trình
+
+1. Tạo branch từ `main`.
+2. Commit nhỏ, message mô tả rõ thay đổi.
+3. Mở Pull Request vào `main`.
+
+> ⚠️ Merge vào `main` sẽ kích hoạt CI build image, và VPS **tự deploy** trong khoảng 1 phút sau khi image sẵn sàng.
+
+### Quy tắc
+
+- **Sửa nội dung luyện tập**: chỉ sửa `backend/samples_src.py`, sau đó chạy:
+  ```bash
+  python backend/scripts/build_topics.py
+  ```
+  Không sửa `topics.json` bằng tay.
+- **Ngôn ngữ**: UI, thông báo lỗi và ghi chú phát âm bằng tiếng Anh. Comment trong code có thể dùng tiếng Việt hoặc tiếng Anh.
+- **Line endings**: repo dùng LF (đã cấu hình `.gitattributes`). `deploy/vps-agent.sh` bắt buộc là LF, vì bash trên VPS lỗi nếu có `\r`.
+- **Secret**: không commit `.env`, key hay token. Kiểm tra `git status` trước mỗi lần commit.
+- **Thay đổi schema**: `create_all` chỉ tạo bảng mới. Thêm hoặc sửa cột của bảng đã tồn tại cần viết migration thủ công (tham khảo `backend/app/db.py`).
+
+## Kiểm thử
+
+Dự án hiện **chưa có bộ test tự động**. Trước khi mở PR, kiểm tra bằng tay:
 
 ```bash
-curl http://localhost:8080/api/health        # {"ok":true}
+curl http://localhost:8080/api/health    # {"ok":true}
 ```
 
-Hiện chưa có bộ test tự động. Kiểm tra bằng tay: đăng ký, chat một lượt bằng chữ, mở Practice và Fix mistakes, rồi mở History.
+- [ ] Đăng ký tài khoản mới và đăng nhập
+- [ ] Chat một lượt bằng chữ và một lượt bằng giọng nói
+- [ ] Mở tab Practice và Fix mistakes
+- [ ] Mở History và nghe lại file ghi âm
 
-## 8. Lỗi thường gặp
+## Xử lý sự cố
 
-- **Micro không hoạt động**: dùng Chrome hoặc Edge, mở qua `localhost` hoặc `https`, và cho phép micro khi trình duyệt hỏi.
-- **Bot không trả lời, chỉ thấy "Sao is replying..."**: kiểm tra `OPENAI_API_KEY` và `OPENAI_BASE_URL`. Lỗi API hiện ngay trong khung chat. Xem log: `docker compose logs backend`.
-- **Port 8080 đã bận**: đổi `APP_PORT` trong `.env`.
-- **Không tải được ảnh preview trên mạng xã hội**: thẻ `og:image` trỏ tới domain production. Ở local điều này là bình thường.
-- **Sửa code nhưng trang không đổi**: với Docker, chạy lại `docker compose up -d --build`. Với `npm run dev`, tải lại trang.
-- **`/api` trả 401**: phiên đăng nhập đã hết hạn, đăng nhập lại.
+| Triệu chứng | Cách xử lý |
+|---|---|
+| Micro không hoạt động | Dùng Chrome hoặc Edge, mở qua `localhost` hoặc `https`, cho phép micro khi trình duyệt hỏi |
+| Chỉ thấy *"Sao is replying..."* rồi không có trả lời | Kiểm tra `OPENAI_API_KEY` và `OPENAI_BASE_URL`. Lỗi API hiện ngay trong khung chat. Xem `docker compose logs backend` |
+| Port 8080 đã bị chiếm | Đổi `APP_PORT` trong `.env` |
+| Sửa code nhưng trang không đổi | Docker: `docker compose up -d --build`. Vite: tải lại trang |
+| `/api` trả `401` | Phiên đăng nhập hết hạn, đăng nhập lại |
+| Ảnh preview mạng xã hội không hiện ở local | Bình thường: thẻ `og:image` trỏ tới domain production |
 
-## 9. Triển khai
+## Triển khai
 
-Xem [DEPLOY.md](DEPLOY.md) để biết luồng CI/CD, cài agent trên VPS, và cấu hình nginx và Cloudflare.
+Production chạy trên VPS, tự cập nhật theo luồng:
+
+```
+push main → GitHub Actions build image → Docker Hub
+          → cron trên VPS phát hiện commit mới → compose pull + up -d → health check
+```
+
+Chi tiết cài đặt Docker Hub, GitHub secrets, agent trên VPS, nginx và Cloudflare: xem **[DEPLOY.md](DEPLOY.md)**.
+
+## Giấy phép
+
+Repo hiện chưa có file giấy phép. Mọi quyền thuộc về tác giả cho đến khi một giấy phép được thêm vào.
