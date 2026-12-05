@@ -30,6 +30,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [topicFilter, setTopicFilter] = useState('');
+  const [deletions, setDeletions] = useState(0); // reloads the progress card after a delete
 
   const refresh = () =>
     listSessions()
@@ -78,6 +79,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     try {
       await deleteSession(id);
       if (detail && detail.id === id) setDetail(null);
+      setDeletions((n) => n + 1);
       refresh();
     } catch (e) {
       setError(e.message);
@@ -136,7 +138,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
 
   return (
     <div className="history">
-      <ProgressCard />
+      <ProgressCard refreshKey={deletions} />
 
       <div className="history-top">
         <h3 className="display">Conversations</h3>

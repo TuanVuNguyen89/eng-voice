@@ -4,14 +4,25 @@ import { getProgress } from '../api';
 const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', opts);
 
 // Streak, today's turns, recent score, and a 14-day bar chart of turns per day.
-export default function ProgressCard() {
+// Bump refreshKey to reload, e.g. after a conversation is deleted.
+export default function ProgressCard({ refreshKey = 0 }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [hover, setHover] = useState(null); // index of the hovered day
 
   useEffect(() => {
-    getProgress().then(setData).catch((e) => setError(e.message));
-  }, []);
+    let cancelled = false;
+    getProgress()
+      .then((d) => {
+        if (cancelled) return;
+        setData(d);
+        setError('');
+      })
+      .catch((e) => !cancelled && setError(e.message));
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
 
   if (error) return <div className="status err">Could not load your progress: {error}</div>;
   if (!data) return <div className="progress-card muted">Loading your progress...</div>;
