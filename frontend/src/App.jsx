@@ -7,6 +7,10 @@ import PracticeView from './components/PracticeView';
 import HistoryView from './components/HistoryView';
 import DrillView from './components/DrillView';
 import Mascot from './components/Mascot';
+import Modal from './components/Modal';
+import TopicPicker from './components/TopicPicker';
+import SettingsDialog from './components/SettingsDialog';
+import ConfirmDialog from './components/ConfirmDialog';
 
 const AUTH_KEY = 'speakbot.auth';
 const PREFS_KEY = 'speakbot.prefs.v2';
@@ -60,7 +64,16 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (checking) return <div className="auth"><p className="muted">Checking sign-in...</p></div>;
+  if (checking) {
+    return (
+      <div className="auth">
+        <div className="auth-loading" role="status">
+          <Mascot mood="thinking" size={96} />
+          <p className="muted">Checking sign-in...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!auth) {
     return (
@@ -83,8 +96,13 @@ function Workspace({ username, onLogout }) {
   const [voices, setVoices] = useState([]);
   const [tab, setTab] = useState('chat');
   const [sessionId, setSessionId] = useState(null);
+  const [chatTopicId, setChatTopicId] = useState(null); // topic of the open conversation
+  const [chatHasTurns, setChatHasTurns] = useState(false);
   const [fresh, setFresh] = useState(false);
   const [error, setError] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [pendingTopic, setPendingTopic] = useState(null); // waiting for "switch topic?" confirmation
 
   const update = (patch) => setPrefs((p) => {
     const next = { ...p, ...patch };
@@ -120,11 +138,12 @@ function Workspace({ username, onLogout }) {
 
   async function newChat(topicId) {
     setError('');
-    const previous = sessionId;
-    discardIfEmpty(previous);
+    discardIfEmpty(sessionId);
     try {
       const s = await createSession(topicId);
       setSessionId(s.id);
+      setChatTopicId(topicId);
+      setChatHasTurns(false);
       setFresh(true);
       setTab('chat');
     } catch (e) {
@@ -132,94 +151,107 @@ function Workspace({ username, onLogout }) {
     }
   }
 
-  function pickTopic(topicId) {
+  function switchChatTopic(topicId) {
     update({ topicId });
     newChat(topicId);
   }
 
-  function openSession(id) {
+  // In Chat, a new topic means a new conversation: ask first if the learner has already spoken.
+  // In Practice, it only changes the practice sentences.
+  function pickTopic(topicId) {
+    setSheetOpen(false);
+    if (tab !== 'chat') {
+      update({ topicId });
+      return;
+    }
+    if (topicId === chatTopicId) return;
+    if (chatHasTurns) setPendingTopic(topicId);
+    else switchChatTopic(topicId);
+  }
+
+  function openSession(id, topicId) {
+    if (id !== sessionId) discardIfEmpty(sessionId);
     setSessionId(id);
+    setChatTopicId(topicId);
+    setChatHasTurns(true);
     setFresh(false);
     setTab('chat');
   }
 
-  const topic = topics.find((t) => t.id === prefs.topicId) || topics[0];
+  const findTopic = (id) => topics.find((t) => t.id === id) || topics[0];
+  const chatTopic = findTopic(chatTopicId);
+  const practiceTopic = findTopic(prefs.topicId);
+  const showTopics = tab === 'chat' || tab === 'practice';
+  const barTopic = tab === 'chat' ? chatTopic : practiceTopic;
+  const pending = pendingTopic && findTopic(pendingTopic);
 
   return (
-    <div className="app">
+    <div className={`app tab-${tab}`}>
       <header>
         <div className="brand">
           <Mascot size={44} />
-          <h1 className="display">Speak English with Sao</h1>
+          <h1 className="display"><span className="brand-full">Speak English with </span>Sao</h1>
         </div>
-        <nav className="tabs">
-          <button type="button" className={tab === 'chat' ? 'tab active' : 'tab'} onClick={() => setTab('chat')}>Chat</button>
-          <button type="button" className={tab === 'practice' ? 'tab active' : 'tab'} onClick={() => setTab('practice')}>Practice</button>
-          <button type="button" className={tab === 'drill' ? 'tab active' : 'tab'} onClick={() => setTab('drill')}>Fix mistakes</button>
-          <button type="button" className={tab === 'history' ? 'tab active' : 'tab'} onClick={() => setTab('history')}>History</button>
+        <nav className="tabs" aria-label="Main">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={tab === t.id ? 'tab active' : 'tab'}
+              aria-current={tab === t.id ? 'page' : undefined}
+              onClick={() => setTab(t.id)}
+            >
+              <span className="tab-icon" aria-hidden="true">{t.icon}</span>
+              <span className="tab-label">{t.label}</span>
+            </button>
+          ))}
         </nav>
         <div className="account">
-          <span className="muted">{username}</span>
-          <button type="button" className="ghost" onClick={onLogout}>Log out</button>
+          <span className="muted desktop-only">{username}</span>
+          <button type="button" className="ghost" onClick={() => setSettingsOpen(true)} aria-haspopup="dialog" aria-label="Settings">
+            <span aria-hidden="true">⚙️<span className="desktop-only"> Settings</span></span>
+          </button>
+          <button type="button" className="ghost desktop-only" onClick={onLogout}>Log out</button>
         </div>
       </header>
 
-      <main className="layout">
-        <aside className="panel">
-          <section>
-            <h2>Topics</h2>
-            <div className="topics">
-              {topics.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`topic ${topic && topic.id === t.id ? 'active' : ''}`}
-                  onClick={() => pickTopic(t.id)}
-                >
-                  <span>{t.icon}</span> {t.name}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <h2>Voice</h2>
-            <select value={prefs.voiceName} onChange={(e) => update({ voiceName: e.target.value })} aria-label="Choose voice">
-              <option value="">Browser default voice</option>
-              {voices.map((v) => (
-                <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
-              ))}
-            </select>
-            <label className="field">
-              Speed: {Number(prefs.rate).toFixed(2)}
-              <input type="range" min="0.6" max="1.3" step="0.05" value={prefs.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={prefs.autoListen} onChange={(e) => update({ autoListen: e.target.checked })} />
-              Listen automatically after Sao speaks
-            </label>
-          </section>
-
-          <section>
-            <h2>AI</h2>
-            <p className="muted">
-              {config === null ? 'Checking...' : config.ai_enabled
-                ? 'Sao checks your grammar and pronunciation.'
-                : 'Sao is using scripted questions, no grading yet.'}
-            </p>
-          </section>
-        </aside>
+      <main className={`layout ${showTopics ? '' : 'solo'}`}>
+        {showTopics && (
+          <aside className="panel topics-panel" aria-label="Topics">
+            <h2>{tab === 'chat' ? 'Talk about' : 'Practice topic'}</h2>
+            <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+          </aside>
+        )}
 
         <section className="main">
-          {error && <div className="status err">{error}</div>}
+          {error && <div className="status err" role="alert">{error}</div>}
 
-          {tab === 'chat' && topic && sessionId && (
+          {showTopics && barTopic && (
+            <div className="topic-bar">
+              <button type="button" className="ghost topic-switch" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>
+                <span aria-hidden="true">{barTopic.icon}</span> {barTopic.name} <span aria-hidden="true">▾</span>
+                <span className="sr-only">, change topic</span>
+              </button>
+              <span className="topic-label display">
+                <span aria-hidden="true">{barTopic.icon}</span> {barTopic.name}
+              </span>
+              {tab === 'chat' && sessionId && (
+                <button type="button" className="ghost new-chat" onClick={() => newChat(chatTopic.id)}>
+                  <span aria-hidden="true">＋</span> New<span className="desktop-only"> conversation</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {tab === 'chat' && chatTopic && sessionId && (
             <>
               <div className="topic-info">
-                <div>Topic: {topic.icon} {topic.name}. Suggested words:</div>
+                <div className="desktop-only">Suggested words (tap to hear):</div>
                 <div className="chips">
-                  {topic.words.map((w) => (
-                    <button key={w} type="button" className="chip" onClick={() => speakWord(w)}>{w}</button>
+                  {chatTopic.words.map((w) => (
+                    <button key={w} type="button" className="chip" aria-label={`Listen to "${w}"`} onClick={() => speakWord(w)}>
+                      <span aria-hidden="true">🔊</span> {w}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -230,14 +262,15 @@ function Workspace({ username, onLogout }) {
                 voiceName={prefs.voiceName}
                 rate={prefs.rate}
                 autoListen={prefs.autoListen}
+                onHasTurns={setChatHasTurns}
               />
             </>
           )}
 
           {tab === 'practice' && (
             <PracticeView
-              key={topic ? topic.id : 'none'}
-              topic={topic}
+              key={practiceTopic ? practiceTopic.id : 'none'}
+              topic={practiceTopic}
               voiceName={prefs.voiceName}
               rate={prefs.rate}
             />
@@ -252,9 +285,45 @@ function Workspace({ username, onLogout }) {
           )}
         </section>
       </main>
+
+      <Modal open={sheetOpen} onClose={() => setSheetOpen(false)} title={tab === 'chat' ? 'Talk about' : 'Practice topic'} variant="sheet">
+        <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+      </Modal>
+
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        prefs={prefs}
+        update={update}
+        voices={voices}
+        config={config}
+        username={username}
+        onLogout={onLogout}
+      />
+
+      <ConfirmDialog
+        open={!!pending}
+        title={pending ? `Switch to ${pending.name}?` : ''}
+        message="This starts a new conversation. The current one is saved in History, so you can continue it later."
+        confirmLabel="Start new conversation"
+        cancelLabel="Keep talking"
+        onConfirm={() => {
+          const id = pendingTopic;
+          setPendingTopic(null);
+          switchChatTopic(id);
+        }}
+        onCancel={() => setPendingTopic(null)}
+      />
     </div>
   );
 }
+
+const TABS = [
+  { id: 'chat', label: 'Chat', icon: '💬' },
+  { id: 'practice', label: 'Practice', icon: '🎯' },
+  { id: 'drill', label: 'Fix mistakes', icon: '🛠️' },
+  { id: 'history', label: 'History', icon: '📜' },
+];
 
 const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: true };
 
