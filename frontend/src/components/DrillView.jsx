@@ -6,6 +6,18 @@ import { compareWords } from '../words';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
 
+// What an empty tab says. Sound pairs are built in and never empty.
+const EMPTY = {
+  sentences: {
+    title: 'Nothing to practice yet.',
+    body: 'Chat with Sao for a few turns. Sentences you get wrong will show up here.',
+  },
+  words: {
+    title: 'No words to practice yet.',
+    body: 'When Sao gives you a pronunciation tip in Chat, the word shows up here.',
+  },
+};
+
 const TABS = [
   { id: 'sentences', label: 'Fix your sentences' },
   { id: 'words', label: 'Words you miss' },
@@ -85,7 +97,7 @@ export default function DrillView({ voiceName, rate }) {
   }
 
   const mood = listening ? 'listening' : result && result.score === 100 ? 'happy' : 'idle';
-  const empty = data && tab === 'sentences' && data.sentences.length === 0;
+  const empty = data && items.length === 0 ? EMPTY[tab] : null;
 
   return (
     <div className="drills">
@@ -121,8 +133,8 @@ export default function DrillView({ voiceName, rate }) {
 
       {empty && (
         <div className="empty">
-          <p className="display">Nothing to practice yet.</p>
-          <p className="muted">Chat with Sao for a few turns. Sentences you get wrong will show up here.</p>
+          <p className="display">{empty.title}</p>
+          <p className="muted">{empty.body}</p>
         </div>
       )}
 
