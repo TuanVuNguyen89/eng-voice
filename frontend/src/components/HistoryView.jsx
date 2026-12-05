@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { deleteSession, getSession, listSessions } from '../api';
 import AudioClip from './AudioClip';
 import ConfirmDialog from './ConfirmDialog';
@@ -31,6 +31,9 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
   const [query, setQuery] = useState('');
   const [topicFilter, setTopicFilter] = useState('');
   const [deletions, setDeletions] = useState(0); // reloads the progress card after a delete
+  const listRef = useRef(null);
+  const headingRef = useRef(null);
+  const focusSlot = useRef(null); // list position to focus once a deleted row is gone
 
   const refresh = () =>
     listSessions()
@@ -73,13 +76,26 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     }
   }
 
+  // After a delete, keep keyboard focus in the list: the row now in the deleted row's
+  // place, else the last row, else the list heading.
+  useEffect(() => {
+    if (focusSlot.current === null || !listRef.current) return;
+    const rows = listRef.current.querySelectorAll('.session-item');
+    const target = rows[Math.min(focusSlot.current, rows.length - 1)] || headingRef.current;
+    focusSlot.current = null;
+    if (target) target.focus();
+  }, [sessions]);
+
   async function confirmRemove() {
     const id = pending;
     setPending(null);
+    const rows = listRef.current ? [...listRef.current.querySelectorAll('.session-item')] : [];
+    const slot = rows.findIndex((el) => el.dataset.id === id);
     try {
       await deleteSession(id);
       if (detail && detail.id === id) setDetail(null);
       setDeletions((n) => n + 1);
+      focusSlot.current = Math.max(0, slot);
       refresh();
     } catch (e) {
       setError(e.message);
@@ -137,11 +153,11 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
   const filtering = query.trim() || topicFilter;
 
   return (
-    <div className="history">
+    <div className="history" ref={listRef}>
       <ProgressCard refreshKey={deletions} />
 
       <div className="history-top">
-        <h3 className="display">Conversations</h3>
+        <h3 className="display" ref={headingRef} tabIndex={-1}>Conversations</h3>
         <span className="muted">{sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}</span>
       </div>
 
@@ -180,7 +196,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
           <ul className="session-list">
             {g.items.map((s) => (
               <li key={s.id} className="session-row">
-                <button type="button" className="session-item" onClick={() => openDetail(s.id)}>
+                <button type="button" className="session-item" data-id={s.id} onClick={() => openDetail(s.id)}>
                   <span className="session-meta">
                     <span className="chip">{s.topic_name}</span>
                     {s.avg_score != null && <span className="score-pill">avg {s.avg_score}</span>}
