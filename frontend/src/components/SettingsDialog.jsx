@@ -1,0 +1,69 @@
+import Modal from './Modal';
+
+const THEMES = [
+  { value: 'system', label: 'Auto' },
+  { value: 'light', label: '☀️ Light' },
+  { value: 'dark', label: '🌙 Dark' },
+];
+
+export default function SettingsDialog({ open, onClose, prefs, update, voices, config, username, onLogout }) {
+  return (
+    <Modal open={open} onClose={onClose} title="Settings">
+      <section className="settings-section">
+        <h4>Sao's voice</h4>
+        <select value={prefs.voiceName} onChange={(e) => update({ voiceName: e.target.value })} aria-label="Choose voice">
+          <option value="">Browser default voice</option>
+          {voices.map((v) => (
+            <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
+          ))}
+        </select>
+        <label className="field">
+          Speed: {Number(prefs.rate).toFixed(2)}
+          <input
+            type="range"
+            min="0.6"
+            max="1.3"
+            step="0.05"
+            value={prefs.rate}
+            onChange={(e) => update({ rate: Number(e.target.value) })}
+          />
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={prefs.autoListen} onChange={(e) => update({ autoListen: e.target.checked })} />
+          Listen automatically after Sao speaks
+        </label>
+      </section>
+
+      <section className="settings-section">
+        <h4>Appearance</h4>
+        <div className="segments" role="group" aria-label="Theme">
+          {THEMES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              aria-pressed={prefs.theme === t.value}
+              className={`segment ${prefs.theme === t.value ? 'on' : ''}`}
+              onClick={() => update({ theme: t.value })}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <h4>Feedback</h4>
+        <p className="muted">
+          {config === null ? 'Checking...' : config.ai_enabled
+            ? 'Sao checks your grammar and pronunciation.'
+            : 'Sao is using scripted questions, no grading yet.'}
+        </p>
+      </section>
+
+      <section className="settings-section account-row">
+        <span className="muted">Signed in as <b>{username}</b></span>
+        <button type="button" className="ghost" onClick={onLogout}>Log out</button>
+      </section>
+    </Modal>
+  );
+}
