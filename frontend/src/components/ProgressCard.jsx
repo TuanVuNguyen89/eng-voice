@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getProgress } from '../api';
 
 const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', opts);
@@ -8,7 +8,8 @@ const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('e
 export default function ProgressCard({ refreshKey = 0 }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [hover, setHover] = useState(null); // index of the hovered day
+  const [hover, setHover] = useState(null); // index of the hovered (or tapped) day
+  const plotRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -23,6 +24,16 @@ export default function ProgressCard({ refreshKey = 0 }) {
       cancelled = true;
     };
   }, [refreshKey]);
+
+  // On touch screens there is no hover: a tap shows the tooltip, a tap elsewhere hides it.
+  useEffect(() => {
+    if (hover === null) return undefined;
+    const onDown = (e) => {
+      if (plotRef.current && !plotRef.current.contains(e.target)) setHover(null);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [hover]);
 
   if (error) return <div className="status err">Could not load your progress: {error}</div>;
   if (!data) return <div className="progress-card muted">Loading your progress...</div>;
@@ -56,13 +67,14 @@ export default function ProgressCard({ refreshKey = 0 }) {
 
       <div className="chart">
         <div className="chart-title muted">Sentences per day, last 14 days</div>
-        <div className="chart-plot" aria-hidden="true" onMouseLeave={() => setHover(null)}>
+        <div className="chart-plot" aria-hidden="true" ref={plotRef} onMouseLeave={() => setHover(null)}>
           <span className="chart-max">{max}</span>
           {data.days.map((d, i) => (
             <div
               key={d.date}
               className={`chart-col ${hover === i ? 'hover' : ''}`}
               onMouseEnter={() => setHover(i)}
+              onPointerUp={(e) => e.pointerType !== 'mouse' && setHover((h) => (h === i ? null : i))}
             >
               <div
                 className={`chart-bar ${d.turns ? '' : 'zero'}`}
