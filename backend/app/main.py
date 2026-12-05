@@ -1,9 +1,10 @@
+import datetime as dt
 import json
 import random
 import uuid
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import exists, func, select
@@ -15,6 +16,7 @@ from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat
 from .models import Message, Session, User
+from .progress import summarize
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
 TOPIC_BY_ID = {t["id"]: t for t in TOPICS}
@@ -158,6 +160,25 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
         .order_by(Session.created_at.desc())
     ).all()
     return [{**session_out(s, include_messages=False), "message_count": n} for s, n in rows]
+
+
+@app.get("/api/progress")
+def progress(
+    tz: int = Query(0, ge=-14 * 60, le=14 * 60, description="Date.getTimezoneOffset() of the learner, in minutes"),
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Practice streak, turns per day for the last two weeks, and recent average score."""
+    owned_turns = (
+        select(Message.created_at, Message.feedback)
+        .join(Session, Message.session_id == Session.id)
+        .where(Session.user_id == user.id, Message.role == "user")
+    )
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=400)  # enough for any realistic streak
+    rows = db.execute(owned_turns.where(Message.created_at >= since)).all()
+    out = summarize(rows, tz_offset_min=tz)
+    out["total_turns"] = db.scalar(select(func.count()).select_from(owned_turns.subquery()))
+    return out
 
 
 @app.post("/api/sessions", status_code=201)
