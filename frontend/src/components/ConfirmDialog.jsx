@@ -4,17 +4,20 @@ import { useEffect, useRef } from 'react';
 export default function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel }) {
   const confirmRef = useRef(null);
   const cancelRef = useRef(null);
+  const cancelFn = useRef(onCancel);
+  cancelFn.current = onCancel;
 
   useEffect(() => {
     if (!open) return undefined;
     // For destructive actions, default focus goes to the safe choice (cancel).
-    (danger ? cancelRef.current : confirmRef.current) && (danger ? cancelRef.current : confirmRef.current).focus();
+    const target = danger ? cancelRef.current : confirmRef.current;
+    if (target) target.focus();
     const onKey = (e) => {
-      if (e.key === 'Escape') onCancel && onCancel();
+      if (e.key === 'Escape') cancelFn.current && cancelFn.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onCancel, danger]);
+  }, [open, danger]);
 
   if (!open) return null;
 
