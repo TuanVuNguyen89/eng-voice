@@ -1,9 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { deleteSession, getSession, listSessions } from '../api';
 import AudioClip from './AudioClip';
 import ConfirmDialog from './ConfirmDialog';
 import Feedback from './Feedback';
 import Mascot from './Mascot';
+import ProgressCard from './ProgressCard';
+
+const formatDate = (iso) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+const formatTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+// Which list heading a conversation falls under, in the learner's local time.
+function groupOf(iso) {
+  const day = new Date(iso);
+  day.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysAgo = Math.round((today - day) / 86400000);
+  if (daysAgo <= 0) return 'Today';
+  if (daysAgo === 1) return 'Yesterday';
+  if (daysAgo < 7) return 'Earlier this week';
+  return 'Older';
+}
 
 export default function HistoryView({ voiceName, rate, onOpen }) {
   const [sessions, setSessions] = useState([]);
@@ -11,6 +28,8 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(null); // session id waiting for confirmation
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
+  const [topicFilter, setTopicFilter] = useState('');
 
   const refresh = () =>
     listSessions()
@@ -22,6 +41,27 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const topicsUsed = useMemo(() => {
+    const seen = new Map();
+    sessions.forEach((s) => seen.set(s.topic_id, s.topic_name));
+    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [sessions]);
+
+  const groups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const shown = sessions.filter((s) =>
+      (!topicFilter || s.topic_id === topicFilter)
+      && (!q || `${s.title} ${s.topic_name}`.toLowerCase().includes(q)));
+    const out = [];
+    shown.forEach((s) => {
+      const name = groupOf(s.created_at);
+      const last = out[out.length - 1];
+      if (last && last.name === name) last.items.push(s);
+      else out.push({ name, items: [s] });
+    });
+    return out;
+  }, [sessions, query, topicFilter]);
 
   async function openDetail(id) {
     setError('');
@@ -63,12 +103,12 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
       <div className="history">
         <div className="history-top">
           <button type="button" className="ghost" onClick={() => setDetail(null)}>← All conversations</button>
-          <button type="button" className="primary" onClick={() => onOpen(detail.id)}>Continue</button>
+          <button type="button" className="primary" onClick={() => onOpen(detail.id, detail.topic_id)}>Continue</button>
         </div>
         <header className="history-title">
           <span className="chip active">{detail.topic_name}</span>
           <h3 className="display">{detail.title || 'No messages yet'}</h3>
-          <p className="muted">{new Date(detail.created_at).toLocaleString('vi-VN')} · {turns} turns</p>
+          <p className="muted">{formatDate(detail.created_at)} · {turns} {turns === 1 ? 'turn' : 'turns'}</p>
         </header>
 
         <div className="log transcript">
@@ -92,13 +132,34 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     );
   }
 
+  const filtering = query.trim() || topicFilter;
+
   return (
     <div className="history">
+      <ProgressCard />
+
       <div className="history-top">
-        <h3 className="display">Conversation history</h3>
-        <span className="muted">{sessions.length} conversations</span>
+        <h3 className="display">Conversations</h3>
+        <span className="muted">{sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}</span>
       </div>
-      {error && <div className="status err">{error}</div>}
+
+      {sessions.length > 0 && (
+        <div className="history-filters">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search conversations..."
+            aria-label="Search conversations"
+          />
+          <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} aria-label="Filter by topic">
+            <option value="">All topics</option>
+            {topicsUsed.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </div>
+      )}
+
+      {error && <div className="status err" role="alert">{error}</div>}
       {loading && <p className="muted">Loading...</p>}
       {!loading && sessions.length === 0 && (
         <div className="empty">
@@ -107,20 +168,40 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
           <p className="muted">Say at least one sentence to Sao and the conversation will be saved here.</p>
         </div>
       )}
-      <ul className="session-list">
-        {sessions.map((s) => (
-          <li key={s.id} className="session-row">
-            <button type="button" className="session-item" onClick={() => openDetail(s.id)}>
-              <span className="chip">{s.topic_name}</span>
-              <b>{s.title || 'No messages yet'}</b>
-              <small className="muted">
-                {new Date(s.created_at).toLocaleString('vi-VN')} · {s.message_count} messages
-              </small>
-            </button>
-            <button type="button" className="ghost danger" onClick={() => setPending(s.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+      {!loading && sessions.length > 0 && groups.length === 0 && filtering && (
+        <p className="muted">No conversation matches your search.</p>
+      )}
+
+      {groups.map((g) => (
+        <section key={g.name} className="history-group" aria-label={g.name}>
+          <h4 className="group-title">{g.name}</h4>
+          <ul className="session-list">
+            {g.items.map((s) => (
+              <li key={s.id} className="session-row">
+                <button type="button" className="session-item" onClick={() => openDetail(s.id)}>
+                  <span className="session-meta">
+                    <span className="chip">{s.topic_name}</span>
+                    {s.avg_score != null && <span className="score-pill">avg {s.avg_score}</span>}
+                  </span>
+                  <b>{s.title || 'No messages yet'}</b>
+                  <small className="muted">
+                    {g.name === 'Older' || g.name === 'Earlier this week' ? formatDate(s.created_at) : formatTime(s.created_at)}
+                    {' · '}{s.message_count} messages
+                  </small>
+                </button>
+                <button
+                  type="button"
+                  className="ghost danger"
+                  aria-label={`Delete conversation: ${s.title || s.topic_name}`}
+                  onClick={() => setPending(s.id)}
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {dialog}
     </div>
   );

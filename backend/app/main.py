@@ -1,9 +1,10 @@
+import datetime as dt
 import json
 import random
 import uuid
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import exists, func, select
@@ -15,6 +16,7 @@ from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat
 from .models import Message, Session, User
+from .progress import average, summarize, turn_score
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
 TOPIC_BY_ID = {t["id"]: t for t in TOPICS}
@@ -157,7 +159,42 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
         .group_by(Session.id)
         .order_by(Session.created_at.desc())
     ).all()
-    return [{**session_out(s, include_messages=False), "message_count": n} for s, n in rows]
+
+    # Average score per conversation, from the feedback on the learner's turns.
+    scores: dict[uuid.UUID, list[float]] = {}
+    ids = [s.id for s, _ in rows]
+    if ids:
+        for session_id, feedback in db.execute(
+            select(Message.session_id, Message.feedback)
+            .where(Message.session_id.in_(ids), Message.role == "user", Message.feedback.is_not(None))
+        ).all():
+            score = turn_score(feedback)
+            if score is not None:
+                scores.setdefault(session_id, []).append(score)
+
+    return [
+        {**session_out(s, include_messages=False), "message_count": n, "avg_score": average(scores.get(s.id, []))}
+        for s, n in rows
+    ]
+
+
+@app.get("/api/progress")
+def progress(
+    tz: int = Query(0, ge=-14 * 60, le=14 * 60, description="Date.getTimezoneOffset() of the learner, in minutes"),
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Practice streak, turns per day for the last two weeks, and recent average score."""
+    owned_turns = (
+        select(Message.created_at, Message.feedback)
+        .join(Session, Message.session_id == Session.id)
+        .where(Session.user_id == user.id, Message.role == "user")
+    )
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=400)  # enough for any realistic streak
+    rows = db.execute(owned_turns.where(Message.created_at >= since)).all()
+    out = summarize(rows, tz_offset_min=tz)
+    out["total_turns"] = db.scalar(select(func.count()).select_from(owned_turns.subquery()))
+    return out
 
 
 @app.post("/api/sessions", status_code=201)

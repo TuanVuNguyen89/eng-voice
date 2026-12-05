@@ -52,6 +52,7 @@ export const createSession = (topicId) =>
 export const getSession = (id) => request(`/sessions/${id}`);
 export const deleteSession = (id) => request(`/sessions/${id}`, { method: 'DELETE' });
 export const hasTurns = (id) => request(`/sessions/${id}/has-turns`);
+export const getProgress = () => request(`/progress?tz=${new Date().getTimezoneOffset()}`);
 
 export function postTurn(sessionId, text, audioBlob) {
   const form = new FormData();

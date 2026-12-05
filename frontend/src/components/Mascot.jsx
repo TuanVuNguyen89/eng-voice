@@ -42,5 +42,5 @@ const MOOD_LABEL = {
   listening: 'listening',
   thinking: 'thinking',
   speaking: 'speaking',
-  happy: 'vui',
+  happy: 'happy',
 };

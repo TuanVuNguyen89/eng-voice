@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { getProgress } from '../api';
+
+const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', opts);
+
+// Streak, today's turns, recent score, and a 14-day bar chart of turns per day.
+export default function ProgressCard() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [hover, setHover] = useState(null); // index of the hovered day
+
+  useEffect(() => {
+    getProgress().then(setData).catch((e) => setError(e.message));
+  }, []);
+
+  if (error) return <div className="status err">Could not load your progress: {error}</div>;
+  if (!data) return <div className="progress-card muted">Loading your progress...</div>;
+
+  const max = Math.max(1, ...data.days.map((d) => d.turns));
+  const last = data.days.length - 1;
+  const tip = hover !== null ? data.days[hover] : null;
+
+  return (
+    <section className="progress-card" aria-labelledby="progress-title">
+      <h3 id="progress-title" className="display">Your progress</h3>
+
+      <div className="stats">
+        <div className="stat">
+          <span className="stat-value"><span aria-hidden="true">🔥</span> {data.streak}</span>
+          <span className="stat-label">{data.streak === 1 ? 'day streak' : 'days streak'}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">{data.today_turns}</span>
+          <span className="stat-label">sentences today</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">{data.avg_score_7d ?? '—'}</span>
+          <span className="stat-label">avg score, 7 days</span>
+        </div>
+        <div className="stat">
+          <span className="stat-value">{data.total_turns}</span>
+          <span className="stat-label">sentences in total</span>
+        </div>
+      </div>
+
+      <div className="chart">
+        <div className="chart-title muted">Sentences per day, last 14 days</div>
+        <div className="chart-plot" aria-hidden="true" onMouseLeave={() => setHover(null)}>
+          <span className="chart-max">{max}</span>
+          {data.days.map((d, i) => (
+            <div
+              key={d.date}
+              className={`chart-col ${hover === i ? 'hover' : ''}`}
+              onMouseEnter={() => setHover(i)}
+            >
+              <div
+                className={`chart-bar ${d.turns ? '' : 'zero'}`}
+                style={{ height: d.turns ? `${(d.turns / max) * 100}%` : '2px' }}
+              />
+            </div>
+          ))}
+          {tip && (
+            <div
+              className={`chart-tip ${hover < 2 ? 'start' : hover > last - 2 ? 'end' : ''}`}
+              style={{ left: `${((hover + 0.5) / data.days.length) * 100}%` }}
+            >
+              <b>{dayName(tip.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
+              <span>{tip.turns} {tip.turns === 1 ? 'sentence' : 'sentences'}</span>
+              {tip.avg_score !== null && <span>avg score {tip.avg_score}</span>}
+            </div>
+          )}
+        </div>
+        <div className="chart-axis" aria-hidden="true">
+          {data.days.map((d, i) => (
+            <span key={d.date}>
+              {i === last ? 'Today' : i === 0 || i === 7 ? dayName(d.date, { month: 'short', day: 'numeric' }) : ''}
+            </span>
+          ))}
+        </div>
+        {/* A <table> ignores width: 1px, so the screen-reader copy sits in a hidden wrapper. */}
+        <div className="sr-only">
+        <table>
+          <caption>Sentences per day, last 14 days</caption>
+          <thead><tr><th>Day</th><th>Sentences</th><th>Average score</th></tr></thead>
+          <tbody>
+            {data.days.map((d) => (
+              <tr key={d.date}>
+                <td>{dayName(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}</td>
+                <td>{d.turns}</td>
+                <td>{d.avg_score ?? 'none'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </section>
+  );
+}
