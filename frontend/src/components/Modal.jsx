@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { useFocusTrap } from '../focusTrap';
 
 // Comic-style modal. variant "sheet" slides up from the bottom on small screens.
 // Escape and a click on the backdrop close it; focus returns to where it was.
@@ -7,6 +8,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
   const boxRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  useFocusTrap(boxRef, open);
 
   useEffect(() => {
     if (!open) return undefined;
