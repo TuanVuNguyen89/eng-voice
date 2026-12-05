@@ -127,6 +127,19 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
   };
 }
 
+// Turn a Web Speech error code into a sentence the learner can act on.
+const MIC_ERRORS = {
+  'not-allowed': 'Sao cannot use your microphone. Click the lock icon in the address bar, allow the microphone, then try again.',
+  'service-not-allowed': 'Voice input is blocked in this browser. Allow the microphone in site settings, or type instead.',
+  'audio-capture': 'No microphone found. Plug one in or check your system sound settings.',
+  network: 'Voice input needs an internet connection. Check your connection and try again.',
+  'language-not-supported': 'This browser cannot recognise English speech. Try Chrome or Edge.',
+};
+
+export function micErrorMessage(code) {
+  return MIC_ERRORS[code] || `Microphone problem (${code}). Try again, or type instead.`;
+}
+
 // One-shot recognition for the practice tab.
 export function listenOnce() {
   return new Promise((resolve, reject) => {
@@ -138,7 +151,9 @@ export function listenOnce() {
     r.maxAlternatives = 1;
     let got = false;
     r.onresult = (e) => { got = true; resolve(e.results[0][0].transcript); };
-    r.onerror = (e) => reject(new Error(`Microphone error: ${e.error}`));
+    r.onerror = (e) => reject(new Error(
+      e.error === 'no-speech' ? 'Didn\'t catch anything. Try again.' : micErrorMessage(e.error),
+    ));
     r.onend = () => { if (!got) reject(new Error('Didn\'t catch anything. Try again.')); };
     try { r.start(); } catch (e) { reject(e); }
   });
