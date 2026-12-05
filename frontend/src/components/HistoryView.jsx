@@ -3,6 +3,7 @@ import { deleteSession, getSession, listSessions } from '../api';
 import AudioClip from './AudioClip';
 import ConfirmDialog from './ConfirmDialog';
 import Feedback from './Feedback';
+import LoadError from './LoadError';
 import Mascot from './Mascot';
 import ProgressCard from './ProgressCard';
 
@@ -25,7 +26,8 @@ function groupOf(iso) {
 export default function HistoryView({ voiceName, rate, onOpen }) {
   const [sessions, setSessions] = useState([]);
   const [detail, setDetail] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''); // a failed action (open, delete)
+  const [loadError, setLoadError] = useState(''); // the list itself could not be loaded
   const [pending, setPending] = useState(null); // session id waiting for confirmation
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
@@ -37,9 +39,18 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
 
   const refresh = () =>
     listSessions()
-      .then(setSessions)
-      .catch((e) => setError(e.message))
+      .then((list) => {
+        setSessions(list);
+        setLoadError('');
+      })
+      .catch((e) => setLoadError(e.message))
       .finally(() => setLoading(false));
+
+  function retry() {
+    setLoading(true);
+    setLoadError('');
+    refresh();
+  }
 
   useEffect(() => {
     refresh();
@@ -158,7 +169,9 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
 
       <div className="history-top">
         <h2 className="display" ref={headingRef} tabIndex={-1}>Conversations</h2>
-        <span className="muted">{sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}</span>
+        {!loadError && !loading && (
+          <span className="muted">{sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}</span>
+        )}
       </div>
 
       {sessions.length > 0 && (
@@ -178,8 +191,9 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
       )}
 
       {error && <div className="status err" role="alert">{error}</div>}
+      {loadError && <LoadError what="your conversations" message={loadError} onRetry={retry} />}
       {loading && <p className="muted">Loading...</p>}
-      {!loading && sessions.length === 0 && (
+      {!loading && !loadError && sessions.length === 0 && (
         <div className="empty">
           <Mascot mood="idle" size={72} />
           <p className="display">No conversations yet.</p>

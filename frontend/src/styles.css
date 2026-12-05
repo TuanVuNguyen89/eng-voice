@@ -791,3 +791,21 @@ button.chip:hover { background: var(--note); }
 .prompt, .said, .words, .result, .verdict, .status, .topic-info {
   overflow-wrap: anywhere;
 }
+
+/* A failed load, with a way to try again. */
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 14px;
+  padding: 10px 14px;
+  background: var(--bad-bg);
+  border: 2px solid var(--bad);
+  border-radius: 14px;
+  color: var(--bad);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.load-error button { padding: 6px 12px; font-size: 14px; }

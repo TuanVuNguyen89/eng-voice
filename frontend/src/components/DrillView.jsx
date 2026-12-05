@@ -3,6 +3,7 @@ import { getDrills } from '../api';
 import { SOUND_PAIRS, normalize } from '../drills';
 import { listenOnce, speak } from '../speech';
 import { compareWords } from '../words';
+import LoadError from './LoadError';
 import Mascot from './Mascot';
 
 const TABS = [
@@ -14,25 +15,28 @@ const TABS = [
 export default function DrillView({ voiceName, rate }) {
   const [tab, setTab] = useState('sentences');
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''); // a failed check (microphone)
+  const [loadError, setLoadError] = useState('');
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState(null);
   const [listening, setListening] = useState(false);
   const [solved, setSolved] = useState(0);
 
-  useEffect(() => {
-    getDrills().then(setData).catch((e) => setError(e.message));
-  }, []);
+  function load() {
+    setLoadError('');
+    getDrills().then(setData).catch((e) => setLoadError(e.message));
+  }
+
+  useEffect(load, []);
 
   const items = useMemo(() => {
+    // Sound pairs are built in, so they work even when the learner's own data failed to load.
+    if (tab === 'pairs') return SOUND_PAIRS.map((p) => ({ kind: 'pair', target: p.word, pair: p.pair, hint: p.tip }));
     if (!data) return [];
     if (tab === 'sentences') {
       return data.sentences.map((s) => ({ kind: 'sentence', target: s.better, said: s.said, hint: s.why }));
     }
-    if (tab === 'words') {
-      return data.words.map((w) => ({ kind: 'word', target: w.word, hint: w.tip }));
-    }
-    return SOUND_PAIRS.map((p) => ({ kind: 'pair', target: p.word, pair: p.pair, hint: p.tip }));
+    return data.words.map((w) => ({ kind: 'word', target: w.word, hint: w.tip }));
   }, [data, tab]);
 
   useEffect(() => {
@@ -112,8 +116,8 @@ export default function DrillView({ voiceName, rate }) {
       </div>
 
       <div id="drill-panel" role="tabpanel" aria-labelledby={`drill-tab-${tab}`}>
-      {!data && !error && <p className="muted">Loading exercises...</p>}
-      {error && !current && <div className="status err">{error}</div>}
+      {!data && !loadError && tab !== 'pairs' && <p className="muted">Loading exercises...</p>}
+      {loadError && tab !== 'pairs' && <LoadError what="your exercises" message={loadError} onRetry={load} />}
 
       {empty && (
         <div className="empty">

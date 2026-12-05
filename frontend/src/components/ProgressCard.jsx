@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getProgress } from '../api';
+import LoadError from './LoadError';
 
 const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', opts);
 
@@ -8,6 +9,7 @@ const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('e
 export default function ProgressCard({ refreshKey = 0 }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0); // bumped by "Try again"
   const [hover, setHover] = useState(null); // index of the hovered (or tapped) day
   const plotRef = useRef(null);
 
@@ -23,7 +25,7 @@ export default function ProgressCard({ refreshKey = 0 }) {
     return () => {
       cancelled = true;
     };
-  }, [refreshKey]);
+  }, [refreshKey, attempt]);
 
   // On touch screens there is no hover: a tap shows the tooltip, a tap elsewhere hides it.
   useEffect(() => {
@@ -35,7 +37,19 @@ export default function ProgressCard({ refreshKey = 0 }) {
     return () => document.removeEventListener('pointerdown', onDown);
   }, [hover]);
 
-  if (error) return <div className="status err">Could not load your progress: {error}</div>;
+  if (error) {
+    return (
+      <LoadError
+        what="your progress"
+        message={error}
+        onRetry={() => {
+          setError('');
+          setData(null);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
+  }
   if (!data) return <div className="progress-card muted">Loading your progress...</div>;
 
   const max = Math.max(1, ...data.days.map((d) => d.turns));
