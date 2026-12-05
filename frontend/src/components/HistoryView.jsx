@@ -125,7 +125,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
         </div>
         <header className="history-title">
           <span className="chip active">{detail.topic_name}</span>
-          <h3 className="display">{detail.title || 'No messages yet'}</h3>
+          <h2 className="display">{detail.title || 'No messages yet'}</h2>
           <p className="muted">{formatDate(detail.created_at)} · {turns} {turns === 1 ? 'turn' : 'turns'}</p>
         </header>
 
@@ -157,7 +157,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
       <ProgressCard refreshKey={deletions} />
 
       <div className="history-top">
-        <h3 className="display" ref={headingRef} tabIndex={-1}>Conversations</h3>
+        <h2 className="display" ref={headingRef} tabIndex={-1}>Conversations</h2>
         <span className="muted">{sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}</span>
       </div>
 
@@ -192,7 +192,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
 
       {groups.map((g) => (
         <section key={g.name} className="history-group" aria-label={g.name}>
-          <h4 className="group-title">{g.name}</h4>
+          <h3 className="group-title">{g.name}</h3>
           <ul className="session-list">
             {g.items.map((s) => (
               <li key={s.id} className="session-row">

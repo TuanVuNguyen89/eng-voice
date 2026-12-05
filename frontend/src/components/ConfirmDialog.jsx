@@ -33,7 +33,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Co
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onCancel && onCancel()}>
       <div ref={boxRef} className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <h3 id={titleId} className="display">{title}</h3>
+        <h2 id={titleId} className="display">{title}</h2>
         {message && <p className="muted">{message}</p>}
         <div className="row modal-actions">
           <button type="button" ref={cancelRef} className="ghost" onClick={onCancel}>{cancelLabel}</button>

@@ -10,7 +10,7 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
   return (
     <Modal open={open} onClose={onClose} title="Settings">
       <section className="settings-section">
-        <h4>Sao's voice</h4>
+        <h3>Sao's voice</h3>
         <select value={prefs.voiceName} onChange={(e) => update({ voiceName: e.target.value })} aria-label="Choose voice">
           <option value="">Browser default voice</option>
           {voices.map((v) => (
@@ -35,7 +35,7 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
       </section>
 
       <section className="settings-section">
-        <h4>Appearance</h4>
+        <h3>Appearance</h3>
         <div className="segments" role="group" aria-label="Theme">
           {THEMES.map((t) => (
             <button
@@ -52,7 +52,7 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
       </section>
 
       <section className="settings-section">
-        <h4>Feedback</h4>
+        <h3>Feedback</h3>
         <p className="muted">
           {config === null ? 'Checking...' : config.ai_enabled
             ? 'Sao checks your grammar and pronunciation.'

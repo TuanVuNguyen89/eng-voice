@@ -32,7 +32,7 @@ export default function Feedback({ feedback, voiceName, rate, defaultOpen = fals
         <div className="feedback-body">
           {corrections.length > 0 && (
             <>
-              <h4>Corrections</h4>
+              <p className="feedback-label">Corrections</p>
               <ul>
                 {corrections.map((c, i) => (
                   <li key={i}>
@@ -46,7 +46,7 @@ export default function Feedback({ feedback, voiceName, rate, defaultOpen = fals
 
           {tips.length > 0 && (
             <>
-              <h4>Pronunciation tips</h4>
+              <p className="feedback-label">Pronunciation tips</p>
               <ul>
                 {tips.map((t, i) => (
                   <li key={i}>

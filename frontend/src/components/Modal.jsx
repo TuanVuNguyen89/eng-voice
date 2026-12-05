@@ -33,7 +33,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
     >
       <div ref={boxRef} tabIndex={-1} className={`modal ${variant}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="modal-head">
-          <h3 id={titleId} className="display">{title}</h3>
+          <h2 id={titleId} className="display">{title}</h2>
           <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
             <span aria-hidden="true">✕</span>
           </button>
