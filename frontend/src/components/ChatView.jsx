@@ -6,10 +6,10 @@ import Feedback from './Feedback';
 import Mascot from './Mascot';
 
 const STATUS_TEXT = {
-  idle: 'Tap 🎤 to start talking.',
-  listening: '🎙️ Listening. Speak naturally; Sao answers after about 2 seconds of silence (longer if your sentence trails off).',
-  thinking: '⏳ Sao is replying...',
-  speaking: '🔊 Sao is speaking. The mic is paused so it does not hear itself.',
+  idle: 'Tap 🎤 and say something.',
+  listening: 'Listening… pause when you are done, or tap Send.',
+  thinking: 'Sao is thinking…',
+  speaking: 'Sao is speaking. Tap 🎤 to cut in.',
 };
 
 export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen, onHasTurns }) {
@@ -31,6 +31,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   const chunksRef = useRef([]);
   const turnRef = useRef(0);
   const logRef = useRef(null);
+  const micRef = useRef(null);
+  const meterRef = useRef(null); // { ctx, frame } of the live mic level meter
+  const speakRef = useRef(0); // bumps when Sao is cut off, so a finished utterance does not start listening
 
   sessionRef.current = sessionId;
   voiceRef.current = voiceName;
@@ -80,6 +83,44 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spoke]);
 
+  // ----- mic level: a ring around the mic button grows with the learner's voice -----
+  function startMeter(stream) {
+    stopMeter();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      const meter = { ctx, frame: 0 };
+      const tick = () => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const level = Math.min(1, Math.sqrt(sum / data.length) * 4);
+        if (micRef.current) micRef.current.style.setProperty('--level', level.toFixed(2));
+        meter.frame = requestAnimationFrame(tick);
+      };
+      tick();
+      meterRef.current = meter;
+    } catch (e) { /* the meter is decoration only */ }
+  }
+
+  function stopMeter() {
+    const meter = meterRef.current;
+    meterRef.current = null;
+    if (meter) {
+      cancelAnimationFrame(meter.frame);
+      meter.ctx.close().catch(() => {});
+    }
+    if (micRef.current) micRef.current.style.setProperty('--level', '0');
+  }
+
   // ----- recording (optional): saves the learner's voice per turn to MinIO -----
   async function startRecorder(token) {
     chunksRef.current = [];
@@ -90,6 +131,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
         return;
       }
       streamRef.current = stream;
+      startMeter(stream);
       const rec = new MediaRecorder(stream);
       rec.ondataavailable = (e) => e.data && e.data.size && chunksRef.current.push(e.data);
       rec.start();
@@ -104,6 +146,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       const rec = recorderRef.current;
       recorderRef.current = null;
       const cleanup = () => {
+        stopMeter();
         if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       };
@@ -199,16 +242,26 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   }
 
   async function speakThenListen(text) {
+    speakRef.current += 1;
+    const token = speakRef.current;
     setPhase('speaking');
     await speak(text, { voiceName: voiceRef.current, rate: rateRef.current });
-    if (!alive.current) return;
+    if (!alive.current || token !== speakRef.current) return; // cut off or stopped meanwhile
     if (autoRef.current) startListening();
     else setPhase('idle');
+  }
+
+  function interruptSao() {
+    speakRef.current += 1;
+    stopSpeaking();
   }
 
   function handleMicButton() {
     if (phase === 'listening') {
       listenerRef.current && listenerRef.current.finish(); // send now
+    } else if (phase === 'speaking') {
+      interruptSao(); // the learner cuts in
+      startListening();
     } else if (phase === 'idle') {
       startListening();
     }
@@ -216,7 +269,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
 
   function handleStop() {
     cancelListening();
-    stopSpeaking();
+    interruptSao();
     setLive('');
     setPhase('idle');
   }
@@ -227,12 +280,17 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     if (!text || phase === 'thinking') return;
     setTyped('');
     cancelListening();
-    stopSpeaking();
+    interruptSao();
     sendTurn(text, null);
   }
 
-  const micDisabled = phase === 'thinking' || phase === 'speaking';
-  const micLabel = phase === 'listening' ? 'Send what you said now' : 'Start speaking';
+  const micDisabled = phase === 'thinking';
+  const micLabel = {
+    listening: 'Send what you said now',
+    speaking: 'Stop Sao and start speaking',
+  }[phase] || 'Start speaking';
+  // Only the newest feedback opens by itself; older ones fold into a one-line badge.
+  const latestFeedbackId = [...messages].reverse().find((m) => m.role === 'user' && m.feedback)?.id;
   // Screen readers hear only Sao's newest reply, not every partial transcript.
   const lastReply = [...messages].reverse().find((m) => m.role === 'assistant');
 
@@ -271,7 +329,13 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
                 )}
               </div>
               {m.role === 'user' && m.feedback && (
-                <Feedback feedback={m.feedback} voiceName={voiceRef.current} rate={rateRef.current} />
+                <Feedback
+                  key={m.id === latestFeedbackId ? `${m.id}-latest` : m.id}
+                  feedback={m.feedback}
+                  voiceName={voiceRef.current}
+                  rate={rateRef.current}
+                  defaultOpen={m.id === latestFeedbackId}
+                />
               )}
             </div>
           </div>
@@ -297,6 +361,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
 
       <div className="controls">
         <button
+          ref={micRef}
           type="button"
           className={`mic ${phase === 'listening' ? 'live' : ''}`}
           onClick={handleMicButton}
