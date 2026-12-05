@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { login, makeToken, register, setToken } from '../api';
+import Mascot from './Mascot';
 
 export default function AuthView({ onAuthed }) {
   const [mode, setMode] = useState('login'); // login | register
@@ -36,6 +37,11 @@ export default function AuthView({ onAuthed }) {
   return (
     <div className="auth">
       <form className="auth-card" onSubmit={submit}>
+        <div className="auth-brand">
+          <Mascot mood="happy" size={96} />
+          <h1 className="display">Speak English with Sao</h1>
+          <p className="muted">Talk out loud, get friendly feedback on your grammar and pronunciation.</p>
+        </div>
         <h2>{mode === 'login' ? 'Log in' : 'Create account'}</h2>
         <label className="field">
           Username
@@ -50,7 +56,7 @@ export default function AuthView({ onAuthed }) {
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           Remember me on this device
         </label>
-        {error && <div className="status err">{error}</div>}
+        {error && <div className="status err" role="alert">{error}</div>}
         <button type="submit" className="primary wide" disabled={busy}>
           {busy ? 'Working...' : mode === 'login' ? 'Log in' : 'Sign up and start'}
         </button>
