@@ -69,6 +69,17 @@ export default function DrillView({ voiceName, rate }) {
     }
   }
 
+  // Arrow keys move between tabs, as in a standard tablist.
+  function onTabKey(e) {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const i = TABS.findIndex((t) => t.id === tab);
+    const nextTab = TABS[(i + step + TABS.length) % TABS.length];
+    setTab(nextTab.id);
+    document.getElementById(`drill-tab-${nextTab.id}`)?.focus();
+  }
+
   const mood = listening ? 'listening' : result && result.score === 100 ? 'happy' : 'idle';
   const empty = data && tab === 'sentences' && data.sentences.length === 0;
 
@@ -82,13 +93,16 @@ export default function DrillView({ voiceName, rate }) {
         </div>
       </div>
 
-      <div className="segments" role="tablist">
+      <div className="segments" role="tablist" aria-label="Exercise type" onKeyDown={onTabKey}>
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             role="tab"
+            id={`drill-tab-${t.id}`}
+            aria-controls="drill-panel"
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             className={`segment ${tab === t.id ? 'on' : ''}`}
             onClick={() => setTab(t.id)}
           >
@@ -97,6 +111,7 @@ export default function DrillView({ voiceName, rate }) {
         ))}
       </div>
 
+      <div id="drill-panel" role="tabpanel" aria-labelledby={`drill-tab-${tab}`}>
       {!data && !error && <p className="muted">Loading exercises...</p>}
       {error && !current && <div className="status err">{error}</div>}
 
@@ -140,11 +155,11 @@ export default function DrillView({ voiceName, rate }) {
           )}
 
           <div className="row">
-            <button type="button" className="btn-ghost" onClick={() => speak(current.target, { voiceName, rate })}>🔊 Listen</button>
-            <button type="button" className="btn-main" onClick={check} disabled={listening}>
-              {listening ? 'Listening...' : '🎤 Say it'}
+            <button type="button" className="ghost" onClick={() => speak(current.target, { voiceName, rate })}><span aria-hidden="true">🔊</span> Listen</button>
+            <button type="button" className="primary" onClick={check} disabled={listening}>
+              {listening ? 'Listening...' : <><span aria-hidden="true">🎤</span> Say it</>}
             </button>
-            <button type="button" className="btn-ghost" onClick={next} disabled={items.length < 2}>Next →</button>
+            <button type="button" className="ghost" onClick={next} disabled={items.length < 2}>Next →</button>
           </div>
 
           {error && <div className="status err">{error}</div>}
@@ -157,7 +172,7 @@ export default function DrillView({ voiceName, rate }) {
                   <span key={i}>
                     <span className={`w ${x.ok ? 'ok' : 'bad'}`}>{x.w}</span>
                     {!x.ok && (
-                      <button type="button" className="say" title="Listen to this word" onClick={() => speak(x.w, { voiceName, rate })}>🔊</button>
+                      <button type="button" className="say" title={`Listen to "${x.w}"`} aria-label={`Listen to "${x.w}"`} onClick={() => speak(x.w, { voiceName, rate })}><span aria-hidden="true">🔊</span></button>
                     )}{' '}
                   </span>
                 ))}
@@ -173,6 +188,7 @@ export default function DrillView({ voiceName, rate }) {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }
