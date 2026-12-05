@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createSession, deleteSession, getConfig, getTopics, hasTurns, login, setAuthLostHandler, setToken } from './api';
 import { englishVoices, speak } from './speech';
+import { applyTheme } from './theme';
 import AuthView from './components/AuthView';
 import ChatView from './components/ChatView';
 import PracticeView from './components/PracticeView';
@@ -117,6 +118,10 @@ function Workspace({ username, onLogout }) {
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
   }, []);
+
+  useEffect(() => {
+    applyTheme(prefs.theme);
+  }, [prefs.theme]);
 
   // First load: start a conversation on the remembered topic (or the first one).
   useEffect(() => {
@@ -325,7 +330,7 @@ const TABS = [
   { id: 'history', label: 'History', icon: '📜' },
 ];
 
-const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: true };
+const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: true, theme: 'system' };
 
 function loadPrefs() {
   try {
