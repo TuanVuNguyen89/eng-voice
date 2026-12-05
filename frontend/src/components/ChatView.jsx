@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSession, postTurn } from '../api';
-import { createTurnListener, hasRecognition, speak, stopSpeaking } from '../speech';
+import { createTurnListener, hasRecognition, micErrorMessage, speak, stopSpeaking } from '../speech';
 import AudioClip from './AudioClip';
 import Feedback from './Feedback';
 import Mascot from './Mascot';
@@ -12,7 +12,7 @@ const STATUS_TEXT = {
   speaking: '🔊 Sao is speaking. The mic is paused so it does not hear itself.',
 };
 
-export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen }) {
+export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen, onHasTurns }) {
   const [messages, setMessages] = useState([]);
   const [phase, setPhase] = useState('idle'); // idle | listening | thinking | speaking
   const [live, setLive] = useState('');
@@ -73,6 +73,12 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [messages, live]);
+
+  const spoke = messages.some((m) => m.role === 'user' && !m.failed);
+  useEffect(() => {
+    if (onHasTurns) onHasTurns(spoke);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spoke]);
 
   // ----- recording (optional): saves the learner's voice per turn to MinIO -----
   async function startRecorder(token) {
@@ -144,7 +150,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
         onFinal: (t) => handleFinal(t),
         onError: (e) => {
           if (!alive.current) return;
-          setError(`Microphone error: ${e}`);
+          setError(micErrorMessage(e));
           setPhase('idle');
           setLive('');
         },
@@ -226,6 +232,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   }
 
   const micDisabled = phase === 'thinking' || phase === 'speaking';
+  const micLabel = phase === 'listening' ? 'Send what you said now' : 'Start speaking';
+  // Screen readers hear only Sao's newest reply, not every partial transcript.
+  const lastReply = [...messages].reverse().find((m) => m.role === 'assistant');
 
   return (
     <div className="chat">
@@ -235,7 +244,8 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
           {error || STATUS_TEXT[phase]}
         </div>
       </div>
-      <div className="log" ref={logRef} aria-live="polite">
+      <div className="sr-only" aria-live="polite">{lastReply ? `Sao says: ${lastReply.text}` : ''}</div>
+      <div className="log" ref={logRef}>
         {messages.map((m) => (
           <div key={m.id} className={`msg-row ${m.role}`}>
             {m.role === 'assistant' && <Mascot mood="idle" size={36} />}
@@ -251,7 +261,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
                         className="say listen"
                         onClick={() => speak(m.text, { voiceName: voiceRef.current, rate: rateRef.current })}
                       >
-                        🔊 Replay
+                        <span aria-hidden="true">🔊</span> Replay
                       </button>
                     )}
                     {m.audio_url && <AudioClip url={m.audio_url} />}
@@ -291,9 +301,10 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
           className={`mic ${phase === 'listening' ? 'live' : ''}`}
           onClick={handleMicButton}
           disabled={micDisabled}
-          title={phase === 'listening' ? 'Send now' : 'Speak'}
+          title={micLabel}
+          aria-label={micLabel}
         >
-          {phase === 'listening' ? '⏎' : '🎤'}
+          {phase === 'listening' ? <span className="mic-send">Send</span> : <span aria-hidden="true">🎤</span>}
         </button>
         {(phase === 'listening' || phase === 'speaking') && (
           <button type="button" className="ghost" onClick={handleStop}>⏹ Stop</button>
@@ -306,7 +317,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
             aria-label="Type an English sentence"
             disabled={phase === 'thinking'}
           />
-          <button type="submit" disabled={phase === 'thinking' || !typed.trim()}>Send</button>
+          <button type="submit" className="primary sun" disabled={phase === 'thinking' || !typed.trim()}>Send</button>
         </form>
       </div>
     </div>
