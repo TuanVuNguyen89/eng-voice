@@ -16,7 +16,7 @@ from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat
 from .models import Message, Session, User
-from .progress import summarize
+from .progress import average, summarize, turn_score
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
 TOPIC_BY_ID = {t["id"]: t for t in TOPICS}
@@ -159,7 +159,23 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
         .group_by(Session.id)
         .order_by(Session.created_at.desc())
     ).all()
-    return [{**session_out(s, include_messages=False), "message_count": n} for s, n in rows]
+
+    # Average score per conversation, from the feedback on the learner's turns.
+    scores: dict[uuid.UUID, list[float]] = {}
+    ids = [s.id for s, _ in rows]
+    if ids:
+        for session_id, feedback in db.execute(
+            select(Message.session_id, Message.feedback)
+            .where(Message.session_id.in_(ids), Message.role == "user", Message.feedback.is_not(None))
+        ).all():
+            score = turn_score(feedback)
+            if score is not None:
+                scores.setdefault(session_id, []).append(score)
+
+    return [
+        {**session_out(s, include_messages=False), "message_count": n, "avg_score": average(scores.get(s.id, []))}
+        for s, n in rows
+    ]
 
 
 @app.get("/api/progress")
