@@ -232,7 +232,8 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `GET` | `/api/config` | Trả `{"ai_enabled": bool}` (không lộ tên model) |
 | `GET` | `/api/topics` | Danh sách chủ đề |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
-| `GET` | `/api/sessions` | Danh sách cuộc trò chuyện |
+| `GET` | `/api/progress?tz=<phút>` | Chuỗi ngày luyện, số câu theo ngày (14 ngày) và điểm trung bình 7 ngày. `tz` là `Date.getTimezoneOffset()` của trình duyệt |
+| `GET` | `/api/sessions` | Danh sách cuộc trò chuyện, kèm điểm trung bình (`avg_score`) |
 | `POST` | `/api/sessions` | Tạo cuộc trò chuyện mới |
 | `GET` | `/api/sessions/{id}` | Chi tiết một cuộc trò chuyện |
 | `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
