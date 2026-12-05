@@ -44,7 +44,7 @@ export default function ProgressCard({ refreshKey = 0 }) {
 
   return (
     <section className="progress-card" aria-labelledby="progress-title">
-      <h3 id="progress-title" className="display">Your progress</h3>
+      <h2 id="progress-title" className="display">Your progress</h2>
 
       <div className="stats">
         <div className="stat">
@@ -67,13 +67,20 @@ export default function ProgressCard({ refreshKey = 0 }) {
 
       <div className="chart">
         <div className="chart-title muted">Sentences per day, last 14 days</div>
-        <div className="chart-plot" aria-hidden="true" ref={plotRef} onMouseLeave={() => setHover(null)}>
+        {/* Pointer events, filtered by type: a touch ends with a synthetic mouseleave that
+            would hide the tooltip it just opened. */}
+        <div
+          className="chart-plot"
+          aria-hidden="true"
+          ref={plotRef}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
+        >
           <span className="chart-max">{max}</span>
           {data.days.map((d, i) => (
             <div
               key={d.date}
               className={`chart-col ${hover === i ? 'hover' : ''}`}
-              onMouseEnter={() => setHover(i)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(i)}
               onPointerUp={(e) => e.pointerType !== 'mouse' && setHover((h) => (h === i ? null : i))}
             >
               <div
