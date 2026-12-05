@@ -784,3 +784,10 @@ button.chip:hover { background: var(--note); }
   .app.tab-chat .layout, .app.tab-chat .main, .app.tab-chat .chat { display: block; }
   .app.tab-chat .log { height: calc(100vh - 150px); height: calc(100dvh - 150px); min-height: 180px; }
 }
+
+/* Learner and model text can hold long unbroken strings (a pasted link, a typo run):
+   let them wrap anywhere rather than push out of their card. */
+.msg p, .feedback-body, .bubble-status, .session-item b, .history-title h2,
+.prompt, .said, .words, .result, .verdict, .status, .topic-info {
+  overflow-wrap: anywhere;
+}
