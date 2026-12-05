@@ -53,6 +53,7 @@ export default function ProgressCard({ refreshKey = 0 }) {
   if (!data) return <div className="progress-card muted">Loading your progress...</div>;
 
   const max = Math.max(1, ...data.days.map((d) => d.turns));
+  const quiet = data.days.every((d) => d.turns === 0); // nothing to chart yet
   const last = data.days.length - 1;
   const tip = hover !== null ? data.days[hover] : null;
 
@@ -81,62 +82,70 @@ export default function ProgressCard({ refreshKey = 0 }) {
 
       <div className="chart">
         <div className="chart-title muted">Sentences per day, last 14 days</div>
-        {/* Pointer events, filtered by type: a touch ends with a synthetic mouseleave that
-            would hide the tooltip it just opened. */}
-        <div
-          className="chart-plot"
-          aria-hidden="true"
-          ref={plotRef}
-          onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
-        >
-          <span className="chart-max">{max}</span>
-          {data.days.map((d, i) => (
+        {quiet ? (
+          <p className="chart-empty">
+            No practice in the last 14 days yet. Say a few sentences to Sao and your days will show up here.
+          </p>
+        ) : (
+          <>
+            {/* Pointer events, filtered by type: a touch ends with a synthetic mouseleave that
+                would hide the tooltip it just opened. */}
             <div
-              key={d.date}
-              className={`chart-col ${hover === i ? 'hover' : ''}`}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(i)}
-              onPointerUp={(e) => e.pointerType !== 'mouse' && setHover((h) => (h === i ? null : i))}
+              className="chart-plot"
+              aria-hidden="true"
+              ref={plotRef}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
             >
-              <div
-                className={`chart-bar ${d.turns ? '' : 'zero'}`}
-                style={{ height: d.turns ? `${(d.turns / max) * 100}%` : '2px' }}
-              />
+              <span className="chart-max">{max}</span>
+              {data.days.map((d, i) => (
+                <div
+                  key={d.date}
+                  className={`chart-col ${hover === i ? 'hover' : ''}`}
+                  onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(i)}
+                  onPointerUp={(e) => e.pointerType !== 'mouse' && setHover((h) => (h === i ? null : i))}
+                >
+                  <div
+                    className={`chart-bar ${d.turns ? '' : 'zero'}`}
+                    style={{ height: d.turns ? `${(d.turns / max) * 100}%` : '2px' }}
+                  />
+                </div>
+              ))}
+              {tip && (
+                <div
+                  className={`chart-tip ${hover < 2 ? 'start' : hover > last - 2 ? 'end' : ''}`}
+                  style={{ left: `${((hover + 0.5) / data.days.length) * 100}%` }}
+                >
+                  <b>{dayName(tip.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
+                  <span>{tip.turns} {tip.turns === 1 ? 'sentence' : 'sentences'}</span>
+                  {tip.avg_score !== null && <span>avg score {tip.avg_score}</span>}
+                </div>
+              )}
             </div>
-          ))}
-          {tip && (
-            <div
-              className={`chart-tip ${hover < 2 ? 'start' : hover > last - 2 ? 'end' : ''}`}
-              style={{ left: `${((hover + 0.5) / data.days.length) * 100}%` }}
-            >
-              <b>{dayName(tip.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
-              <span>{tip.turns} {tip.turns === 1 ? 'sentence' : 'sentences'}</span>
-              {tip.avg_score !== null && <span>avg score {tip.avg_score}</span>}
+            <div className="chart-axis" aria-hidden="true">
+              {data.days.map((d, i) => (
+                <span key={d.date}>
+                  {i === last ? 'Today' : i === 0 || i === 7 ? dayName(d.date, { month: 'short', day: 'numeric' }) : ''}
+                </span>
+              ))}
             </div>
-          )}
-        </div>
-        <div className="chart-axis" aria-hidden="true">
-          {data.days.map((d, i) => (
-            <span key={d.date}>
-              {i === last ? 'Today' : i === 0 || i === 7 ? dayName(d.date, { month: 'short', day: 'numeric' }) : ''}
-            </span>
-          ))}
-        </div>
-        {/* A <table> ignores width: 1px, so the screen-reader copy sits in a hidden wrapper. */}
-        <div className="sr-only">
-        <table>
-          <caption>Sentences per day, last 14 days</caption>
-          <thead><tr><th>Day</th><th>Sentences</th><th>Average score</th></tr></thead>
-          <tbody>
-            {data.days.map((d) => (
-              <tr key={d.date}>
-                <td>{dayName(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}</td>
-                <td>{d.turns}</td>
-                <td>{d.avg_score ?? 'none'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
+            {/* A <table> ignores width: 1px, so the screen-reader copy sits in a hidden wrapper. */}
+            <div className="sr-only">
+            <table>
+              <caption>Sentences per day, last 14 days</caption>
+              <thead><tr><th>Day</th><th>Sentences</th><th>Average score</th></tr></thead>
+              <tbody>
+                {data.days.map((d) => (
+                  <tr key={d.date}>
+                    <td>{dayName(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}</td>
+                    <td>{d.turns}</td>
+                    <td>{d.avg_score ?? 'none'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

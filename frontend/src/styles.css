@@ -809,3 +809,12 @@ button.chip:hover { background: var(--note); }
   overflow-wrap: anywhere;
 }
 .load-error button { padding: 6px 12px; font-size: 14px; }
+.chart-empty {
+  margin: -8px 0 0;
+  padding: 14px;
+  border: 2px dashed var(--divider);
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
