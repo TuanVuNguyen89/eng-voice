@@ -35,7 +35,7 @@ export default function AuthView({ onAuthed }) {
   }
 
   return (
-    <div className="auth">
+    <main className="auth">
       <form className="auth-card" onSubmit={submit}>
         <div className="auth-brand">
           <Mascot mood="happy" size={96} />
@@ -68,6 +68,6 @@ export default function AuthView({ onAuthed }) {
           {mode === 'login' ? 'No account yet? Sign up' : 'Already have an account? Log in'}
         </button>
       </form>
-    </div>
+    </main>
   );
 }

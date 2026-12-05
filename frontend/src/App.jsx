@@ -67,12 +67,12 @@ export default function App() {
 
   if (checking) {
     return (
-      <div className="auth">
+      <main className="auth">
         <div className="auth-loading" role="status">
           <Mascot mood="thinking" size={96} />
           <p className="muted">Checking sign-in...</p>
         </div>
-      </div>
+      </main>
     );
   }
 
