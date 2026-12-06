@@ -1,25 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { listenOnce, speak } from '../speech';
+import { loadMastered, saveMastered } from '../storage';
 import { compareWords } from '../words';
-
-const MASTERED_KEY = 'speakbot.mastered';
-
-// Sentences the learner has read at 100%, kept on this device.
-function loadMastered() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(MASTERED_KEY) || '[]'));
-  } catch {
-    return new Set();
-  }
-}
-
-function saveMastered(set) {
-  try {
-    localStorage.setItem(MASTERED_KEY, JSON.stringify([...set]));
-  } catch {
-    /* storage blocked: marks last until reload */
-  }
-}
 
 const LEVELS = [
   { value: 0, label: 'All' },

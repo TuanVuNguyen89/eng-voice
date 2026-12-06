@@ -10,6 +10,7 @@ import {
   setToken,
 } from './api';
 import { englishVoices, speak } from './speech';
+import { loadAuth, loadPrefs, saveAuth, savePrefs } from './storage';
 import { applyTheme } from './theme';
 import AuthView from './components/AuthView';
 import ChatView from './components/ChatView';
@@ -21,33 +22,6 @@ import Modal from './components/Modal';
 import TopicPicker from './components/TopicPicker';
 import SettingsDialog from './components/SettingsDialog';
 import ConfirmDialog from './components/ConfirmDialog';
-
-const AUTH_KEY = 'speakbot.auth';
-const PREFS_KEY = 'speakbot.prefs.v2';
-
-// "Remember me" stores the login in localStorage (survives closing the browser).
-// Otherwise it lives in sessionStorage (this tab only).
-function loadAuth() {
-  for (const store of [localStorage, sessionStorage]) {
-    try {
-      const saved = JSON.parse(store.getItem(AUTH_KEY) || 'null');
-      if (saved) return saved;
-    } catch {
-      /* storage blocked */
-    }
-  }
-  return null;
-}
-
-function saveAuth(value, remember = false) {
-  try {
-    localStorage.removeItem(AUTH_KEY);
-    sessionStorage.removeItem(AUTH_KEY);
-    if (value) (remember ? localStorage : sessionStorage).setItem(AUTH_KEY, JSON.stringify(value));
-  } catch {
-    /* storage blocked: user logs in again after reload */
-  }
-}
 
 export default function App() {
   const [auth, setAuth] = useState(null); // { username, token }
@@ -381,24 +355,6 @@ const TABS = [
   { id: 'drill', label: 'Fix mistakes', icon: '🛠️' },
   { id: 'history', label: 'History', icon: '📜' },
 ];
-
-const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: true, theme: 'system' };
-
-function loadPrefs() {
-  try {
-    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
-  } catch {
-    return { ...DEFAULT_PREFS };
-  }
-}
-
-function savePrefs(prefs) {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    /* storage blocked: keep defaults */
-  }
-}
 
 function speakWord(word) {
   // Speak a single vocabulary word using the same voice settings from prefs.

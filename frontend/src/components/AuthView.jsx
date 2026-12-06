@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { login, makeToken, register, setToken } from '../api';
+import { loadRemember, saveRemember } from '../storage';
 import Mascot from './Mascot';
 
 export default function AuthView({ onAuthed }) {
@@ -8,7 +9,7 @@ export default function AuthView({ onAuthed }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [remember, setRemember] = useState(() => localStorage.getItem('speakbot.remember') === '1');
+  const [remember, setRemember] = useState(loadRemember);
 
   async function submit(e) {
     e.preventDefault();
@@ -24,11 +25,7 @@ export default function AuthView({ onAuthed }) {
       const token = makeToken(name, password);
       setToken(token);
       const me = await login(); // checks the credentials on the server
-      try {
-        localStorage.setItem('speakbot.remember', remember ? '1' : '0');
-      } catch {
-        /* ignore */
-      }
+      saveRemember(remember);
       onAuthed({ username: me.username, token }, remember);
     } catch (err) {
       setToken(null);
