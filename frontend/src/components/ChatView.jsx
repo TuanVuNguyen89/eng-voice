@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSession, postTurn } from '../api';
 import { createTurnListener, hasRecognition, micErrorMessage, speak, stopSpeaking } from '../speech';
+import { useMicLevel } from '../micLevel';
 import AudioClip from './AudioClip';
 import Feedback from './Feedback';
 import Mascot from './Mascot';
+import MessageRow from './MessageRow';
 
 const STATUS_TEXT = {
   idle: 'Tap 🎤 and say something.',
@@ -32,8 +34,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   const turnRef = useRef(0);
   const logRef = useRef(null);
   const micRef = useRef(null);
-  const meterRef = useRef(null); // { ctx, frame } of the live mic level meter
   const speakRef = useRef(0); // bumps when Sao is cut off, so a finished utterance does not start listening
+
+  const micLevel = useMicLevel(micRef);
 
   sessionRef.current = sessionId;
   voiceRef.current = voiceName;
@@ -83,46 +86,6 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spoke]);
 
-  // ----- mic level: a ring around the mic button grows with the learner's voice -----
-  function startMeter(stream) {
-    stopMeter();
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    try {
-      const ctx = new AC();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 512;
-      ctx.createMediaStreamSource(stream).connect(analyser);
-      const data = new Uint8Array(analyser.fftSize);
-      const meter = { ctx, frame: 0 };
-      const tick = () => {
-        analyser.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) {
-          const v = (data[i] - 128) / 128;
-          sum += v * v;
-        }
-        const level = Math.min(1, Math.sqrt(sum / data.length) * 4);
-        if (micRef.current) micRef.current.style.setProperty('--level', level.toFixed(2));
-        meter.frame = requestAnimationFrame(tick);
-      };
-      tick();
-      meterRef.current = meter;
-    } catch {
-      /* the meter is decoration only */
-    }
-  }
-
-  function stopMeter() {
-    const meter = meterRef.current;
-    meterRef.current = null;
-    if (meter) {
-      cancelAnimationFrame(meter.frame);
-      meter.ctx.close().catch(() => {});
-    }
-    if (micRef.current) micRef.current.style.setProperty('--level', '0');
-  }
-
   // ----- recording (optional): saves the learner's voice per turn to MinIO -----
   async function startRecorder(token) {
     chunksRef.current = [];
@@ -133,7 +96,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
         return;
       }
       streamRef.current = stream;
-      startMeter(stream);
+      micLevel.attach(stream);
       const rec = new MediaRecorder(stream);
       rec.ondataavailable = (e) => e.data && e.data.size && chunksRef.current.push(e.data);
       rec.start();
@@ -148,7 +111,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       const rec = recorderRef.current;
       recorderRef.current = null;
       const cleanup = () => {
-        stopMeter();
+        micLevel.detach();
         if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       };
@@ -313,30 +276,13 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       </div>
       <div className="log" ref={logRef}>
         {messages.map((m) => (
-          <div key={m.id} className={`msg-row ${m.role}`}>
-            {m.role === 'assistant' && <Mascot mood="idle" size={36} />}
-            <div className="msg-col">
-              <span className="who">{m.role === 'user' ? 'You' : 'Sao'}</span>
-              <div className={`msg ${m.role}${m.failed ? ' failed' : ''}`}>
-                <p>{m.text}</p>
-                {(m.role === 'assistant' || m.audio_url || m.pending || m.failed) && (
-                  <div className="msg-tools">
-                    {m.role === 'assistant' && (
-                      <button
-                        type="button"
-                        className="say listen"
-                        onClick={() => speak(m.text, { voiceName: voiceRef.current, rate: rateRef.current })}
-                      >
-                        <span aria-hidden="true">🔊</span> Replay
-                      </button>
-                    )}
-                    {m.audio_url && <AudioClip url={m.audio_url} />}
-                    {m.pending && <small className="muted">sending...</small>}
-                    {m.failed && <small className="err-text">not saved</small>}
-                  </div>
-                )}
-              </div>
-              {m.role === 'user' && m.feedback && (
+          <MessageRow
+            key={m.id}
+            sender={m.role}
+            bubbleClass={m.failed ? 'failed' : ''}
+            after={
+              m.role === 'user' &&
+              m.feedback && (
                 <Feedback
                   key={m.id === latestFeedbackId ? `${m.id}-latest` : m.id}
                   feedback={m.feedback}
@@ -344,30 +290,37 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
                   rate={rateRef.current}
                   defaultOpen={m.id === latestFeedbackId}
                 />
-              )}
-            </div>
-          </div>
+              )
+            }
+          >
+            <p>{m.text}</p>
+            {(m.role === 'assistant' || m.audio_url || m.pending || m.failed) && (
+              <div className="msg-tools">
+                {m.role === 'assistant' && (
+                  <button
+                    type="button"
+                    className="say listen"
+                    onClick={() => speak(m.text, { voiceName: voiceRef.current, rate: rateRef.current })}
+                  >
+                    <span aria-hidden="true">🔊</span> Replay
+                  </button>
+                )}
+                {m.audio_url && <AudioClip url={m.audio_url} />}
+                {m.pending && <small className="muted">sending...</small>}
+                {m.failed && <small className="err-text">not saved</small>}
+              </div>
+            )}
+          </MessageRow>
         ))}
         {phase === 'listening' && live && (
-          <div className="msg-row user">
-            <div className="msg-col">
-              <span className="who">You</span>
-              <div className="msg user live-text">
-                <p>{live}</p>
-              </div>
-            </div>
-          </div>
+          <MessageRow sender="user" bubbleClass="live-text">
+            <p>{live}</p>
+          </MessageRow>
         )}
         {phase === 'thinking' && (
-          <div className="msg-row assistant">
-            <Mascot mood="thinking" size={36} />
-            <div className="msg-col">
-              <span className="who">Sao</span>
-              <div className="msg assistant typing">
-                <p>…</p>
-              </div>
-            </div>
-          </div>
+          <MessageRow sender="assistant" mood="thinking" bubbleClass="typing">
+            <p>…</p>
+          </MessageRow>
         )}
       </div>
 
