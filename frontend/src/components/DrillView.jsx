@@ -177,10 +177,18 @@ export default function DrillView({ voiceName, rate }) {
             {current.kind === 'pair' && (
               <>
                 <p className="prompt big">
-                  {current.target} <span className="vs">/</span> {current.pair}
+                  {current.target}
+                  {current.pair && (
+                    <>
+                      {' '}
+                      <span className="vs">/</span> {current.pair}
+                    </>
+                  )}
                 </p>
                 <p className="muted">{current.hint}</p>
-                <p className="muted">Say the first word ({current.target}), not the second.</p>
+                {current.pair && (
+                  <p className="muted">Say the first word ({current.target}), not the second.</p>
+                )}
               </>
             )}
 
