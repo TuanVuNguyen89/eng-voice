@@ -157,6 +157,8 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run dev` | Dev server có hot reload |
 | `npm run build` | Build production vào `dist/` |
 | `npm run preview` | Chạy thử bản build |
+| `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y); `:fix` tự sửa được phần nào thì sửa |
+| `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra |
 
 ### Port dùng khi phát triển
 
@@ -261,6 +263,12 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 - **Ngôn ngữ**: UI, thông báo lỗi và ghi chú phát âm bằng tiếng Anh. Comment trong code có thể dùng tiếng Việt hoặc tiếng Anh.
 - **Line endings**: repo dùng LF (đã cấu hình `.gitattributes`). `deploy/vps-agent.sh` bắt buộc là LF, vì bash trên VPS lỗi nếu có `\r`.
 - **Secret**: không commit `.env`, key hay token. Kiểm tra `git status` trước mỗi lần commit.
+- **Lint và định dạng**: trước khi commit, code phải qua lint (CI `lint.yml` chạy trên mỗi PR):
+  ```bash
+  cd frontend && npm run lint && npm run format     # ESLint + Prettier
+  cd backend && ruff check . && ruff format .       # ruff (pip install ruff)
+  ```
+  Cấu hình nằm ở `frontend/eslint.config.js`, `frontend/.prettierrc.json` và `backend/ruff.toml`.
 - **Thay đổi schema**: `create_all` chỉ tạo bảng mới. Thêm hoặc sửa cột của bảng đã tồn tại cần viết migration thủ công (tham khảo `backend/app/db.py`).
 
 ## Kiểm thử
