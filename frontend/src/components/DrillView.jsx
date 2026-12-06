@@ -5,6 +5,7 @@ import { listenOnce, speak } from '../speech';
 import { compareWords } from '../words';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
+import ScoredWords from './ScoredWords';
 
 // What an empty tab says. Sound pairs are built in and never empty.
 const EMPTY = {
@@ -210,24 +211,7 @@ export default function DrillView({ voiceName, rate }) {
             {result && (
               <div className={`verdict ${result.score === 100 ? 'pass' : 'retry'}`}>
                 <span className="badge">{result.score === 100 ? 'Perfect!' : `${result.score}%`}</span>
-                <div className="words">
-                  {result.words.map((x, i) => (
-                    <span key={i}>
-                      <span className={`w ${x.ok ? 'ok' : 'bad'}`}>{x.w}</span>
-                      {!x.ok && (
-                        <button
-                          type="button"
-                          className="say"
-                          title={`Listen to "${x.w}"`}
-                          aria-label={`Listen to "${x.w}"`}
-                          onClick={() => speak(x.w, { voiceName, rate })}
-                        >
-                          <span aria-hidden="true">🔊</span>
-                        </button>
-                      )}{' '}
-                    </span>
-                  ))}
-                </div>
+                <ScoredWords words={result.words} voiceName={voiceName} rate={rate} />
                 <p className="muted">Heard: “{result.said}”</p>
                 {result.confusedWith && (
                   <p className="warn">
