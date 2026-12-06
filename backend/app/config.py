@@ -2,9 +2,7 @@ import os
 
 
 class Settings:
-    database_url: str = os.getenv(
-        "DATABASE_URL", "postgresql+psycopg://speak:speak@postgres:5432/speak"
-    )
+    database_url: str = os.getenv("DATABASE_URL", "postgresql+psycopg://speak:speak@postgres:5432/speak")
     # AI: any OpenAI-compatible /chat/completions endpoint. Key stays on the server.
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     openai_base_url: str = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")

@@ -70,7 +70,9 @@ def offline_reply(topic: dict, turn_index: int) -> str:
     return f"{ACK[turn_index % len(ACK)]} {follow[turn_index % len(follow)]}"
 
 
-def load_owned_session(db: DBSession, session_id: uuid.UUID, user: User, with_messages: bool = True) -> Session:
+def load_owned_session(
+    db: DBSession, session_id: uuid.UUID, user: User, with_messages: bool = True
+) -> Session:
     query = select(Session).where(Session.id == session_id, Session.user_id == user.id)
     if with_messages:
         query = query.options(selectinload(Session.messages))
@@ -81,6 +83,7 @@ def load_owned_session(db: DBSession, session_id: uuid.UUID, user: User, with_me
 
 
 # ----- public -----
+
 
 @app.get("/api/health")
 def health():
@@ -100,6 +103,7 @@ def register(body: Credentials, db: DBSession = Depends(get_db)):
 
 # ----- protected: every route below needs a valid Basic Authorization header -----
 
+
 @app.post("/api/auth/login")
 def login(user: User = Depends(current_user)):
     return {"username": user.username}
@@ -114,13 +118,17 @@ def config(user: User = Depends(current_user)):
 @app.get("/api/drills")
 def drills(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
     """Corrections and pronunciation tips from this user's own past turns (newest first, de-duplicated)."""
-    rows = db.execute(
-        select(Message.feedback)
-        .join(Session, Message.session_id == Session.id)
-        .where(Session.user_id == user.id, Message.role == "user", Message.feedback.is_not(None))
-        .order_by(Message.created_at.desc())
-        .limit(300)
-    ).scalars().all()
+    rows = (
+        db.execute(
+            select(Message.feedback)
+            .join(Session, Message.session_id == Session.id)
+            .where(Session.user_id == user.id, Message.role == "user", Message.feedback.is_not(None))
+            .order_by(Message.created_at.desc())
+            .limit(300)
+        )
+        .scalars()
+        .all()
+    )
 
     sentences, words = [], []
     seen_said, seen_word = set(), set()
@@ -150,7 +158,8 @@ def topics(user: User = Depends(current_user)):
 @app.get("/api/sessions")
 def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
     # Only conversations where the learner actually said or typed something.
-    UserTurn = aliased(Message)  # separate alias so the EXISTS subquery does not auto-correlate with the outer join
+    # A separate alias, so the EXISTS subquery does not auto-correlate with the outer join.
+    UserTurn = aliased(Message)
     spoke = exists().where(UserTurn.session_id == Session.id, UserTurn.role == "user")
     rows = db.execute(
         select(Session, func.count(Message.id))
@@ -165,22 +174,29 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
     ids = [s.id for s, _ in rows]
     if ids:
         for session_id, feedback in db.execute(
-            select(Message.session_id, Message.feedback)
-            .where(Message.session_id.in_(ids), Message.role == "user", Message.feedback.is_not(None))
+            select(Message.session_id, Message.feedback).where(
+                Message.session_id.in_(ids), Message.role == "user", Message.feedback.is_not(None)
+            )
         ).all():
             score = turn_score(feedback)
             if score is not None:
                 scores.setdefault(session_id, []).append(score)
 
     return [
-        {**session_out(s, include_messages=False), "message_count": n, "avg_score": average(scores.get(s.id, []))}
+        {
+            **session_out(s, include_messages=False),
+            "message_count": n,
+            "avg_score": average(scores.get(s.id, [])),
+        }
         for s, n in rows
     ]
 
 
 @app.get("/api/progress")
 def progress(
-    tz: int = Query(0, ge=-14 * 60, le=14 * 60, description="Date.getTimezoneOffset() of the learner, in minutes"),
+    tz: int = Query(
+        0, ge=-14 * 60, le=14 * 60, description="Date.getTimezoneOffset() of the learner, in minutes"
+    ),
     user: User = Depends(current_user),
     db: DBSession = Depends(get_db),
 ):
@@ -190,7 +206,7 @@ def progress(
         .join(Session, Message.session_id == Session.id)
         .where(Session.user_id == user.id, Message.role == "user")
     )
-    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=400)  # enough for any realistic streak
+    since = dt.datetime.now(dt.UTC) - dt.timedelta(days=400)  # enough for any realistic streak
     rows = db.execute(owned_turns.where(Message.created_at >= since)).all()
     out = summarize(rows, tz_offset_min=tz)
     out["total_turns"] = db.scalar(select(func.count()).select_from(owned_turns.subquery()))
@@ -219,14 +235,18 @@ def get_session(session_id: uuid.UUID, user: User = Depends(current_user), db: D
 
 
 @app.get("/api/sessions/{session_id}/has-turns")
-def session_has_turns(session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+def session_has_turns(
+    session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
     load_owned_session(db, session_id, user, with_messages=False)
     has = db.scalar(select(exists().where(Message.session_id == session_id, Message.role == "user")))
     return {"has_turns": bool(has)}
 
 
 @app.delete("/api/sessions/{session_id}", status_code=204)
-def delete_session(session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+def delete_session(
+    session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
     s = load_owned_session(db, session_id, user, with_messages=False)
     db.delete(s)
     db.commit()

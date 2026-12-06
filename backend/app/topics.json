@@ -4,7 +4,6 @@
     "name": "Daily routine",
     "icon": "☀️",
     "starter": "What does a typical morning look like for you?",
-    "sample": "I usually wake up at seven and have a quick breakfast.",
     "words": [
       "routine",
       "commute",
@@ -71,7 +70,6 @@
     "name": "Food & cooking",
     "icon": "🍜",
     "starter": "What is your favorite dish, and how would you describe its taste?",
-    "sample": "My favorite dish is pho, especially with extra herbs.",
     "words": [
       "recipe",
       "ingredient",
@@ -138,7 +136,6 @@
     "name": "Travel",
     "icon": "✈️",
     "starter": "Where would you love to travel next, and why?",
-    "sample": "I would love to travel to Japan someday.",
     "words": [
       "itinerary",
       "destination",
@@ -205,7 +202,6 @@
     "name": "Work & career",
     "icon": "💼",
     "starter": "What do you do for work, and what do you enjoy most about it?",
-    "sample": "I work as an accountant at a small company.",
     "words": [
       "colleague",
       "deadline",
@@ -272,7 +268,6 @@
     "name": "Job interview",
     "icon": "🎤",
     "starter": "Tell me a little about yourself and why you want this job.",
-    "sample": "I like solving problems and working with people.",
     "words": [
       "experience",
       "strengths",
@@ -339,7 +334,6 @@
     "name": "Ordering food",
     "icon": "🍽️",
     "starter": "Hi, welcome! Are you ready to order, or do you need a few more minutes?",
-    "sample": "Could I see the menu, please?",
     "words": [
       "menu",
       "appetizer",
@@ -406,7 +400,6 @@
     "name": "Asking directions",
     "icon": "🗺️",
     "starter": "Excuse me, could you tell me how to get to the nearest train station?",
-    "sample": "Thank you so much for your help.",
     "words": [
       "turn left",
       "straight ahead",
@@ -473,7 +466,6 @@
     "name": "At the doctor",
     "icon": "🩺",
     "starter": "Hello, what seems to be the problem today?",
-    "sample": "I have a headache and I feel tired.",
     "words": [
       "symptom",
       "fever",
@@ -540,7 +532,6 @@
     "name": "Shopping",
     "icon": "🛍️",
     "starter": "Do you prefer shopping online or in physical stores? Why?",
-    "sample": "I usually shop on weekends.",
     "words": [
       "discount",
       "receipt",
@@ -607,7 +598,6 @@
     "name": "Hobbies",
     "icon": "🎨",
     "starter": "What do you like to do in your free time?",
-    "sample": "My hobby is painting, and I paint on weekends.",
     "words": [
       "hobby",
       "relax",
@@ -674,7 +664,6 @@
     "name": "Movies & TV",
     "icon": "🎬",
     "starter": "What is the last movie or show you really enjoyed?",
-    "sample": "I watched a movie last night, and it was great.",
     "words": [
       "plot",
       "character",
@@ -741,7 +730,6 @@
     "name": "Music",
     "icon": "🎵",
     "starter": "What kind of music do you listen to when you study or relax?",
-    "sample": "I listen to music every morning.",
     "words": [
       "genre",
       "lyrics",
@@ -808,7 +796,6 @@
     "name": "Sports & fitness",
     "icon": "⚽",
     "starter": "Do you play any sports, or do you exercise regularly?",
-    "sample": "I play sports on weekends.",
     "words": [
       "workout",
       "team",
@@ -875,7 +862,6 @@
     "name": "Technology",
     "icon": "💻",
     "starter": "How has technology changed the way you live or work?",
-    "sample": "I use my phone for almost everything.",
     "words": [
       "device",
       "app",
@@ -942,7 +928,6 @@
     "name": "Future plans",
     "icon": "🚀",
     "starter": "Where do you see yourself in five years?",
-    "sample": "I will study hard this year.",
     "words": [
       "goal",
       "plan",
@@ -1009,7 +994,6 @@
     "name": "Small talk",
     "icon": "☕",
     "starter": "Hi there! How has your week been so far?",
-    "sample": "How are you doing today?",
     "words": [
       "busy",
       "catch up",
@@ -1076,7 +1060,6 @@
     "name": "Family & friends",
     "icon": "👨‍👩‍👧",
     "starter": "Tell me about your family. Who do you live with?",
-    "sample": "I live with my family in a small house.",
     "words": [
       "relatives",
       "grandparents",
@@ -1143,7 +1126,6 @@
     "name": "Weather & seasons",
     "icon": "⛅",
     "starter": "What is the weather like where you live today?",
-    "sample": "It's sunny today, so I'm going to the park.",
     "words": [
       "humid",
       "forecast",
@@ -1210,7 +1192,6 @@
     "name": "Environment",
     "icon": "🌱",
     "starter": "What can people do to protect the environment in daily life?",
-    "sample": "I recycle plastic bottles every week.",
     "words": [
       "recycle",
       "pollution",
@@ -1277,7 +1258,6 @@
     "name": "Vietnamese culture",
     "icon": "🇻🇳",
     "starter": "How do people celebrate Tết in your family?",
-    "sample": "Tết is the most important holiday in Vietnam.",
     "words": [
       "festival",
       "tradition",
@@ -1344,7 +1324,6 @@
     "name": "Books & reading",
     "icon": "📚",
     "starter": "Do you enjoy reading? What have you read recently?",
-    "sample": "I read a book every week.",
     "words": [
       "novel",
       "author",
@@ -1411,7 +1390,6 @@
     "name": "Education & studying",
     "icon": "🎓",
     "starter": "What did you study at school or university, and why did you choose it?",
-    "sample": "I learn new things every day.",
     "words": [
       "major",
       "degree",
@@ -1478,7 +1456,6 @@
     "name": "Childhood memories",
     "icon": "🧸",
     "starter": "What is one of your favorite memories from when you were a child?",
-    "sample": "I spent my childhood in a small village.",
     "words": [
       "childhood",
       "nostalgic",
@@ -1545,7 +1522,6 @@
     "name": "Social media",
     "icon": "📱",
     "starter": "How much time do you spend on social media, and how does it make you feel?",
-    "sample": "I use social media to keep in touch with friends.",
     "words": [
       "post",
       "follower",
@@ -1612,7 +1588,6 @@
     "name": "City vs countryside",
     "icon": "🏙️",
     "starter": "Would you rather live in a busy city or in the countryside? Why?",
-    "sample": "I live in a big city.",
     "words": [
       "downtown",
       "suburbs",
@@ -1679,7 +1654,6 @@
     "name": "Stress & wellbeing",
     "icon": "🧘",
     "starter": "How do you usually deal with stress?",
-    "sample": "I feel stressed when I have too many tasks.",
     "words": [
       "stressed",
       "relax",
@@ -1746,7 +1720,6 @@
     "name": "Money & budgeting",
     "icon": "💰",
     "starter": "Are you good at saving money? How do you manage your budget?",
-    "sample": "I try to save money every month.",
     "words": [
       "save",
       "expense",
@@ -1813,7 +1786,6 @@
     "name": "Living abroad",
     "icon": "🌍",
     "starter": "Have you ever lived or worked in another country? What was it like?",
-    "sample": "I lived in Australia for six months.",
     "words": [
       "culture shock",
       "adapt",
@@ -1880,7 +1852,6 @@
     "name": "A memorable meal",
     "icon": "🥗",
     "starter": "Describe a memorable meal you had. Where were you, and who were you with?",
-    "sample": "Last night we had a delicious dinner.",
     "words": [
       "memorable",
       "flavor",

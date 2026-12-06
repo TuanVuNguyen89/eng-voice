@@ -3,6 +3,7 @@
 Edit SAMPLES / STARTERS in samples_src.py, then run from the repo root:
     python backend/scripts/build_topics.py
 """
+
 import json
 import sys
 from pathlib import Path
@@ -22,7 +23,6 @@ for t in topics:
     t["samples"] = [{"level": lv, "focus": f, "text": x} for lv, f, x in src.SAMPLES[t["id"]]]
     t["starters"] = src.STARTERS[t["id"]]
     t["starter"] = t["starters"][0]
-    t["sample"] = next(r["text"] for r in t["samples"] if r["level"] == 1)
 
 # write bytes so Windows does not turn \n into \r\n
 path.write_bytes((json.dumps(topics, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

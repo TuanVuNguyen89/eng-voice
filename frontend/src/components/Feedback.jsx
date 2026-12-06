@@ -9,7 +9,8 @@ export default function Feedback({ feedback, voiceName, rate, defaultOpen = fals
   const corrections = feedback.corrections || [];
   const tips = feedback.tips || [];
   const raw = feedback.score;
-  const score = raw !== null && raw !== undefined && Number.isFinite(Number(raw)) ? Math.round(Number(raw)) : null;
+  const score =
+    raw !== null && raw !== undefined && Number.isFinite(Number(raw)) ? Math.round(Number(raw)) : null;
   const clean = corrections.length === 0 && tips.length === 0;
 
   const summary = [
@@ -17,14 +18,23 @@ export default function Feedback({ feedback, voiceName, rate, defaultOpen = fals
     corrections.length > 0 && plural(corrections.length, 'fix', 'fixes'),
     tips.length > 0 && plural(tips.length, 'tip', 'tips'),
     clean && 'Nicely said!',
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className={`feedback ${open ? 'open' : ''} ${clean ? 'clean' : ''}`}>
-      <button type="button" className="feedback-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button
+        type="button"
+        className="feedback-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
         <span aria-hidden="true">{clean ? '🌟' : '📝'}</span>
         <span className="feedback-summary">{summary}</span>
-        <span className="chevron" aria-hidden="true">▾</span>
+        <span className="chevron" aria-hidden="true">
+          ▾
+        </span>
         <span className="sr-only">{open ? ', hide feedback' : ', show feedback'}</span>
       </button>
 
@@ -32,7 +42,7 @@ export default function Feedback({ feedback, voiceName, rate, defaultOpen = fals
         <div className="feedback-body">
           {corrections.length > 0 && (
             <>
-              <h4>Corrections</h4>
+              <p className="feedback-label">Corrections</p>
               <ul>
                 {corrections.map((c, i) => (
                   <li key={i}>
@@ -46,7 +56,7 @@ export default function Feedback({ feedback, voiceName, rate, defaultOpen = fals
 
           {tips.length > 0 && (
             <>
-              <h4>Pronunciation tips</h4>
+              <p className="feedback-label">Pronunciation tips</p>
               <ul>
                 {tips.map((t, i) => (
                   <li key={i}>

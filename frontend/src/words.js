@@ -1,6 +1,7 @@
 // Word-level comparison of a target sentence with what the recognizer heard.
 
-export function normWords(s) {
+// Lower-case words without punctuation, so "Hello, world!" and "hello world" compare equal.
+function normWords(s) {
   return s
     .toLowerCase()
     .replace(/[’`]/g, "'")

@@ -26,5 +26,7 @@ export default function AudioClip({ url }) {
 
   if (error) return <small className="err-text">{error}</small>;
   if (!src) return <small className="muted">loading recording...</small>;
+  // The learner's own recording, shown next to its transcript, so it needs no caption track.
+  // eslint-disable-next-line jsx-a11y/media-has-caption
   return <audio controls src={src} className="rec" />;
 }

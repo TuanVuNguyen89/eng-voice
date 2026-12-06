@@ -34,14 +34,14 @@ def summarize(
     """
     shift = dt.timedelta(minutes=tz_offset_min)
     if today is None:
-        today = (dt.datetime.now(dt.timezone.utc) - shift).date()
+        today = (dt.datetime.now(dt.UTC) - shift).date()
 
     per_day: dict[dt.date, list] = {}
     total = 0
     for created_at, feedback in turns:
         if created_at.tzinfo is None:
-            created_at = created_at.replace(tzinfo=dt.timezone.utc)
-        local_day = (created_at.astimezone(dt.timezone.utc) - shift).date()
+            created_at = created_at.replace(tzinfo=dt.UTC)
+        local_day = (created_at.astimezone(dt.UTC) - shift).date()
         bucket = per_day.setdefault(local_day, [0, []])
         bucket[0] += 1
         score = turn_score(feedback)
