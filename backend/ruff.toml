@@ -1,0 +1,29 @@
+# Lint and format rules for the backend. Run from backend/: `ruff check .` and `ruff format .`
+target-version = "py312"
+line-length = 110
+
+[lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes: unused imports and names, undefined names
+  "I",        # import order
+  "B",        # bugbear: likely bugs
+  "UP",       # modern syntax for Python 3.12
+  "SIM",      # simpler equivalents
+  "C4",       # comprehensions
+  "RET",      # return statements
+]
+ignore = [
+  "B008",     # FastAPI's Depends(...) in argument defaults is the intended pattern
+]
+
+[lint.per-file-ignores]
+"samples_src.py" = ["E501"]  # data: one long line per topic reads better than wrapped strings
+"app/llm.py" = ["E501"]      # the prompt goes to the model exactly as written; wrapping it would change it
+
+[lint.isort]
+combine-as-imports = true
+
+[format]
+quote-style = "double"
+exclude = ["samples_src.py"]  # hand-laid data, see above

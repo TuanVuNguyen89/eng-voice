@@ -3,6 +3,7 @@
 Edit SAMPLES / STARTERS in samples_src.py, then run from the repo root:
     python backend/scripts/build_topics.py
 """
+
 import json
 import sys
 from pathlib import Path
