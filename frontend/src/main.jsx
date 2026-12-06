@@ -6,7 +6,7 @@ import './styles.css';
 // Paint the saved theme before the first render, so a dark-mode user never sees a white flash.
 try {
   applyTheme(JSON.parse(localStorage.getItem('speakbot.prefs.v2') || '{}').theme);
-} catch (e) {
+} catch {
   applyTheme('system');
 }
 

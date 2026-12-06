@@ -54,7 +54,6 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
 
   useEffect(() => {
     refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const topicsUsed = useMemo(() => {

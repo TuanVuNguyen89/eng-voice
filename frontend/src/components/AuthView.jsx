@@ -24,7 +24,7 @@ export default function AuthView({ onAuthed }) {
       const token = makeToken(name, password);
       setToken(token);
       const me = await login(); // checks the credentials on the server
-      try { localStorage.setItem('speakbot.remember', remember ? '1' : '0'); } catch (e) { /* ignore */ }
+      try { localStorage.setItem('speakbot.remember', remember ? '1' : '0'); } catch { /* ignore */ }
       onAuthed({ username: me.username, token }, remember);
     } catch (err) {
       setToken(null);

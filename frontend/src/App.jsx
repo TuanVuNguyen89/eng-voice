@@ -23,7 +23,7 @@ function loadAuth() {
     try {
       const saved = JSON.parse(store.getItem(AUTH_KEY) || 'null');
       if (saved) return saved;
-    } catch (e) { /* storage blocked */ }
+    } catch { /* storage blocked */ }
   }
   return null;
 }
@@ -33,7 +33,7 @@ function saveAuth(value, remember = false) {
     localStorage.removeItem(AUTH_KEY);
     sessionStorage.removeItem(AUTH_KEY);
     if (value) (remember ? localStorage : sessionStorage).setItem(AUTH_KEY, JSON.stringify(value));
-  } catch (e) { /* storage blocked: user logs in again after reload */ }
+  } catch { /* storage blocked: user logs in again after reload */ }
 }
 
 export default function App() {
@@ -62,7 +62,6 @@ export default function App() {
         saveAuth(null);
       })
       .finally(() => setChecking(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (checking) {
@@ -138,7 +137,7 @@ function Workspace({ username, onLogout }) {
     try {
       const r = await hasTurns(id);
       if (!r.has_turns) await deleteSession(id);
-    } catch (e) { /* keep it if the check fails */ }
+    } catch { /* keep it if the check fails */ }
   }
 
   async function newChat(topicId) {
@@ -335,7 +334,7 @@ const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: tr
 function loadPrefs() {
   try {
     return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
-  } catch (e) {
+  } catch {
     return { ...DEFAULT_PREFS };
   }
 }
@@ -343,7 +342,7 @@ function loadPrefs() {
 function savePrefs(prefs) {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch (e) { /* storage blocked: keep defaults */ }
+  } catch { /* storage blocked: keep defaults */ }
 }
 
 function speakWord(word) {

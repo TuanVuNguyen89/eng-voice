@@ -77,7 +77,7 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
     const r = rec;
     rec = null;
     if (r) {
-      try { r.abort(); } catch (e) { /* already stopped */ }
+      try { r.abort(); } catch { /* already stopped */ }
     }
   }
 

@@ -27,7 +27,7 @@ export default function TopicPicker({ topics, activeId, onPick }) {
             <span aria-hidden="true">{t.icon}</span> {t.name}
           </button>
         ))}
-        {list.length === 0 && <p className="muted topics-empty">No topic matches "{query.trim()}".</p>}
+        {list.length === 0 && <p className="muted topics-empty">No topic matches “{query.trim()}”.</p>}
       </div>
     </div>
   );

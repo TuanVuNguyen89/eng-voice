@@ -33,7 +33,7 @@ async function request(path, options = {}) {
     try {
       const data = await res.json();
       if (typeof data.detail === 'string') message = data.detail;
-    } catch (e) { /* non-JSON error body */ }
+    } catch { /* non-JSON error body */ }
     throw new Error(message);
   }
   return res.status === 204 ? null : res.json();

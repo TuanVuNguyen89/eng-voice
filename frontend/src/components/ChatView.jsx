@@ -108,7 +108,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       };
       tick();
       meterRef.current = meter;
-    } catch (e) { /* the meter is decoration only */ }
+    } catch { /* the meter is decoration only */ }
   }
 
   function stopMeter() {
@@ -136,7 +136,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       rec.ondataavailable = (e) => e.data && e.data.size && chunksRef.current.push(e.data);
       rec.start();
       recorderRef.current = rec;
-    } catch (e) {
+    } catch {
       recorderRef.current = null; // recording is optional; chat still works
     }
   }

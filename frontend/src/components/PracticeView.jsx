@@ -8,7 +8,7 @@ const MASTERED_KEY = 'speakbot.mastered';
 function loadMastered() {
   try {
     return new Set(JSON.parse(localStorage.getItem(MASTERED_KEY) || '[]'));
-  } catch (e) {
+  } catch {
     return new Set();
   }
 }
@@ -16,7 +16,7 @@ function loadMastered() {
 function saveMastered(set) {
   try {
     localStorage.setItem(MASTERED_KEY, JSON.stringify([...set]));
-  } catch (e) { /* storage blocked: marks last until reload */ }
+  } catch { /* storage blocked: marks last until reload */ }
 }
 
 const LEVELS = [
@@ -39,16 +39,20 @@ export default function PracticeView({ topic, voiceName, rate }) {
   const [mastered, setMastered] = useState(loadMastered);
 
   const current = pool.length ? pool[index % pool.length] : null;
+  const topicId = topic?.id;
+  const currentText = current?.text ?? '';
 
+  // A new topic or level starts from its first sentence.
   useEffect(() => {
     setIndex(0);
-  }, [topic && topic.id, level]);
+  }, [topicId, level]);
 
+  // A new sentence starts with a clean slate.
   useEffect(() => {
-    setTarget(current ? current.text : '');
+    setTarget(currentText);
     setResult(null);
     setError('');
-  }, [current && current.text]);
+  }, [currentText]);
 
   const step = (delta) => setIndex((i) => (i + delta + pool.length) % pool.length);
 
@@ -169,7 +173,7 @@ function SentenceMode({
             <span className="big-score">{result.score}%</span>
             <span className="muted">Correct: {result.words.filter((x) => x.ok).length}/{result.words.length} words</span>
           </div>
-          <div className="muted">Heard: "{result.said}"</div>
+          <div className="muted">Heard: “{result.said}”</div>
           <div className="words">
             {result.words.map((x, i) => (
               <span key={i}>

@@ -10,7 +10,7 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
   return (
     <Modal open={open} onClose={onClose} title="Settings">
       <section className="settings-section">
-        <h3>Sao's voice</h3>
+        <h3>Sao’s voice</h3>
         <select value={prefs.voiceName} onChange={(e) => update({ voiceName: e.target.value })} aria-label="Choose voice">
           <option value="">Browser default voice</option>
           {voices.map((v) => (

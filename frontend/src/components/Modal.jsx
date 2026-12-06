@@ -29,6 +29,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
   return (
     <div
       className={`modal-backdrop ${variant === 'sheet' ? 'as-sheet' : ''}`}
+      role="presentation" // a click here is a mouse shortcut; the keyboard closes with Escape
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div ref={boxRef} tabIndex={-1} className={`modal ${variant}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>

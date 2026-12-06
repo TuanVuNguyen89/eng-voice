@@ -109,7 +109,7 @@ export default function DrillView({ voiceName, rate }) {
         </div>
       </div>
 
-      <div className="segments" role="tablist" aria-label="Exercise type" onKeyDown={onTabKey}>
+      <div className="segments" role="tablist" aria-label="Exercise type">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -121,6 +121,7 @@ export default function DrillView({ voiceName, rate }) {
             tabIndex={tab === t.id ? 0 : -1}
             className={`segment ${tab === t.id ? 'on' : ''}`}
             onClick={() => setTab(t.id)}
+            onKeyDown={onTabKey}
           >
             {t.label}
           </button>
@@ -193,9 +194,9 @@ export default function DrillView({ voiceName, rate }) {
                   </span>
                 ))}
               </div>
-              <p className="muted">Heard: "{result.said}"</p>
+              <p className="muted">Heard: “{result.said}”</p>
               {result.confusedWith && (
-                <p className="warn">You sounded like "{result.confusedWith}". Try {current.target} again.</p>
+                <p className="warn">You sounded like “{result.confusedWith}”. Try {current.target} again.</p>
               )}
               {result.score < 100 && !result.confusedWith && (
                 <p className="muted">Listen to the model and try again, slower.</p>
