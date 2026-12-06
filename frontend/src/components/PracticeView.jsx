@@ -16,7 +16,9 @@ function loadMastered() {
 function saveMastered(set) {
   try {
     localStorage.setItem(MASTERED_KEY, JSON.stringify([...set]));
-  } catch { /* storage blocked: marks last until reload */ }
+  } catch {
+    /* storage blocked: marks last until reload */
+  }
 }
 
 const LEVELS = [
@@ -114,14 +116,29 @@ export default function PracticeView({ topic, voiceName, rate }) {
           rate={rate}
         />
       )}
-
     </div>
   );
 }
 
 function SentenceMode({
-  current, index, pool, target, setTarget, result, setResult, listening, setListening,
-  error, setError, step, shuffle, isMastered, masteredCount, onPerfect, voiceName, rate,
+  current,
+  index,
+  pool,
+  target,
+  setTarget,
+  result,
+  setResult,
+  listening,
+  setListening,
+  error,
+  setError,
+  step,
+  shuffle,
+  isMastered,
+  masteredCount,
+  onPerfect,
+  voiceName,
+  rate,
 }) {
   async function handleSay() {
     if (!target.trim()) return;
@@ -145,33 +162,64 @@ function SentenceMode({
   return (
     <>
       <div className="practice-meta">
-        <span className="counter">Sentence {(index % pool.length) + 1} / {pool.length}</span>
-        <span className="counter">✓ {masteredCount} / {pool.length} mastered</span>
+        <span className="counter">
+          Sentence {(index % pool.length) + 1} / {pool.length}
+        </span>
+        <span className="counter">
+          ✓ {masteredCount} / {pool.length} mastered
+        </span>
         {isMastered && <span className="counter done">✓ Mastered</span>}
       </div>
       {current.focus && <p className="muted">Focus: {current.focus}</p>}
       <label className="field">
         Model sentence (you can edit it)
-        <textarea rows={3} value={target} onChange={(e) => { setTarget(e.target.value); setResult(null); }} />
+        <textarea
+          rows={3}
+          value={target}
+          onChange={(e) => {
+            setTarget(e.target.value);
+            setResult(null);
+          }}
+        />
       </label>
       <div className="row">
-        <button type="button" className="ghost" onClick={() => speak(target, { voiceName, rate })}><span aria-hidden="true">🔊</span> Listen</button>
+        <button type="button" className="ghost" onClick={() => speak(target, { voiceName, rate })}>
+          <span aria-hidden="true">🔊</span> Listen
+        </button>
         <button type="button" className="primary" onClick={handleSay} disabled={listening || !target.trim()}>
-          {listening ? 'Listening...' : <><span aria-hidden="true">🎤</span> Read the sentence</>}
+          {listening ? (
+            'Listening...'
+          ) : (
+            <>
+              <span aria-hidden="true">🎤</span> Read the sentence
+            </>
+          )}
         </button>
       </div>
       <div className="row practice-nav">
-        <button type="button" className="ghost" onClick={() => step(-1)} disabled={pool.length < 2}>← Prev</button>
-        <button type="button" className="ghost" onClick={() => step(1)} disabled={pool.length < 2}>Next →</button>
-        <button type="button" className="ghost" onClick={shuffle} disabled={pool.length < 2}><span aria-hidden="true">🔀</span> Shuffle</button>
+        <button type="button" className="ghost" onClick={() => step(-1)} disabled={pool.length < 2}>
+          ← Prev
+        </button>
+        <button type="button" className="ghost" onClick={() => step(1)} disabled={pool.length < 2}>
+          Next →
+        </button>
+        <button type="button" className="ghost" onClick={shuffle} disabled={pool.length < 2}>
+          <span aria-hidden="true">🔀</span> Shuffle
+        </button>
       </div>
-      {error && <div className="status err" role="alert">{error}</div>}
+      {error && (
+        <div className="status err" role="alert">
+          {error}
+        </div>
+      )}
 
       {result && (
         <div className="result" aria-live="polite">
           <div className="row">
             <span className="big-score">{result.score}%</span>
-            <span className="muted">Correct: {result.words.filter((x) => x.ok).length}/{result.words.length} words</span>
+            <span className="muted">
+              Correct: {result.words.filter((x) => x.ok).length}/{result.words.length} words
+            </span>
           </div>
           <div className="muted">Heard: “{result.said}”</div>
           <div className="words">
@@ -179,7 +227,15 @@ function SentenceMode({
               <span key={i}>
                 <span className={`w ${x.ok ? 'ok' : 'bad'}`}>{x.w}</span>
                 {!x.ok && (
-                  <button type="button" className="say" title={`Listen to "${x.w}"`} aria-label={`Listen to "${x.w}"`} onClick={() => speak(x.w, { voiceName, rate })}><span aria-hidden="true">🔊</span></button>
+                  <button
+                    type="button"
+                    className="say"
+                    title={`Listen to "${x.w}"`}
+                    aria-label={`Listen to "${x.w}"`}
+                    onClick={() => speak(x.w, { voiceName, rate })}
+                  >
+                    <span aria-hidden="true">🔊</span>
+                  </button>
                 )}{' '}
               </span>
             ))}

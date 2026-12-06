@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { createSession, deleteSession, getConfig, getTopics, hasTurns, login, setAuthLostHandler, setToken } from './api';
+import {
+  createSession,
+  deleteSession,
+  getConfig,
+  getTopics,
+  hasTurns,
+  login,
+  setAuthLostHandler,
+  setToken,
+} from './api';
 import { englishVoices, speak } from './speech';
 import { applyTheme } from './theme';
 import AuthView from './components/AuthView';
@@ -23,7 +32,9 @@ function loadAuth() {
     try {
       const saved = JSON.parse(store.getItem(AUTH_KEY) || 'null');
       if (saved) return saved;
-    } catch { /* storage blocked */ }
+    } catch {
+      /* storage blocked */
+    }
   }
   return null;
 }
@@ -33,7 +44,9 @@ function saveAuth(value, remember = false) {
     localStorage.removeItem(AUTH_KEY);
     sessionStorage.removeItem(AUTH_KEY);
     if (value) (remember ? localStorage : sessionStorage).setItem(AUTH_KEY, JSON.stringify(value));
-  } catch { /* storage blocked: user logs in again after reload */ }
+  } catch {
+    /* storage blocked: user logs in again after reload */
+  }
 }
 
 export default function App() {
@@ -104,15 +117,20 @@ function Workspace({ username, onLogout }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingTopic, setPendingTopic] = useState(null); // waiting for "switch topic?" confirmation
 
-  const update = (patch) => setPrefs((p) => {
-    const next = { ...p, ...patch };
-    savePrefs(next);
-    return next;
-  });
+  const update = (patch) =>
+    setPrefs((p) => {
+      const next = { ...p, ...patch };
+      savePrefs(next);
+      return next;
+    });
 
   useEffect(() => {
-    getTopics().then(setTopics).catch((e) => setError(`Could not load topics: ${e.message}`));
-    getConfig().then(setConfig).catch(() => setConfig({ ai_enabled: false, model: '' }));
+    getTopics()
+      .then(setTopics)
+      .catch((e) => setError(`Could not load topics: ${e.message}`));
+    getConfig()
+      .then(setConfig)
+      .catch(() => setConfig({ ai_enabled: false, model: '' }));
     const loadVoices = () => setVoices(englishVoices());
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
@@ -137,7 +155,9 @@ function Workspace({ username, onLogout }) {
     try {
       const r = await hasTurns(id);
       if (!r.has_turns) await deleteSession(id);
-    } catch { /* keep it if the check fails */ }
+    } catch {
+      /* keep it if the check fails */
+    }
   }
 
   async function newChat(topicId) {
@@ -194,7 +214,9 @@ function Workspace({ username, onLogout }) {
       <header>
         <div className="brand">
           <Mascot size={44} />
-          <h1 className="display"><span className="brand-full">Speak English with </span>Sao</h1>
+          <h1 className="display">
+            <span className="brand-full">Speak English with </span>Sao
+          </h1>
         </div>
         <nav className="tabs" aria-label="Main">
           {TABS.map((t) => (
@@ -205,17 +227,29 @@ function Workspace({ username, onLogout }) {
               aria-current={tab === t.id ? 'page' : undefined}
               onClick={() => setTab(t.id)}
             >
-              <span className="tab-icon" aria-hidden="true">{t.icon}</span>
+              <span className="tab-icon" aria-hidden="true">
+                {t.icon}
+              </span>
               <span className="tab-label">{t.label}</span>
             </button>
           ))}
         </nav>
         <div className="account">
           <span className="muted desktop-only">{username}</span>
-          <button type="button" className="ghost" onClick={() => setSettingsOpen(true)} aria-haspopup="dialog" aria-label="Settings">
-            <span aria-hidden="true">⚙️<span className="desktop-only"> Settings</span></span>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => setSettingsOpen(true)}
+            aria-haspopup="dialog"
+            aria-label="Settings"
+          >
+            <span aria-hidden="true">
+              ⚙️<span className="desktop-only"> Settings</span>
+            </span>
           </button>
-          <button type="button" className="ghost desktop-only" onClick={onLogout}>Log out</button>
+          <button type="button" className="ghost desktop-only" onClick={onLogout}>
+            Log out
+          </button>
         </div>
       </header>
 
@@ -228,12 +262,22 @@ function Workspace({ username, onLogout }) {
         )}
 
         <section className="main">
-          {error && <div className="status err" role="alert">{error}</div>}
+          {error && (
+            <div className="status err" role="alert">
+              {error}
+            </div>
+          )}
 
           {showTopics && barTopic && (
             <div className="topic-bar">
-              <button type="button" className="ghost topic-switch" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>
-                <span aria-hidden="true">{barTopic.icon}</span> {barTopic.name} <span aria-hidden="true">▾</span>
+              <button
+                type="button"
+                className="ghost topic-switch"
+                aria-haspopup="dialog"
+                onClick={() => setSheetOpen(true)}
+              >
+                <span aria-hidden="true">{barTopic.icon}</span> {barTopic.name}{' '}
+                <span aria-hidden="true">▾</span>
                 <span className="sr-only">, change topic</span>
               </button>
               <span className="topic-label display">
@@ -253,7 +297,13 @@ function Workspace({ username, onLogout }) {
                 <div className="desktop-only">Suggested words (tap to hear):</div>
                 <div className="chips">
                   {chatTopic.words.map((w) => (
-                    <button key={w} type="button" className="chip" aria-label={`Listen to "${w}"`} onClick={() => speakWord(w)}>
+                    <button
+                      key={w}
+                      type="button"
+                      className="chip"
+                      aria-label={`Listen to "${w}"`}
+                      onClick={() => speakWord(w)}
+                    >
                       <span aria-hidden="true">🔊</span> {w}
                     </button>
                   ))}
@@ -280,9 +330,7 @@ function Workspace({ username, onLogout }) {
             />
           )}
 
-          {tab === 'drill' && (
-            <DrillView voiceName={prefs.voiceName} rate={prefs.rate} />
-          )}
+          {tab === 'drill' && <DrillView voiceName={prefs.voiceName} rate={prefs.rate} />}
 
           {tab === 'history' && (
             <HistoryView voiceName={prefs.voiceName} rate={prefs.rate} onOpen={openSession} />
@@ -290,7 +338,12 @@ function Workspace({ username, onLogout }) {
         </section>
       </main>
 
-      <Modal open={sheetOpen} onClose={() => setSheetOpen(false)} title={tab === 'chat' ? 'Talk about' : 'Practice topic'} variant="sheet">
+      <Modal
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={tab === 'chat' ? 'Talk about' : 'Practice topic'}
+        variant="sheet"
+      >
         <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
       </Modal>
 
@@ -342,7 +395,9 @@ function loadPrefs() {
 function savePrefs(prefs) {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch { /* storage blocked: keep defaults */ }
+  } catch {
+    /* storage blocked: keep defaults */
+  }
 }
 
 function speakWord(word) {

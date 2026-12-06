@@ -59,11 +59,15 @@ export default function ProgressCard({ refreshKey = 0 }) {
 
   return (
     <section className="progress-card" aria-labelledby="progress-title">
-      <h2 id="progress-title" className="display">Your progress</h2>
+      <h2 id="progress-title" className="display">
+        Your progress
+      </h2>
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-value"><span aria-hidden="true">🔥</span> {data.streak}</span>
+          <span className="stat-value">
+            <span aria-hidden="true">🔥</span> {data.streak}
+          </span>
           <span className="stat-label">{data.streak === 1 ? 'day streak' : 'days streak'}</span>
         </div>
         <div className="stat">
@@ -116,7 +120,9 @@ export default function ProgressCard({ refreshKey = 0 }) {
                   style={{ left: `${((hover + 0.5) / data.days.length) * 100}%` }}
                 >
                   <b>{dayName(tip.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
-                  <span>{tip.turns} {tip.turns === 1 ? 'sentence' : 'sentences'}</span>
+                  <span>
+                    {tip.turns} {tip.turns === 1 ? 'sentence' : 'sentences'}
+                  </span>
                   {tip.avg_score !== null && <span>avg score {tip.avg_score}</span>}
                 </div>
               )}
@@ -124,25 +130,35 @@ export default function ProgressCard({ refreshKey = 0 }) {
             <div className="chart-axis" aria-hidden="true">
               {data.days.map((d, i) => (
                 <span key={d.date}>
-                  {i === last ? 'Today' : i === 0 || i === 7 ? dayName(d.date, { month: 'short', day: 'numeric' }) : ''}
+                  {i === last
+                    ? 'Today'
+                    : i === 0 || i === 7
+                      ? dayName(d.date, { month: 'short', day: 'numeric' })
+                      : ''}
                 </span>
               ))}
             </div>
             {/* A <table> ignores width: 1px, so the screen-reader copy sits in a hidden wrapper. */}
             <div className="sr-only">
-            <table>
-              <caption>Sentences per day, last 14 days</caption>
-              <thead><tr><th>Day</th><th>Sentences</th><th>Average score</th></tr></thead>
-              <tbody>
-                {data.days.map((d) => (
-                  <tr key={d.date}>
-                    <td>{dayName(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}</td>
-                    <td>{d.turns}</td>
-                    <td>{d.avg_score ?? 'none'}</td>
+              <table>
+                <caption>Sentences per day, last 14 days</caption>
+                <thead>
+                  <tr>
+                    <th>Day</th>
+                    <th>Sentences</th>
+                    <th>Average score</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.days.map((d) => (
+                    <tr key={d.date}>
+                      <td>{dayName(d.date, { weekday: 'long', month: 'long', day: 'numeric' })}</td>
+                      <td>{d.turns}</td>
+                      <td>{d.avg_score ?? 'none'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         )}

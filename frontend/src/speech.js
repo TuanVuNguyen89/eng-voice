@@ -37,7 +37,8 @@ export function hasRecognition() {
 }
 
 // A word at the end of a sentence that usually means the speaker is still mid-thought.
-const DANGLING = /\b(and|but|or|so|because|to|the|a|an|of|with|for|that|if|when|is|are|was|were|i|my|your|in|on|at|about|like|think|which|who)\s*$/i;
+const DANGLING =
+  /\b(and|but|or|so|because|to|the|a|an|of|with|for|that|if|when|is|are|was|were|i|my|your|in|on|at|about|like|think|which|who)\s*$/i;
 
 /**
  * Turn-based listener. Keeps listening across pauses and calls onFinal(text) only after the
@@ -77,7 +78,11 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
     const r = rec;
     rec = null;
     if (r) {
-      try { r.abort(); } catch { /* already stopped */ }
+      try {
+        r.abort();
+      } catch {
+        /* already stopped */
+      }
     }
   }
 
@@ -108,7 +113,12 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
     // Chrome ends continuous sessions on its own (e.g. after long silence): restart them.
     r.onend = () => {
       if (running && rec === r) {
-        try { launch(); } catch (err) { running = false; onError && onError(String(err)); }
+        try {
+          launch();
+        } catch (err) {
+          running = false;
+          onError && onError(String(err));
+        }
       }
     };
     r.start();
@@ -129,8 +139,10 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
 
 // Turn a Web Speech error code into a sentence the learner can act on.
 const MIC_ERRORS = {
-  'not-allowed': 'Sao cannot use your microphone. Click the lock icon in the address bar, allow the microphone, then try again.',
-  'service-not-allowed': 'Voice input is blocked in this browser. Allow the microphone in site settings, or type instead.',
+  'not-allowed':
+    'Sao cannot use your microphone. Click the lock icon in the address bar, allow the microphone, then try again.',
+  'service-not-allowed':
+    'Voice input is blocked in this browser. Allow the microphone in site settings, or type instead.',
   'audio-capture': 'No microphone found. Plug one in or check your system sound settings.',
   network: 'Voice input needs an internet connection. Check your connection and try again.',
   'language-not-supported': 'This browser cannot recognise English speech. Try Chrome or Edge.',
@@ -150,11 +162,21 @@ export function listenOnce() {
     r.interimResults = false;
     r.maxAlternatives = 1;
     let got = false;
-    r.onresult = (e) => { got = true; resolve(e.results[0][0].transcript); };
-    r.onerror = (e) => reject(new Error(
-      e.error === 'no-speech' ? 'Didn\'t catch anything. Try again.' : micErrorMessage(e.error),
-    ));
-    r.onend = () => { if (!got) reject(new Error('Didn\'t catch anything. Try again.')); };
-    try { r.start(); } catch (e) { reject(e); }
+    r.onresult = (e) => {
+      got = true;
+      resolve(e.results[0][0].transcript);
+    };
+    r.onerror = (e) =>
+      reject(
+        new Error(e.error === 'no-speech' ? "Didn't catch anything. Try again." : micErrorMessage(e.error)),
+      );
+    r.onend = () => {
+      if (!got) reject(new Error("Didn't catch anything. Try again."));
+    };
+    try {
+      r.start();
+    } catch (e) {
+      reject(e);
+    }
   });
 }

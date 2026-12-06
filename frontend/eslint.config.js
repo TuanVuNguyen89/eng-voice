@@ -26,6 +26,7 @@ export default [
       'react/prop-types': 'off', // no PropTypes in this app; each component documents its props
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       eqeqeq: ['error', 'smart'],
+      curly: ['error', 'multi-line'], // a one-line `if (x) return;` is fine; anything longer gets braces
       'prefer-const': 'error',
       'no-var': 'error',
       'object-shorthand': 'error',

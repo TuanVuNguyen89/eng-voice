@@ -24,7 +24,11 @@ export default function AuthView({ onAuthed }) {
       const token = makeToken(name, password);
       setToken(token);
       const me = await login(); // checks the credentials on the server
-      try { localStorage.setItem('speakbot.remember', remember ? '1' : '0'); } catch { /* ignore */ }
+      try {
+        localStorage.setItem('speakbot.remember', remember ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
       onAuthed({ username: me.username, token }, remember);
     } catch (err) {
       setToken(null);
@@ -49,21 +53,32 @@ export default function AuthView({ onAuthed }) {
         </label>
         <label className="field">
           Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          />
         </label>
         <label className="check">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           Remember me on this device
         </label>
-        {error && <div className="status err" role="alert">{error}</div>}
+        {error && (
+          <div className="status err" role="alert">
+            {error}
+          </div>
+        )}
         <button type="submit" className="primary wide" disabled={busy}>
           {busy ? 'Working...' : mode === 'login' ? 'Log in' : 'Sign up and start'}
         </button>
         <button
           type="button"
           className="ghost wide"
-          onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}
+          onClick={() => {
+            setMode(mode === 'login' ? 'register' : 'login');
+            setError('');
+          }}
         >
           {mode === 'login' ? 'No account yet? Sign up' : 'Already have an account? Log in'}
         </button>

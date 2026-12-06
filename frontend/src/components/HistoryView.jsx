@@ -7,7 +7,8 @@ import LoadError from './LoadError';
 import Mascot from './Mascot';
 import ProgressCard from './ProgressCard';
 
-const formatDate = (iso) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+const formatDate = (iso) =>
+  new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 const formatTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 // Which list heading a conversation falls under, in the learner's local time.
@@ -64,9 +65,11 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const shown = sessions.filter((s) =>
-      (!topicFilter || s.topic_id === topicFilter)
-      && (!q || `${s.title} ${s.topic_name}`.toLowerCase().includes(q)));
+    const shown = sessions.filter(
+      (s) =>
+        (!topicFilter || s.topic_id === topicFilter) &&
+        (!q || `${s.title} ${s.topic_name}`.toLowerCase().includes(q)),
+    );
     const out = [];
     shown.forEach((s) => {
       const name = groupOf(s.created_at);
@@ -130,13 +133,19 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     return (
       <div className="history">
         <div className="history-top">
-          <button type="button" className="ghost" onClick={() => setDetail(null)}>← All conversations</button>
-          <button type="button" className="primary" onClick={() => onOpen(detail.id, detail.topic_id)}>Continue</button>
+          <button type="button" className="ghost" onClick={() => setDetail(null)}>
+            ← All conversations
+          </button>
+          <button type="button" className="primary" onClick={() => onOpen(detail.id, detail.topic_id)}>
+            Continue
+          </button>
         </div>
         <header className="history-title">
           <span className="chip active">{detail.topic_name}</span>
           <h2 className="display">{detail.title || 'No messages yet'}</h2>
-          <p className="muted">{formatDate(detail.created_at)} · {turns} {turns === 1 ? 'turn' : 'turns'}</p>
+          <p className="muted">
+            {formatDate(detail.created_at)} · {turns} {turns === 1 ? 'turn' : 'turns'}
+          </p>
         </header>
 
         <div className="log transcript">
@@ -167,9 +176,13 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
       <ProgressCard refreshKey={deletions} />
 
       <div className="history-top">
-        <h2 className="display" ref={headingRef} tabIndex={-1}>Conversations</h2>
+        <h2 className="display" ref={headingRef} tabIndex={-1}>
+          Conversations
+        </h2>
         {!loadError && !loading && (
-          <span className="muted">{sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}</span>
+          <span className="muted">
+            {sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}
+          </span>
         )}
       </div>
 
@@ -182,14 +195,26 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
             placeholder="Search conversations..."
             aria-label="Search conversations"
           />
-          <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} aria-label="Filter by topic">
+          <select
+            value={topicFilter}
+            onChange={(e) => setTopicFilter(e.target.value)}
+            aria-label="Filter by topic"
+          >
             <option value="">All topics</option>
-            {topicsUsed.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            {topicsUsed.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
           </select>
         </div>
       )}
 
-      {error && <div className="status err" role="alert">{error}</div>}
+      {error && (
+        <div className="status err" role="alert">
+          {error}
+        </div>
+      )}
       {loadError && <LoadError what="your conversations" message={loadError} onRetry={retry} />}
       {loading && <p className="muted">Loading...</p>}
       {!loading && !loadError && sessions.length === 0 && (
@@ -209,15 +234,23 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
           <ul className="session-list">
             {g.items.map((s) => (
               <li key={s.id} className="session-row">
-                <button type="button" className="session-item" data-id={s.id} onClick={() => openDetail(s.id)}>
+                <button
+                  type="button"
+                  className="session-item"
+                  data-id={s.id}
+                  onClick={() => openDetail(s.id)}
+                >
                   <span className="session-meta">
                     <span className="chip">{s.topic_name}</span>
                     {s.avg_score != null && <span className="score-pill">avg {s.avg_score}</span>}
                   </span>
                   <b>{s.title || 'No messages yet'}</b>
                   <small className="muted">
-                    {g.name === 'Older' || g.name === 'Earlier this week' ? formatDate(s.created_at) : formatTime(s.created_at)}
-                    {' · '}{s.message_count} messages
+                    {g.name === 'Older' || g.name === 'Earlier this week'
+                      ? formatDate(s.created_at)
+                      : formatTime(s.created_at)}
+                    {' · '}
+                    {s.message_count} messages
                   </small>
                 </button>
                 <button

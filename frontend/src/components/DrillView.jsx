@@ -36,14 +36,18 @@ export default function DrillView({ voiceName, rate }) {
 
   function load() {
     setLoadError('');
-    getDrills().then(setData).catch((e) => setLoadError(e.message));
+    getDrills()
+      .then(setData)
+      .catch((e) => setLoadError(e.message));
   }
 
   useEffect(load, []);
 
   const items = useMemo(() => {
     // Sound pairs are built in, so they work even when the learner's own data failed to load.
-    if (tab === 'pairs') return SOUND_PAIRS.map((p) => ({ kind: 'pair', target: p.word, pair: p.pair, hint: p.tip }));
+    if (tab === 'pairs') {
+      return SOUND_PAIRS.map((p) => ({ kind: 'pair', target: p.word, pair: p.pair, hint: p.tip }));
+    }
     if (!data) return [];
     if (tab === 'sentences') {
       return data.sentences.map((s) => ({ kind: 'sentence', target: s.better, said: s.said, hint: s.why }));
@@ -105,7 +109,9 @@ export default function DrillView({ voiceName, rate }) {
         <Mascot mood={mood} size={84} />
         <div>
           <h2 className="display">Fix mistakes</h2>
-          <p className="muted">Say it correctly and let Sao check it. These come from your own conversations.</p>
+          <p className="muted">
+            Say it correctly and let Sao check it. These come from your own conversations.
+          </p>
         </div>
       </div>
 
@@ -129,82 +135,112 @@ export default function DrillView({ voiceName, rate }) {
       </div>
 
       <div id="drill-panel" role="tabpanel" aria-labelledby={`drill-tab-${tab}`}>
-      {!data && !loadError && tab !== 'pairs' && <p className="muted">Loading exercises...</p>}
-      {loadError && tab !== 'pairs' && <LoadError what="your exercises" message={loadError} onRetry={load} />}
+        {!data && !loadError && tab !== 'pairs' && <p className="muted">Loading exercises...</p>}
+        {loadError && tab !== 'pairs' && (
+          <LoadError what="your exercises" message={loadError} onRetry={load} />
+        )}
 
-      {empty && (
-        <div className="empty">
-          <p className="display">{empty.title}</p>
-          <p className="muted">{empty.body}</p>
-        </div>
-      )}
-
-      {current && (
-        <div className="drill-card">
-          <div className="drill-meta">
-            <span className="counter">{(index % items.length) + 1} / {items.length}</span>
-            <span className="counter">Correct: {solved}</span>
+        {empty && (
+          <div className="empty">
+            <p className="display">{empty.title}</p>
+            <p className="muted">{empty.body}</p>
           </div>
+        )}
 
-          {current.kind === 'sentence' && (
-            <>
-              <p className="said">You said: <s>{current.said}</s></p>
-              <p className="prompt">{current.target}</p>
-              {current.hint && <p className="muted">{current.hint}</p>}
-            </>
-          )}
-
-          {current.kind === 'word' && (
-            <>
-              <p className="prompt big">{current.target}</p>
-              <p className="muted">{current.hint}</p>
-            </>
-          )}
-
-          {current.kind === 'pair' && (
-            <>
-              <p className="prompt big">
-                {current.target} <span className="vs">/</span> {current.pair}
-              </p>
-              <p className="muted">{current.hint}</p>
-              <p className="muted">Say the first word ({current.target}), not the second.</p>
-            </>
-          )}
-
-          <div className="row">
-            <button type="button" className="ghost" onClick={() => speak(current.target, { voiceName, rate })}><span aria-hidden="true">🔊</span> Listen</button>
-            <button type="button" className="primary" onClick={check} disabled={listening}>
-              {listening ? 'Listening...' : <><span aria-hidden="true">🎤</span> Say it</>}
-            </button>
-            <button type="button" className="ghost" onClick={next} disabled={items.length < 2}>Next →</button>
-          </div>
-
-          {error && <div className="status err">{error}</div>}
-
-          {result && (
-            <div className={`verdict ${result.score === 100 ? 'pass' : 'retry'}`}>
-              <span className="badge">{result.score === 100 ? 'Perfect!' : `${result.score}%`}</span>
-              <div className="words">
-                {result.words.map((x, i) => (
-                  <span key={i}>
-                    <span className={`w ${x.ok ? 'ok' : 'bad'}`}>{x.w}</span>
-                    {!x.ok && (
-                      <button type="button" className="say" title={`Listen to "${x.w}"`} aria-label={`Listen to "${x.w}"`} onClick={() => speak(x.w, { voiceName, rate })}><span aria-hidden="true">🔊</span></button>
-                    )}{' '}
-                  </span>
-                ))}
-              </div>
-              <p className="muted">Heard: “{result.said}”</p>
-              {result.confusedWith && (
-                <p className="warn">You sounded like “{result.confusedWith}”. Try {current.target} again.</p>
-              )}
-              {result.score < 100 && !result.confusedWith && (
-                <p className="muted">Listen to the model and try again, slower.</p>
-              )}
+        {current && (
+          <div className="drill-card">
+            <div className="drill-meta">
+              <span className="counter">
+                {(index % items.length) + 1} / {items.length}
+              </span>
+              <span className="counter">Correct: {solved}</span>
             </div>
-          )}
-        </div>
-      )}
+
+            {current.kind === 'sentence' && (
+              <>
+                <p className="said">
+                  You said: <s>{current.said}</s>
+                </p>
+                <p className="prompt">{current.target}</p>
+                {current.hint && <p className="muted">{current.hint}</p>}
+              </>
+            )}
+
+            {current.kind === 'word' && (
+              <>
+                <p className="prompt big">{current.target}</p>
+                <p className="muted">{current.hint}</p>
+              </>
+            )}
+
+            {current.kind === 'pair' && (
+              <>
+                <p className="prompt big">
+                  {current.target} <span className="vs">/</span> {current.pair}
+                </p>
+                <p className="muted">{current.hint}</p>
+                <p className="muted">Say the first word ({current.target}), not the second.</p>
+              </>
+            )}
+
+            <div className="row">
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => speak(current.target, { voiceName, rate })}
+              >
+                <span aria-hidden="true">🔊</span> Listen
+              </button>
+              <button type="button" className="primary" onClick={check} disabled={listening}>
+                {listening ? (
+                  'Listening...'
+                ) : (
+                  <>
+                    <span aria-hidden="true">🎤</span> Say it
+                  </>
+                )}
+              </button>
+              <button type="button" className="ghost" onClick={next} disabled={items.length < 2}>
+                Next →
+              </button>
+            </div>
+
+            {error && <div className="status err">{error}</div>}
+
+            {result && (
+              <div className={`verdict ${result.score === 100 ? 'pass' : 'retry'}`}>
+                <span className="badge">{result.score === 100 ? 'Perfect!' : `${result.score}%`}</span>
+                <div className="words">
+                  {result.words.map((x, i) => (
+                    <span key={i}>
+                      <span className={`w ${x.ok ? 'ok' : 'bad'}`}>{x.w}</span>
+                      {!x.ok && (
+                        <button
+                          type="button"
+                          className="say"
+                          title={`Listen to "${x.w}"`}
+                          aria-label={`Listen to "${x.w}"`}
+                          onClick={() => speak(x.w, { voiceName, rate })}
+                        >
+                          <span aria-hidden="true">🔊</span>
+                        </button>
+                      )}{' '}
+                    </span>
+                  ))}
+                </div>
+                <p className="muted">Heard: “{result.said}”</p>
+                {result.confusedWith && (
+                  <p className="warn">
+                    You sounded like “{result.confusedWith}”. Try {current.target} again.
+                  </p>
+                )}
+                {result.score < 100 && !result.confusedWith && (
+                  <p className="muted">Listen to the model and try again, slower.</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

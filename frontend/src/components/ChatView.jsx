@@ -108,7 +108,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       };
       tick();
       meterRef.current = meter;
-    } catch { /* the meter is decoration only */ }
+    } catch {
+      /* the meter is decoration only */
+    }
   }
 
   function stopMeter() {
@@ -225,7 +227,10 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
 
   async function sendTurn(text, blob) {
     const tempId = `tmp-${Date.now()}`;
-    setMessages((m) => [...m, { id: tempId, role: 'user', text, audio_url: null, feedback: null, pending: true }]);
+    setMessages((m) => [
+      ...m,
+      { id: tempId, role: 'user', text, audio_url: null, feedback: null, pending: true },
+    ]);
     setPhase('thinking');
     setError('');
     try {
@@ -285,10 +290,11 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   }
 
   const micDisabled = phase === 'thinking';
-  const micLabel = {
-    listening: 'Send what you said now',
-    speaking: 'Stop Sao and start speaking',
-  }[phase] || 'Start speaking';
+  const micLabel =
+    {
+      listening: 'Send what you said now',
+      speaking: 'Stop Sao and start speaking',
+    }[phase] || 'Start speaking';
   // Only the newest feedback opens by itself; older ones fold into a one-line badge.
   const latestFeedbackId = [...messages].reverse().find((m) => m.role === 'user' && m.feedback)?.id;
   // Screen readers hear only Sao's newest reply, not every partial transcript.
@@ -302,7 +308,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
           {error || STATUS_TEXT[phase]}
         </div>
       </div>
-      <div className="sr-only" aria-live="polite">{lastReply ? `Sao says: ${lastReply.text}` : ''}</div>
+      <div className="sr-only" aria-live="polite">
+        {lastReply ? `Sao says: ${lastReply.text}` : ''}
+      </div>
       <div className="log" ref={logRef}>
         {messages.map((m) => (
           <div key={m.id} className={`msg-row ${m.role}`}>
@@ -344,7 +352,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
           <div className="msg-row user">
             <div className="msg-col">
               <span className="who">You</span>
-              <div className="msg user live-text"><p>{live}</p></div>
+              <div className="msg user live-text">
+                <p>{live}</p>
+              </div>
             </div>
           </div>
         )}
@@ -353,7 +363,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
             <Mascot mood="thinking" size={36} />
             <div className="msg-col">
               <span className="who">Sao</span>
-              <div className="msg assistant typing"><p>…</p></div>
+              <div className="msg assistant typing">
+                <p>…</p>
+              </div>
             </div>
           </div>
         )}
@@ -369,10 +381,16 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
           title={micLabel}
           aria-label={micLabel}
         >
-          {phase === 'listening' ? <span className="mic-send">Send</span> : <span aria-hidden="true">🎤</span>}
+          {phase === 'listening' ? (
+            <span className="mic-send">Send</span>
+          ) : (
+            <span aria-hidden="true">🎤</span>
+          )}
         </button>
         {(phase === 'listening' || phase === 'speaking') && (
-          <button type="button" className="ghost" onClick={handleStop}>⏹ Stop</button>
+          <button type="button" className="ghost" onClick={handleStop}>
+            ⏹ Stop
+          </button>
         )}
         <form className="composer" onSubmit={handleTypedSubmit}>
           <input
@@ -382,7 +400,9 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
             aria-label="Type an English sentence"
             disabled={phase === 'thinking'}
           />
-          <button type="submit" className="primary sun" disabled={phase === 'thinking' || !typed.trim()}>Send</button>
+          <button type="submit" className="primary sun" disabled={phase === 'thinking' || !typed.trim()}>
+            Send
+          </button>
         </form>
       </div>
     </div>

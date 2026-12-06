@@ -16,7 +16,9 @@ export function setAuthLostHandler(fn) {
 export function makeToken(username, password) {
   const bytes = new TextEncoder().encode(`${username}:${password}`);
   let binary = '';
-  bytes.forEach((b) => { binary += String.fromCharCode(b); });
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
   return btoa(binary);
 }
 
@@ -33,14 +35,20 @@ async function request(path, options = {}) {
     try {
       const data = await res.json();
       if (typeof data.detail === 'string') message = data.detail;
-    } catch { /* non-JSON error body */ }
+    } catch {
+      /* non-JSON error body */
+    }
     throw new Error(message);
   }
   return res.status === 204 ? null : res.json();
 }
 
 export const register = (username, password) =>
-  request('/auth/register', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ username, password }) });
+  request('/auth/register', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ username, password }),
+  });
 export const login = () => request('/auth/login', { method: 'POST' });
 
 export const getConfig = () => request('/config');
@@ -48,7 +56,11 @@ export const getTopics = () => request('/topics');
 export const getDrills = () => request('/drills');
 export const listSessions = () => request('/sessions');
 export const createSession = (topicId) =>
-  request('/sessions', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ topic_id: topicId }) });
+  request('/sessions', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ topic_id: topicId }),
+  });
 export const getSession = (id) => request(`/sessions/${id}`);
 export const deleteSession = (id) => request(`/sessions/${id}`, { method: 'DELETE' });
 export const hasTurns = (id) => request(`/sessions/${id}/has-turns`);

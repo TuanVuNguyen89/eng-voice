@@ -11,10 +11,16 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
     <Modal open={open} onClose={onClose} title="Settings">
       <section className="settings-section">
         <h3>Sao’s voice</h3>
-        <select value={prefs.voiceName} onChange={(e) => update({ voiceName: e.target.value })} aria-label="Choose voice">
+        <select
+          value={prefs.voiceName}
+          onChange={(e) => update({ voiceName: e.target.value })}
+          aria-label="Choose voice"
+        >
           <option value="">Browser default voice</option>
           {voices.map((v) => (
-            <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
+            <option key={v.name} value={v.name}>
+              {v.name} ({v.lang})
+            </option>
           ))}
         </select>
         <label className="field">
@@ -29,7 +35,11 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
           />
         </label>
         <label className="check">
-          <input type="checkbox" checked={prefs.autoListen} onChange={(e) => update({ autoListen: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={prefs.autoListen}
+            onChange={(e) => update({ autoListen: e.target.checked })}
+          />
           Listen automatically after Sao speaks
         </label>
       </section>
@@ -54,15 +64,21 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
       <section className="settings-section">
         <h3>Feedback</h3>
         <p className="muted">
-          {config === null ? 'Checking...' : config.ai_enabled
-            ? 'Sao checks your grammar and pronunciation.'
-            : 'Sao is using scripted questions, no grading yet.'}
+          {config === null
+            ? 'Checking...'
+            : config.ai_enabled
+              ? 'Sao checks your grammar and pronunciation.'
+              : 'Sao is using scripted questions, no grading yet.'}
         </p>
       </section>
 
       <section className="settings-section account-row">
-        <span className="muted">Signed in as <b>{username}</b></span>
-        <button type="button" className="ghost" onClick={onLogout}>Log out</button>
+        <span className="muted">
+          Signed in as <b>{username}</b>
+        </span>
+        <button type="button" className="ghost" onClick={onLogout}>
+          Log out
+        </button>
       </section>
     </Modal>
   );
