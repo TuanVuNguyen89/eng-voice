@@ -1,9 +1,6 @@
 // Light / dark theme. The preference is 'system', 'light' or 'dark'; the page always
 // carries the resolved theme on <html data-theme>, so CSS needs one dark block only.
-const media =
-  typeof window !== 'undefined' && window.matchMedia
-    ? window.matchMedia('(prefers-color-scheme: dark)')
-    : null;
+const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 let current = 'system';
 
 function paint() {

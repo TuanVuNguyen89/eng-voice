@@ -32,8 +32,12 @@ export function stopSpeaking() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const NOT_SUPPORTED = 'This browser does not support voice input. Use Chrome or Edge.';
+const NOTHING_HEARD = "Didn't catch anything. Try again.";
+
 export function hasRecognition() {
-  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  return Boolean(SpeechRecognition);
 }
 
 // A word at the end of a sentence that usually means the speaker is still mid-thought.
@@ -48,8 +52,7 @@ const DANGLING =
  * finish() sends immediately. stop() discards without sending.
  */
 export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial, onFinal, onError }) {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) throw new Error('This browser does not support voice input. Use Chrome or Edge.');
+  if (!SpeechRecognition) throw new Error(NOT_SUPPORTED);
 
   let rec = null;
   let running = false;
@@ -87,7 +90,7 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
   }
 
   function launch() {
-    const r = new SR();
+    const r = new SpeechRecognition();
     rec = r;
     r.lang = 'en-US';
     r.continuous = true;
@@ -155,9 +158,8 @@ export function micErrorMessage(code) {
 // One-shot recognition for the practice tab.
 export function listenOnce() {
   return new Promise((resolve, reject) => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return reject(new Error('This browser does not support voice input. Use Chrome or Edge.'));
-    const r = new SR();
+    if (!SpeechRecognition) return reject(new Error(NOT_SUPPORTED));
+    const r = new SpeechRecognition();
     r.lang = 'en-US';
     r.interimResults = false;
     r.maxAlternatives = 1;
@@ -166,12 +168,9 @@ export function listenOnce() {
       got = true;
       resolve(e.results[0][0].transcript);
     };
-    r.onerror = (e) =>
-      reject(
-        new Error(e.error === 'no-speech' ? "Didn't catch anything. Try again." : micErrorMessage(e.error)),
-      );
+    r.onerror = (e) => reject(new Error(e.error === 'no-speech' ? NOTHING_HEARD : micErrorMessage(e.error)));
     r.onend = () => {
-      if (!got) reject(new Error("Didn't catch anything. Try again."));
+      if (!got) reject(new Error(NOTHING_HEARD));
     };
     try {
       r.start();

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getDrills } from '../api';
-import { SOUND_PAIRS, normalize } from '../drills';
+import { SOUND_PAIRS } from '../drills';
 import { listenOnce, speak } from '../speech';
 import { compareWords } from '../words';
 import LoadError from './LoadError';
@@ -80,7 +80,7 @@ export default function DrillView({ voiceName, rate }) {
       const r = compareWords(current.target, said);
       // For a minimal pair: if the learner said the partner word instead, point it out.
       const confusedWith =
-        current.kind === 'pair' && r.score < 100 && normalize(said) === current.pair ? current.pair : null;
+        current.kind === 'pair' && r.score < 100 && r.said === current.pair ? current.pair : null;
       setResult({ ...r, said, confusedWith });
       if (r.score === 100) setSolved((n) => n + 1);
     } catch (e) {

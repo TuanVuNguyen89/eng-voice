@@ -49,11 +49,3 @@ export const SOUND_PAIRS = [
     tip: '/ɜːr/: curl the tongue slightly, lips not rounded. /ɔːk/: round the lips, no tongue curl.',
   },
 ];
-
-export function normalize(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[^a-z' ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}

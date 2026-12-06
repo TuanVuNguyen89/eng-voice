@@ -9,7 +9,7 @@ const KEYS = {
   mastered: 'speakbot.mastered', // practice sentences read at 100%
 };
 
-export const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: true, theme: 'system' };
+const DEFAULT_PREFS = { topicId: null, voiceName: '', rate: 0.95, autoListen: true, theme: 'system' };
 
 function read(key, fallback, store = localStorage) {
   try {
