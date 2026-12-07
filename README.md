@@ -186,6 +186,7 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `MINIO_ROOT_PASSWORD` | Mật khẩu MinIO | `minioadmin123` |
 | `MINIO_BUCKET` | Bucket lưu file ghi âm | `speak-audio` |
 | `APP_PORT` | Port web trên máy bạn | `8080` |
+| `MIN_APP_VERSION` | Phiên bản app mobile cũ nhất còn được dùng (ví dụ `1.2.0`); app cũ hơn sẽ nhắc người dùng cập nhật | *(trống: không giới hạn)* |
 | `IMAGE_NAMESPACE` | Username Docker Hub chứa image (chỉ dùng cho `docker-compose.prod.yml`) | — |
 
 > 💡 Muốn dùng model chạy local (Ollama, llama.cpp, LM Studio…), đặt `OPENAI_BASE_URL` về endpoint OpenAI-compatible của server đó.
@@ -239,7 +240,7 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/auth/register` | Tạo tài khoản |
 | `POST` | `/api/auth/login` | Kiểm tra thông tin đăng nhập |
 | `DELETE` | `/api/account` | Xoá tài khoản, mọi cuộc trò chuyện và file ghi âm. Nếu MinIO lỗi thì trả 503 và giữ nguyên tài khoản |
-| `GET` | `/api/config` | Trả `{"ai_enabled": bool}` (không lộ tên model) |
+| `GET` | `/api/config` | Trả `{"ai_enabled": bool, "min_app_version": str \| null}` (không lộ tên model) |
 | `GET` | `/api/topics` | Danh sách chủ đề |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
 | `GET` | `/api/progress?tz=<phút>` | Chuỗi ngày luyện, số câu theo ngày (14 ngày) và điểm trung bình 7 ngày. `tz` là `Date.getTimezoneOffset()` của trình duyệt |

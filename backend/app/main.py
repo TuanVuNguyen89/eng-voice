@@ -112,7 +112,8 @@ def login(user: User = Depends(current_user)):
 @app.get("/api/config")
 def config(user: User = Depends(current_user)):
     # The model name is deliberately not exposed to the client.
-    return {"ai_enabled": bool(settings.openai_api_key)}
+    # min_app_version: the mobile app asks the learner to update when it is older than this.
+    return {"ai_enabled": bool(settings.openai_api_key), "min_app_version": settings.min_app_version or None}
 
 
 @app.get("/api/drills")
