@@ -7,6 +7,11 @@ import Feedback from './Feedback';
 import Mascot from './Mascot';
 import MessageRow from './MessageRow';
 
+// AAC in MP4 plays everywhere, iPhones included; WebM (the browser default) does not play on iOS.
+const RECORDING_TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
+// '' lets the browser pick its default.
+const recordingType = () => RECORDING_TYPES.find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+
 const STATUS_TEXT = {
   idle: 'Tap 🎤 and say something.',
   listening: 'Listening… pause when you are done, or tap Send.',
@@ -97,7 +102,8 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
       }
       streamRef.current = stream;
       micLevel.attach(stream);
-      const rec = new MediaRecorder(stream);
+      const type = recordingType();
+      const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
       rec.ondataavailable = (e) => e.data && e.data.size && chunksRef.current.push(e.data);
       rec.start();
       recorderRef.current = rec;

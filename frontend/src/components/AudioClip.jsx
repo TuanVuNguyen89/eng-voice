@@ -27,6 +27,14 @@ export default function AudioClip({ url }) {
   if (error) return <small className="err-text">{error}</small>;
   if (!src) return <small className="muted">loading recording...</small>;
   // The learner's own recording, shown next to its transcript, so it needs no caption track.
-  // eslint-disable-next-line jsx-a11y/media-has-caption
-  return <audio controls src={src} className="rec" />;
+  // Older recordings are WebM, which Safari cannot play: say so instead of a dead player.
+  return (
+    // eslint-disable-next-line jsx-a11y/media-has-caption
+    <audio
+      controls
+      src={src}
+      className="rec"
+      onError={() => setError('This recording cannot play in this browser. Try Chrome.')}
+    />
+  );
 }

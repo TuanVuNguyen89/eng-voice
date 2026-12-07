@@ -2,7 +2,8 @@ import { createApi } from '@shared/apiClient';
 
 // The web app's API client: same-origin requests (/api is proxied by Vite in dev, nginx in production).
 const api = createApi({
-  appendAudio: (form, blob) => form.append('audio', blob, 'turn.webm'),
+  appendAudio: (form, blob) =>
+    form.append('audio', blob, blob.type.startsWith('audio/mp4') ? 'turn.m4a' : 'turn.webm'),
 });
 
 export { makeToken } from '@shared/apiClient';
