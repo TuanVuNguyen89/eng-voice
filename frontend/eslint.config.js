@@ -34,8 +34,8 @@ export default [
     },
   },
   {
-    // Build config runs in Node, not the browser.
-    files: ['vite.config.js', 'eslint.config.js'],
+    // Build config and shared/'s unit tests (npm test) run in Node, not the browser.
+    files: ['vite.config.js', 'eslint.config.js', 'test/**/*.js'],
     languageOptions: { globals: { ...globals.node } },
   },
 ];

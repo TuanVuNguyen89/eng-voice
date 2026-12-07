@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import { createApi, makeToken } from '../apiClient.js';
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+// Replaces fetch with one that records each call and answers with the given status and body.
+function fakeFetch(status, body) {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, init });
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => {
+        if (body === undefined) throw new SyntaxError('no body');
+        return body;
+      },
+    };
+  };
+  return calls;
+}
+
+test('makeToken is base64 of user:password and handles non-Latin characters', () => {
+  assert.equal(makeToken('sao', 'pw'), btoa('sao:pw'));
+  assert.equal(Buffer.from(makeToken('sao', 'mậtkhẩu'), 'base64').toString('utf8'), 'sao:mậtkhẩu');
+});
+
+test('requests go to origin + /api with the Basic auth header once a token is set', async () => {
+  const calls = fakeFetch(200, []);
+  const api = createApi({ origin: 'https://example.test' });
+  await api.getTopics();
+  assert.equal(calls[0].url, 'https://example.test/api/topics');
+  assert.equal(calls[0].init.headers.Authorization, undefined);
+
+  api.setToken('abc');
+  await api.getTopics();
+  assert.equal(calls[1].init.headers.Authorization, 'Basic abc');
+});
+
+test('JSON bodies carry a Content-Type header', async () => {
+  const calls = fakeFetch(201, { id: '1' });
+  await createApi({}).createSession('travel');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { topic_id: 'travel' });
+});
+
+test("an error uses the server's detail message", async () => {
+  fakeFetch(400, { detail: 'The sentence is empty' });
+  await assert.rejects(createApi({}).getTopics(), /The sentence is empty/);
+});
+
+test('an error without a JSON body falls back to the status code', async () => {
+  fakeFetch(502, undefined);
+  await assert.rejects(createApi({}).getTopics(), /Error 502/);
+});
+
+test('a 401 on a protected call reports the login as lost, but not on /auth/ calls', async () => {
+  fakeFetch(401, { detail: 'Wrong username or password' });
+  const api = createApi({});
+  let lost = 0;
+  api.setAuthLostHandler(() => {
+    lost += 1;
+  });
+  api.setToken('abc');
+  await assert.rejects(api.login());
+  assert.equal(lost, 0);
+  await assert.rejects(api.getTopics());
+  assert.equal(lost, 1);
+});
+
+test('a 204 response resolves to null', async () => {
+  fakeFetch(204, undefined);
+  assert.equal(await createApi({}).deleteSession('s1'), null);
+});
+
+test('postTurn sends text and lets the platform attach the audio', async () => {
+  const calls = fakeFetch(200, {});
+  const attached = [];
+  const api = createApi({ appendAudio: (form, audio) => attached.push(audio) });
+  await api.postTurn('s1', 'hello', 'REC');
+  await api.postTurn('s1', 'typed', null);
+  assert.equal(calls[0].url, '/api/sessions/s1/turns');
+  assert.equal(calls[0].init.body.get('text'), 'hello');
+  assert.deepEqual(attached, ['REC']);
+});
+
+test('absoluteUrl prefixes server paths with the origin', () => {
+  assert.equal(
+    createApi({ origin: 'https://x.test' }).absoluteUrl('/api/audio/a/b'),
+    'https://x.test/api/audio/a/b',
+  );
+  assert.equal(createApi({}).absoluteUrl('/api/audio/a/b'), '/api/audio/a/b');
+});
