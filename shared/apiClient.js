@@ -41,7 +41,9 @@ export function createApi({ origin = '', appendAudio }) {
       } catch {
         /* non-JSON error body */
       }
-      throw new Error(message);
+      const error = new Error(message);
+      error.status = res.status; // lets callers tell a refused login (401) from a network failure
+      throw error;
     }
     return res.status === 204 ? null : res.json();
   }

@@ -101,6 +101,12 @@ export interface Api {
   ): Promise<{ user_message: Message; assistant_message: Message }>;
 }
 
+// Thrown by every call when the server answers with an error status.
+// A network failure throws a plain error without `status`.
+export interface ApiError extends Error {
+  status?: number;
+}
+
 export function makeToken(username: string, password: string): string;
 
 export function createApi<Audio = unknown>(options: {
