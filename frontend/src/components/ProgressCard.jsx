@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getProgress } from '../api';
+import { axisLabel, dayName, sentencesLabel, tipSide } from '@shared/progress';
 import LoadError from './LoadError';
-
-const dayName = (iso, opts) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', opts);
 
 // Streak, today's turns, recent score, and a 14-day bar chart of turns per day.
 // Bump refreshKey to reload, e.g. after a conversation is deleted.
@@ -54,7 +53,6 @@ export default function ProgressCard({ refreshKey = 0 }) {
 
   const max = Math.max(1, ...data.days.map((d) => d.turns));
   const quiet = data.days.every((d) => d.turns === 0); // nothing to chart yet
-  const last = data.days.length - 1;
   const tip = hover !== null ? data.days[hover] : null;
 
   return (
@@ -116,26 +114,18 @@ export default function ProgressCard({ refreshKey = 0 }) {
               ))}
               {tip && (
                 <div
-                  className={`chart-tip ${hover < 2 ? 'start' : hover > last - 2 ? 'end' : ''}`}
+                  className={`chart-tip ${tipSide(hover, data.days.length)}`}
                   style={{ left: `${((hover + 0.5) / data.days.length) * 100}%` }}
                 >
                   <b>{dayName(tip.date, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
-                  <span>
-                    {tip.turns} {tip.turns === 1 ? 'sentence' : 'sentences'}
-                  </span>
+                  <span>{sentencesLabel(tip.turns)}</span>
                   {tip.avg_score !== null && <span>avg score {tip.avg_score}</span>}
                 </div>
               )}
             </div>
             <div className="chart-axis" aria-hidden="true">
               {data.days.map((d, i) => (
-                <span key={d.date}>
-                  {i === last
-                    ? 'Today'
-                    : i === 0 || i === 7
-                      ? dayName(d.date, { month: 'short', day: 'numeric' })
-                      : ''}
-                </span>
+                <span key={d.date}>{axisLabel(data.days, i)}</span>
               ))}
             </div>
             {/* A <table> ignores width: 1px, so the screen-reader copy sits in a hidden wrapper. */}

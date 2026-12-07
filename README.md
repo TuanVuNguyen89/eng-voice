@@ -210,7 +210,7 @@ eng-voice/
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx            # khung app, tab, sidebar
-│   │   ├── api.js             # mọi lệnh gọi API
+│   │   ├── api.js             # cấu hình createApi() cho web, tải file ghi âm
 │   │   ├── speech.js          # TTS, nhận giọng nói theo lượt
 │   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
@@ -218,6 +218,9 @@ eng-voice/
 ├── shared/                    # JS thuần dùng chung cho web và app mobile (import qua '@shared/...')
 │   ├── words.js               # chấm điểm câu nói theo từng từ
 │   ├── drills.js              # các cặp âm dễ nhầm
+│   ├── apiClient.js           # createApi(): mọi lệnh gọi API, đăng nhập Basic, xử lý lỗi
+│   ├── turnLogic.js           # im lặng bao lâu thì coi như nói xong một lượt
+│   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   └── test/                  # unit test (node --test)
 ├── deploy/                    # agent chạy trên VPS và cấu hình nginx
 ├── .github/workflows/         # CI build và push image lên Docker Hub
