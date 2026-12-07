@@ -7,10 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "lint": "eslint . && npm run lint:shared",
+    "lint:fix": "eslint . --fix && npm run lint:shared -- --fix",
+    "format": "prettier --write . && prettier --config .prettierrc.json --write ../shared",
+    "format:check": "prettier --check . && prettier --config .prettierrc.json --check ../shared",
+    "lint:shared": "cd ../shared && eslint -c ../frontend/eslint.config.js .",
+    "test": "cd ../shared && node --test"
   },
   "dependencies": {
     "react": "18.3.1",

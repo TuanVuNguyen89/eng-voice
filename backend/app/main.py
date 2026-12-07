@@ -11,7 +11,7 @@ from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
 from . import storage
-from .auth import current_user, hash_password, validate_new_account
+from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat
@@ -112,7 +112,8 @@ def login(user: User = Depends(current_user)):
 @app.get("/api/config")
 def config(user: User = Depends(current_user)):
     # The model name is deliberately not exposed to the client.
-    return {"ai_enabled": bool(settings.openai_api_key)}
+    # min_app_version: the mobile app asks the learner to update when it is older than this.
+    return {"ai_enabled": bool(settings.openai_api_key), "min_app_version": settings.min_app_version or None}
 
 
 @app.get("/api/drills")
@@ -250,6 +251,28 @@ def delete_session(
     s = load_owned_session(db, session_id, user, with_messages=False)
     db.delete(s)
     db.commit()
+    # The conversation is gone either way; a recording MinIO fails to delete is only wasted space.
+    try:
+        storage.delete_prefix(f"{session_id}/")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[minio] {exc}", flush=True)
+
+
+@app.delete("/api/account", status_code=204)
+def delete_account(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Delete the signed-in account with all its conversations and recordings. Cannot be undone."""
+    session_ids = db.scalars(select(Session.id).where(Session.user_id == user.id)).all()
+    # Recordings first: if MinIO fails, the account stays and the learner can try again,
+    # instead of losing the account while their voice recordings remain stored.
+    try:
+        for sid in session_ids:
+            storage.delete_prefix(f"{sid}/")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[minio] {exc}", flush=True)
+        raise HTTPException(503, "Could not delete your recordings right now. Please try again.") from exc
+    db.delete(user)  # sessions and messages go with it (ON DELETE CASCADE)
+    db.commit()
+    forget_user(user.id)
 
 
 @app.post("/api/sessions/{session_id}/turns")

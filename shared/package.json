@@ -1,0 +1,9 @@
+{
+  "name": "speak-shared",
+  "private": true,
+  "description": "Plain JavaScript used by both the web app (frontend/) and the mobile app (mobile/). No DOM, no React Native.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

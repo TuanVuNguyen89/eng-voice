@@ -20,7 +20,7 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 MIN_PASSWORD_LEN = 6
 
 # Verified Basic-auth header -> user id. Avoids re-running PBKDF2 on every request.
-# Cleared when it grows too big. No password change or user deletion exists yet, so entries stay valid.
+# Cleared when it grows too big, and per user by forget_user() when an account is deleted.
 _verified: dict[str, uuid.UUID] = {}
 _VERIFIED_MAX = 1000
 
@@ -62,6 +62,12 @@ def parse_basic(authorization: str | None) -> tuple[str, str] | None:
         return None
     username, password = raw.split(":", 1)
     return username, password
+
+
+def forget_user(user_id: uuid.UUID) -> None:
+    """Drop cached logins of a deleted account."""
+    for key in [k for k, v in _verified.items() if v == user_id]:
+        del _verified[key]
 
 
 def current_user(

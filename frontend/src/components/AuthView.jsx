@@ -79,6 +79,9 @@ export default function AuthView({ onAuthed }) {
         >
           {mode === 'login' ? 'No account yet? Sign up' : 'Already have an account? Log in'}
         </button>
+        <p className="auth-legal muted">
+          <a href="/privacy">Privacy policy</a>
+        </p>
       </form>
     </main>
   );

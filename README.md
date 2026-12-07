@@ -157,8 +157,9 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run dev` | Dev server có hot reload |
 | `npm run build` | Build production vào `dist/` |
 | `npm run preview` | Chạy thử bản build |
-| `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y); `:fix` tự sửa được phần nào thì sửa |
-| `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra |
+| `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y) cho `frontend/` và `shared/`; `:fix` tự sửa được phần nào thì sửa |
+| `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra (cả `shared/`) |
+| `npm test` | Unit test của `shared/` (`node --test`, không cần cài gì thêm) |
 
 ### Port dùng khi phát triển
 
@@ -185,6 +186,7 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `MINIO_ROOT_PASSWORD` | Mật khẩu MinIO | `minioadmin123` |
 | `MINIO_BUCKET` | Bucket lưu file ghi âm | `speak-audio` |
 | `APP_PORT` | Port web trên máy bạn | `8080` |
+| `MIN_APP_VERSION` | Phiên bản app mobile cũ nhất còn được dùng (ví dụ `1.2.0`); app cũ hơn sẽ nhắc người dùng cập nhật | *(trống: không giới hạn)* |
 | `IMAGE_NAMESPACE` | Username Docker Hub chứa image (chỉ dùng cho `docker-compose.prod.yml`) | — |
 
 > 💡 Muốn dùng model chạy local (Ollama, llama.cpp, LM Studio…), đặt `OPENAI_BASE_URL` về endpoint OpenAI-compatible của server đó.
@@ -209,12 +211,19 @@ eng-voice/
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx            # khung app, tab, sidebar
-│   │   ├── api.js             # mọi lệnh gọi API
+│   │   ├── api.js             # cấu hình createApi() cho web, tải file ghi âm
 │   │   ├── speech.js          # TTS, nhận giọng nói theo lượt
-│   │   ├── drills.js          # các cặp âm dễ nhầm
 │   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
+│   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
+├── shared/                    # JS thuần dùng chung cho web và app mobile (import qua '@shared/...')
+│   ├── words.js               # chấm điểm câu nói theo từng từ
+│   ├── drills.js              # các cặp âm dễ nhầm
+│   ├── apiClient.js           # createApi(): mọi lệnh gọi API, đăng nhập Basic, xử lý lỗi
+│   ├── turnLogic.js           # im lặng bao lâu thì coi như nói xong một lượt
+│   ├── progress.js            # nhãn cho biểu đồ 14 ngày
+│   └── test/                  # unit test (node --test)
 ├── deploy/                    # agent chạy trên VPS và cấu hình nginx
 ├── .github/workflows/         # CI build và push image lên Docker Hub
 ├── docker-compose.yml         # môi trường dev
@@ -231,7 +240,8 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `GET` | `/api/health` | Health check, trả `{"ok": true}` |
 | `POST` | `/api/auth/register` | Tạo tài khoản |
 | `POST` | `/api/auth/login` | Kiểm tra thông tin đăng nhập |
-| `GET` | `/api/config` | Trả `{"ai_enabled": bool}` (không lộ tên model) |
+| `DELETE` | `/api/account` | Xoá tài khoản, mọi cuộc trò chuyện và file ghi âm. Nếu MinIO lỗi thì trả 503 và giữ nguyên tài khoản |
+| `GET` | `/api/config` | Trả `{"ai_enabled": bool, "min_app_version": str \| null}` (không lộ tên model) |
 | `GET` | `/api/topics` | Danh sách chủ đề |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
 | `GET` | `/api/progress?tz=<phút>` | Chuỗi ngày luyện, số câu theo ngày (14 ngày) và điểm trung bình 7 ngày. `tz` là `Date.getTimezoneOffset()` của trình duyệt |
@@ -239,7 +249,7 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/sessions` | Tạo cuộc trò chuyện mới |
 | `GET` | `/api/sessions/{id}` | Chi tiết một cuộc trò chuyện |
 | `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
-| `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện |
+| `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện và các file ghi âm của nó |
 | `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn), nhận câu trả lời và nhận xét |
 | `GET` | `/api/audio/{key}` | Tải file ghi âm (chỉ chủ sở hữu) |
 

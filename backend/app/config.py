@@ -13,6 +13,8 @@ class Settings:
     minio_secret_key: str = os.getenv("MINIO_SECRET_KEY", "minioadmin123")
     minio_secure: bool = os.getenv("MINIO_SECURE", "false").lower() == "true"
     minio_bucket: str = os.getenv("MINIO_BUCKET", "speak-audio")
+    # Oldest mobile app version still allowed to talk to this server, e.g. "1.2.0". Empty: any version.
+    min_app_version: str = os.getenv("MIN_APP_VERSION", "").strip()
 
 
 settings = Settings()

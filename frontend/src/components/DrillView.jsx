@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getDrills } from '../api';
-import { SOUND_PAIRS } from '../drills';
+import { SOUND_PAIRS } from '@shared/drills';
 import { listenOnce, speak } from '../speech';
-import { compareWords } from '../words';
+import { compareWords } from '@shared/words';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
 import ScoredWords from './ScoredWords';

@@ -6,7 +6,17 @@ const THEMES = [
   { value: 'dark', label: '🌙 Dark' },
 ];
 
-export default function SettingsDialog({ open, onClose, prefs, update, voices, config, username, onLogout }) {
+export default function SettingsDialog({
+  open,
+  onClose,
+  prefs,
+  update,
+  voices,
+  config,
+  username,
+  onLogout,
+  onDeleteAccount,
+}) {
   return (
     <Modal open={open} onClose={onClose} title="Settings">
       <section className="settings-section">
@@ -78,6 +88,15 @@ export default function SettingsDialog({ open, onClose, prefs, update, voices, c
         </span>
         <button type="button" className="ghost" onClick={onLogout}>
           Log out
+        </button>
+      </section>
+
+      <section className="settings-section account-row">
+        <span className="muted">
+          Delete your account, conversations and recordings. <a href="/privacy">Privacy policy</a>
+        </span>
+        <button type="button" className="ghost danger" onClick={onDeleteAccount}>
+          Delete account
         </button>
       </section>
     </Modal>

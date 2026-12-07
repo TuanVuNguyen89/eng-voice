@@ -1,0 +1,86 @@
+// The backend API, for both the web app and the mobile app.
+// Each platform calls createApi() once with the bits that differ between them.
+
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
+
+// Basic auth token = base64("username:password"), UTF-8 safe (btoa alone fails on non-Latin characters).
+export function makeToken(username, password) {
+  const bytes = new TextEncoder().encode(`${username}:${password}`);
+  let binary = '';
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  return btoa(binary);
+}
+
+/**
+ * @param {object} options
+ * @param {string} [options.origin] Where the server lives: '' on the web (same origin),
+ *   'https://eng.example.com' in the mobile app.
+ * @param {(form: FormData, audio: unknown) => void} options.appendAudio Adds a recording to a
+ *   turn's form. The web passes a Blob, the mobile app a file { uri, name, type }.
+ */
+export function createApi({ origin = '', appendAudio }) {
+  let token = null; // kept in memory; each app decides where to save it
+  let onAuthLost = null;
+
+  const authHeaders = (extra = {}) => (token ? { ...extra, Authorization: `Basic ${token}` } : { ...extra });
+
+  async function request(path, options = {}) {
+    const res = await fetch(`${origin}/api${path}`, {
+      ...options,
+      headers: authHeaders(options.headers || {}),
+    });
+    if (!res.ok) {
+      // A protected call failing with 401 means the saved login is no longer valid.
+      if (res.status === 401 && token && !path.startsWith('/auth/') && onAuthLost) onAuthLost();
+      let message = `Error ${res.status}`;
+      try {
+        const data = await res.json();
+        if (typeof data.detail === 'string') message = data.detail;
+      } catch {
+        /* non-JSON error body */
+      }
+      throw new Error(message);
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  const postJson = (path, body) =>
+    request(path, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(body) });
+
+  return {
+    setToken: (value) => {
+      token = value;
+    },
+    setAuthLostHandler: (fn) => {
+      onAuthLost = fn;
+    },
+    authHeaders,
+    // audio_url and other server paths start with /api/: this makes them absolute where needed.
+    absoluteUrl: (path) => `${origin}${path}`,
+
+    register: (username, password) => postJson('/auth/register', { username, password }),
+    login: () => request('/auth/login', { method: 'POST' }),
+    // Deletes the signed-in account, its conversations and recordings. Cannot be undone.
+    deleteAccount: () => request('/account', { method: 'DELETE' }),
+
+    getConfig: () => request('/config'),
+    getTopics: () => request('/topics'),
+    getDrills: () => request('/drills'),
+    getProgress: () => request(`/progress?tz=${new Date().getTimezoneOffset()}`),
+
+    listSessions: () => request('/sessions'),
+    createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
+    getSession: (id) => request(`/sessions/${id}`),
+    deleteSession: (id) => request(`/sessions/${id}`, { method: 'DELETE' }),
+    hasTurns: (id) => request(`/sessions/${id}/has-turns`),
+
+    postTurn(sessionId, text, audio) {
+      const form = new FormData();
+      form.append('text', text);
+      if (audio) appendAudio(form, audio);
+      return request(`/sessions/${sessionId}/turns`, { method: 'POST', body: form });
+    },
+  };
+}

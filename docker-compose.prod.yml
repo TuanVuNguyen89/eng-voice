@@ -42,6 +42,7 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       MINIO_BUCKET: ${MINIO_BUCKET:-speak-audio}
+      MIN_APP_VERSION: ${MIN_APP_VERSION:-}
 
   frontend:
     image: ${IMAGE_NAMESPACE:?set IMAGE_NAMESPACE in .env}/eng-voice-frontend:${IMAGE_TAG:-latest}

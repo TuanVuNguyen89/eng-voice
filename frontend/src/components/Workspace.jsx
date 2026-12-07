@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { createSession, deleteSession, getConfig, getTopics, hasTurns } from '../api';
+import { createSession, deleteAccount, deleteSession, getConfig, getTopics, hasTurns } from '../api';
 import { englishVoices } from '../speech';
-import { loadPrefs, savePrefs } from '../storage';
+import { loadPrefs, saveMastered, savePrefs } from '../storage';
 import { applyTheme } from '../theme';
 import ChatView from './ChatView';
 import ConfirmDialog from './ConfirmDialog';
@@ -37,6 +37,7 @@ export default function Workspace({ username, onLogout }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingTopic, setPendingTopic] = useState(null); // waiting for "switch topic?" confirmation
+  const [deleting, setDeleting] = useState(null); // null, or { busy, error } while "delete account?" is open
 
   const update = (patch) =>
     setPrefs((p) => {
@@ -44,6 +45,18 @@ export default function Workspace({ username, onLogout }) {
       savePrefs(next);
       return next;
     });
+
+  async function removeAccount() {
+    if (deleting?.busy) return;
+    setDeleting({ busy: true, error: '' });
+    try {
+      await deleteAccount();
+      saveMastered(new Set()); // this device's progress belonged to the deleted account
+      onLogout();
+    } catch (e) {
+      setDeleting({ busy: false, error: `${e.message} Your account was not deleted.` });
+    }
+  }
 
   useEffect(() => {
     getTopics()
@@ -247,6 +260,24 @@ export default function Workspace({ username, onLogout }) {
         config={config}
         username={username}
         onLogout={onLogout}
+        onDeleteAccount={() => {
+          setSettingsOpen(false);
+          setDeleting({ busy: false, error: '' });
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!deleting}
+        danger
+        title="Delete your account?"
+        message={
+          deleting?.error ||
+          `This deletes ${username}, every conversation and every voice recording. It cannot be undone.`
+        }
+        confirmLabel={deleting?.busy ? 'Deleting...' : 'Delete forever'}
+        cancelLabel="Keep my account"
+        onConfirm={removeAccount}
+        onCancel={() => !deleting?.busy && setDeleting(null)}
       />
 
       <ConfirmDialog

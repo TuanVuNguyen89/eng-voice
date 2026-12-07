@@ -1,4 +1,5 @@
 // Browser speech helpers (Web Speech API): text-to-speech and turn-based speech-to-text.
+import { silenceBeforeSend } from '@shared/turnLogic';
 
 export function englishVoices() {
   if (!('speechSynthesis' in window)) return [];
@@ -40,10 +41,6 @@ export function hasRecognition() {
   return Boolean(SpeechRecognition);
 }
 
-// A word at the end of a sentence that usually means the speaker is still mid-thought.
-const DANGLING =
-  /\b(and|but|or|so|because|to|the|a|an|of|with|for|that|if|when|is|are|was|were|i|my|your|in|on|at|about|like|think|which|who)\s*$/i;
-
 /**
  * Turn-based listener. Keeps listening across pauses and calls onFinal(text) only after the
  * learner has been silent long enough:
@@ -51,7 +48,7 @@ const DANGLING =
  *  - pauseMs after a phrase that trails off (e.g. "...because"), so thinking time is respected.
  * finish() sends immediately. stop() discards without sending.
  */
-export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial, onFinal, onError }) {
+export function createTurnListener({ silenceMs, pauseMs, onPartial, onFinal, onError }) {
   if (!SpeechRecognition) throw new Error(NOT_SUPPORTED);
 
   let rec = null;
@@ -64,9 +61,8 @@ export function createTurnListener({ silenceMs = 2000, pauseMs = 4000, onPartial
 
   function arm() {
     clearTimeout(timer);
-    const text = current();
-    if (!text) return; // nothing said yet: wait as long as needed
-    timer = setTimeout(finish, DANGLING.test(text) ? pauseMs : silenceMs);
+    const wait = silenceBeforeSend(current(), { silenceMs, pauseMs });
+    if (wait !== null) timer = setTimeout(finish, wait); // null: nothing said yet, wait as long as needed
   }
 
   function finish() {
