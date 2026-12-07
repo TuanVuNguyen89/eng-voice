@@ -11,6 +11,7 @@ export const {
   setAuthLostHandler,
   register,
   login,
+  deleteAccount,
   getConfig,
   getTopics,
   getDrills,

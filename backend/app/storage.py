@@ -2,6 +2,7 @@ import io
 from functools import lru_cache
 
 from minio import Minio
+from minio.deleteobjects import DeleteObject
 
 from .config import settings
 
@@ -45,3 +46,15 @@ def put_audio(key: str, data: bytes, content_type: str) -> None:
 def get_audio(key: str):
     """Return the MinIO response; caller must close() and release_conn() it."""
     return client().get_object(settings.minio_bucket, key)
+
+
+def delete_prefix(prefix: str) -> None:
+    """Delete every object whose key starts with prefix (a session's recordings: "<session_id>/").
+
+    Raises if MinIO refuses, so the caller can decide whether that should stop it.
+    """
+    c = client()
+    objects = c.list_objects(settings.minio_bucket, prefix=prefix, recursive=True)
+    errors = list(c.remove_objects(settings.minio_bucket, (DeleteObject(o.object_name) for o in objects)))
+    if errors:
+        raise RuntimeError(f"could not delete {len(errors)} recording(s) under {prefix}: {errors[0]}")

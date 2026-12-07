@@ -62,6 +62,8 @@ export function createApi({ origin = '', appendAudio }) {
 
     register: (username, password) => postJson('/auth/register', { username, password }),
     login: () => request('/auth/login', { method: 'POST' }),
+    // Deletes the signed-in account, its conversations and recordings. Cannot be undone.
+    deleteAccount: () => request('/account', { method: 'DELETE' }),
 
     getConfig: () => request('/config'),
     getTopics: () => request('/topics'),

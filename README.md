@@ -238,6 +238,7 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `GET` | `/api/health` | Health check, trả `{"ok": true}` |
 | `POST` | `/api/auth/register` | Tạo tài khoản |
 | `POST` | `/api/auth/login` | Kiểm tra thông tin đăng nhập |
+| `DELETE` | `/api/account` | Xoá tài khoản, mọi cuộc trò chuyện và file ghi âm. Nếu MinIO lỗi thì trả 503 và giữ nguyên tài khoản |
 | `GET` | `/api/config` | Trả `{"ai_enabled": bool}` (không lộ tên model) |
 | `GET` | `/api/topics` | Danh sách chủ đề |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
@@ -246,7 +247,7 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/sessions` | Tạo cuộc trò chuyện mới |
 | `GET` | `/api/sessions/{id}` | Chi tiết một cuộc trò chuyện |
 | `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
-| `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện |
+| `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện và các file ghi âm của nó |
 | `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn), nhận câu trả lời và nhận xét |
 | `GET` | `/api/audio/{key}` | Tải file ghi âm (chỉ chủ sở hữu) |
 
