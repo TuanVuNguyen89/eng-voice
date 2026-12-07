@@ -157,8 +157,9 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run dev` | Dev server có hot reload |
 | `npm run build` | Build production vào `dist/` |
 | `npm run preview` | Chạy thử bản build |
-| `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y); `:fix` tự sửa được phần nào thì sửa |
-| `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra |
+| `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y) cho `frontend/` và `shared/`; `:fix` tự sửa được phần nào thì sửa |
+| `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra (cả `shared/`) |
+| `npm test` | Unit test của `shared/` (`node --test`, không cần cài gì thêm) |
 
 ### Port dùng khi phát triển
 
@@ -211,10 +212,13 @@ eng-voice/
 │   │   ├── App.jsx            # khung app, tab, sidebar
 │   │   ├── api.js             # mọi lệnh gọi API
 │   │   ├── speech.js          # TTS, nhận giọng nói theo lượt
-│   │   ├── drills.js          # các cặp âm dễ nhầm
 │   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
+├── shared/                    # JS thuần dùng chung cho web và app mobile (import qua '@shared/...')
+│   ├── words.js               # chấm điểm câu nói theo từng từ
+│   ├── drills.js              # các cặp âm dễ nhầm
+│   └── test/                  # unit test (node --test)
 ├── deploy/                    # agent chạy trên VPS và cấu hình nginx
 ├── .github/workflows/         # CI build và push image lên Docker Hub
 ├── docker-compose.yml         # môi trường dev

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { listenOnce, speak } from '../speech';
 import { loadMastered, saveMastered } from '../storage';
-import { compareWords } from '../words';
+import { compareWords } from '@shared/words';
 import ScoredWords from './ScoredWords';
 
 const LEVELS = [

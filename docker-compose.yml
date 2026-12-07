@@ -51,7 +51,9 @@ services:
       MINIO_BUCKET: ${MINIO_BUCKET:-speak-audio}
 
   frontend:
-    build: ./frontend
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     depends_on:
       - backend

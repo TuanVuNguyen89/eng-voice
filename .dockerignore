@@ -1,0 +1,9 @@
+# Only used by the frontend image (built with the repository root as context).
+**/node_modules
+**/dist
+.git
+.github
+.env
+.env.*
+backend
+mobile
