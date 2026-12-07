@@ -56,6 +56,7 @@ Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi 
 | Lớp | Công nghệ |
 |---|---|
 | Frontend | React 18, Vite 5, Web Speech API, MediaRecorder |
+| App mobile (đang làm) | Expo SDK 58, React Native, Expo Router, TypeScript |
 | Backend | FastAPI, SQLAlchemy 2, Uvicorn, httpx |
 | Cơ sở dữ liệu | PostgreSQL 16 |
 | Lưu file ghi âm | MinIO (S3-compatible) |
@@ -161,6 +162,31 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra (cả `shared/`) |
 | `npm test` | Unit test của `shared/` (`node --test`, không cần cài gì thêm) |
 
+### App mobile (Expo)
+
+App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. Hiện đã có đăng nhập, thanh tab, Settings và chế độ sáng/tối; các màn Chat, Practice, Fix mistakes và History sẽ được port ở các giai đoạn tiếp theo.
+
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+Quét mã QR bằng app **Expo Go** trên điện thoại (cùng mạng Wi-Fi với máy tính), hoặc bấm `i` / `a` để mở iOS Simulator / Android Emulator. App mặc định gọi server thật `https://eng.ntuanvu89.id.vn`. Muốn dùng backend local (Docker ở port 8080) thì đặt địa chỉ IP LAN của máy tính:
+
+```bash
+EXPO_PUBLIC_API_ORIGIN=http://192.168.1.10:8080 npx expo start
+```
+
+| Lệnh | Mô tả |
+|---|---|
+| `npm run lint` / `npm run lint:fix` | ESLint (bộ luật của Expo + quy tắc style giống web) |
+| `npm run format` / `npm run format:check` | Prettier, cùng cấu hình với web |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm run doctor` | `expo-doctor`: kiểm tra phiên bản thư viện và cấu hình |
+
+Tên app (`APP_NAME`) và bundle id (`BUNDLE_ID`) nằm ở đầu `mobile/app.config.ts`. Đổi thoải mái cho tới khi app được đăng ký trên App Store Connect hoặc Google Play. Icon và ảnh splash được vẽ từ `mobile/assets/src/sao.svg` bằng `mobile/scripts/make-icons.mjs`.
+
 ### Port dùng khi phát triển
 
 | Dịch vụ | Địa chỉ |
@@ -223,7 +249,18 @@ eng-voice/
 │   ├── apiClient.js           # createApi(): mọi lệnh gọi API, đăng nhập Basic, xử lý lỗi
 │   ├── turnLogic.js           # im lặng bao lâu thì coi như nói xong một lượt
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
+│   ├── version.js             # so sánh phiên bản app với min_app_version
+│   ├── *.d.ts                 # kiểu TypeScript cho app mobile
 │   └── test/                  # unit test (node --test)
+├── mobile/                    # app iOS/Android (Expo)
+│   ├── app.config.ts          # tên app, bundle id, plugin
+│   ├── eas.json               # profile build: development, preview, production
+│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/, settings
+│   ├── src/components/        # Mascot, nút, thẻ, ô nhập… theo style comic của web
+│   ├── src/state/             # đăng nhập (auth.tsx), cài đặt (prefs.tsx)
+│   ├── src/api.ts             # createApi() trỏ tới server
+│   ├── src/storage.ts         # SecureStore (đăng nhập) + AsyncStorage (cài đặt)
+│   └── src/theme.ts           # màu sáng/tối và font lấy từ web
 ├── deploy/                    # agent chạy trên VPS và cấu hình nginx
 ├── .github/workflows/         # CI build và push image lên Docker Hub
 ├── docker-compose.yml         # môi trường dev

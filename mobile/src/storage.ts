@@ -1,0 +1,90 @@
+// Everything the app keeps on the phone, in one place (the mobile twin of frontend/src/storage.js).
+// The login goes to the encrypted SecureStore (Keychain / Keystore); everything else to AsyncStorage.
+// A failed read falls back to a default and a failed write is skipped, so the app keeps working.
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+
+const KEYS = {
+  auth: 'speakbot.auth', // { username, token }: SecureStore, only with "Remember me"
+  remember: 'speakbot.remember', // last state of the "Remember me" box
+  prefs: 'speakbot.prefs.v2', // see DEFAULT_PREFS
+  mastered: 'speakbot.mastered', // practice sentences read at 100%
+};
+
+export type ThemePref = 'system' | 'light' | 'dark';
+
+export interface Prefs {
+  topicId: string | null;
+  voiceName: string; // '' = the phone's default voice
+  rate: number; // speech rate, 1 = normal
+  autoListen: boolean; // start listening after Sao speaks
+  theme: ThemePref;
+}
+
+export const DEFAULT_PREFS: Prefs = {
+  topicId: null,
+  voiceName: '',
+  rate: 0.95,
+  autoListen: true,
+  theme: 'system',
+};
+
+export interface Auth {
+  username: string;
+  token: string; // base64("username:password"), see makeToken in @shared/apiClient
+}
+
+async function read<T>(key: string, fallback: T): Promise<T> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    return raw === null ? fallback : (JSON.parse(raw) as T);
+  } catch {
+    return fallback;
+  }
+}
+
+async function write(key: string, value: unknown): Promise<void> {
+  try {
+    if (value === null) await AsyncStorage.removeItem(key);
+    else await AsyncStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable: the value lasts until the app is closed */
+  }
+}
+
+// ----- login -----
+
+export async function loadAuth(): Promise<Auth | null> {
+  try {
+    const raw = await SecureStore.getItemAsync(KEYS.auth);
+    return raw ? (JSON.parse(raw) as Auth) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Without "Remember me" the login is not saved at all: it lasts until the app is closed.
+export async function saveAuth(auth: Auth | null, remember = false): Promise<void> {
+  try {
+    if (auth && remember) await SecureStore.setItemAsync(KEYS.auth, JSON.stringify(auth));
+    else await SecureStore.deleteItemAsync(KEYS.auth);
+  } catch {
+    /* keychain unavailable: the learner signs in again next time */
+  }
+}
+
+export const loadRemember = () => read(KEYS.remember, true);
+export const saveRemember = (remember: boolean) => write(KEYS.remember, remember);
+
+// ----- preferences -----
+
+export const loadPrefs = async (): Promise<Prefs> => ({
+  ...DEFAULT_PREFS,
+  ...(await read<Partial<Prefs>>(KEYS.prefs, {})),
+});
+export const savePrefs = (prefs: Prefs) => write(KEYS.prefs, prefs);
+
+// ----- practice -----
+
+export const loadMastered = async () => new Set(await read<string[]>(KEYS.mastered, []));
+export const saveMastered = (set: Set<string>) => write(KEYS.mastered, [...set]);

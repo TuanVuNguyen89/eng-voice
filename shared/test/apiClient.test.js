@@ -49,9 +49,9 @@ test('JSON bodies carry a Content-Type header', async () => {
   assert.deepEqual(JSON.parse(calls[0].init.body), { topic_id: 'travel' });
 });
 
-test("an error uses the server's detail message", async () => {
+test("an error uses the server's detail message and carries the status", async () => {
   fakeFetch(400, { detail: 'The sentence is empty' });
-  await assert.rejects(createApi({}).getTopics(), /The sentence is empty/);
+  await assert.rejects(createApi({}).getTopics(), { message: 'The sentence is empty', status: 400 });
 });
 
 test('an error without a JSON body falls back to the status code', async () => {
