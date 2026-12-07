@@ -1,6 +1,11 @@
 // The signed-in app: four tabs, like the web, with Settings behind the gear in the header.
+import { isOlderThan } from '@shared/version';
+import Constants from 'expo-constants';
 import { Tabs, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
+import { api } from '@/api';
+import UpdateRequired from '@/components/UpdateRequired';
 import { fonts, shape, useTheme } from '@/theme';
 
 const TABS = [
@@ -13,6 +18,20 @@ const TABS = [
 export default function TabsLayout() {
   const { colors } = useTheme();
   const router = useRouter();
+  const [minimum, setMinimum] = useState<string | null>(null);
+
+  // Once per launch: is this app version still accepted? Offline, carry on.
+  useEffect(() => {
+    api
+      .getConfig()
+      .then((c) => setMinimum(c.min_app_version))
+      .catch(() => {});
+  }, []);
+
+  if (minimum && isOlderThan(Constants.expoConfig?.version ?? '0', minimum)) {
+    return <UpdateRequired minimum={minimum} />;
+  }
+
   return (
     <Tabs
       screenOptions={{
