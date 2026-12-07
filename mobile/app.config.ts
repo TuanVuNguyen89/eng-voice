@@ -32,7 +32,20 @@ const config: ExpoConfig = {
   web: {
     favicon: './assets/favicon.png', // web is only used to preview screens during development
   },
-  plugins: ['expo-router', 'expo-secure-store'],
+  plugins: [
+    'expo-router',
+    'expo-secure-store',
+    'expo-font',
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/splash-icon.png',
+        imageWidth: 180,
+        backgroundColor: '#fff9ec', // theme paper color, light
+        dark: { backgroundColor: '#15172c' }, // and dark
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: true,
   },
