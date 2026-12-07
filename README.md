@@ -215,6 +215,7 @@ eng-voice/
 │   │   ├── speech.js          # TTS, nhận giọng nói theo lượt
 │   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
+│   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
 ├── shared/                    # JS thuần dùng chung cho web và app mobile (import qua '@shared/...')
 │   ├── words.js               # chấm điểm câu nói theo từng từ

@@ -92,7 +92,9 @@ export default function SettingsDialog({
       </section>
 
       <section className="settings-section account-row">
-        <span className="muted">Delete your account, conversations and recordings.</span>
+        <span className="muted">
+          Delete your account, conversations and recordings. <a href="/privacy">Privacy policy</a>
+        </span>
         <button type="button" className="ghost danger" onClick={onDeleteAccount}>
           Delete account
         </button>
