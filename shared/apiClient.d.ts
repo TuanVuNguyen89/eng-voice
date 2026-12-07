@@ -1,0 +1,109 @@
+// Types for apiClient.js, used by the TypeScript mobile app. Shapes match backend/app/main.py.
+
+export interface Feedback {
+  score: number | null;
+  corrections: { said: string; better: string; why: string }[];
+  tips: { word: string; tip: string }[];
+}
+
+export interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  audio_url: string | null; // server path such as /api/audio/...; see absoluteUrl()
+  feedback: Feedback | null;
+  created_at: string;
+}
+
+export interface SessionSummary {
+  id: string;
+  topic_id: string;
+  topic_name: string;
+  title: string;
+  created_at: string;
+}
+
+export interface Session extends SessionSummary {
+  messages: Message[];
+}
+
+export interface SessionListItem extends SessionSummary {
+  message_count: number;
+  avg_score: number | null;
+}
+
+export interface Sample {
+  text: string;
+  level: 1 | 2 | 3;
+  focus?: string;
+}
+
+export interface Topic {
+  id: string;
+  name: string;
+  icon: string;
+  starter: string;
+  starters: string[];
+  followups: string[];
+  words: string[];
+  samples: Sample[];
+}
+
+export interface ProgressDay {
+  date: string; // YYYY-MM-DD in the learner's time zone
+  turns: number;
+  avg_score: number | null;
+}
+
+export interface Progress {
+  days: ProgressDay[];
+  streak: number;
+  today_turns: number;
+  total_turns: number;
+  avg_score_7d: number | null;
+}
+
+export interface Drills {
+  sentences: { said: string; better: string; why: string }[];
+  words: { word: string; tip: string }[];
+}
+
+export interface Config {
+  ai_enabled: boolean;
+  min_app_version: string | null;
+}
+
+export interface Api {
+  setToken(value: string | null): void;
+  setAuthLostHandler(fn: (() => void) | null): void;
+  authHeaders(extra?: Record<string, string>): Record<string, string>;
+  absoluteUrl(path: string): string;
+
+  register(username: string, password: string): Promise<{ username: string }>;
+  login(): Promise<{ username: string }>;
+  deleteAccount(): Promise<null>;
+
+  getConfig(): Promise<Config>;
+  getTopics(): Promise<Topic[]>;
+  getDrills(): Promise<Drills>;
+  getProgress(): Promise<Progress>;
+
+  listSessions(): Promise<SessionListItem[]>;
+  createSession(topicId: string): Promise<Session>;
+  getSession(id: string): Promise<Session>;
+  deleteSession(id: string): Promise<null>;
+  hasTurns(id: string): Promise<{ has_turns: boolean }>;
+
+  postTurn(
+    sessionId: string,
+    text: string,
+    audio?: unknown,
+  ): Promise<{ user_message: Message; assistant_message: Message }>;
+}
+
+export function makeToken(username: string, password: string): string;
+
+export function createApi<Audio = unknown>(options: {
+  origin?: string;
+  appendAudio?: (form: FormData, audio: Audio) => void;
+}): Api;
