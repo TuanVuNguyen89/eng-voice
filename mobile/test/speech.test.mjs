@@ -266,12 +266,14 @@ test('listenOnce keeps a partial result when the phone ends without a final one'
   assert.equal(await heard, 'thank you');
 });
 
-test('English voices only, sorted by accent then name', async () => {
+test('English voices only, sorted by accent then name, without novelty voices', async () => {
   const voices = await englishVoices();
   assert.deepEqual(
     voices.map((v) => v.id),
-    ['gb-1', 'us-1', 'us-2'],
+    ['gb-1', 'us-1', 'com.apple.voice.enhanced.en-US.Ava', 'us-2'],
   );
+  // Higher-quality downloads are told apart from the standard voice of the same name.
+  assert.equal(voices.find((v) => v.name.startsWith('Ava'))?.name, 'Ava (Enhanced)');
 });
 
 test('speak passes the chosen voice and rate, and resolves when done', async () => {

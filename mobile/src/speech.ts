@@ -40,12 +40,20 @@ export function prepareAudio() {
 
 export type Voice = { id: string; name: string; lang: string };
 
+// iPhones also list sound-effect voices (Bahh, Bells, Bubbles...) and the old Eloquence voices
+// (Grandma, Rocko...): fun, but no model for learners.
+const NOVELTY = /^com\.apple\.(speech\.synthesis\.voice|eloquence)\./;
+
 export async function englishVoices(): Promise<Voice[]> {
   try {
     const voices = await Speech.getAvailableVoicesAsync();
     return voices
-      .filter((v) => /^en/i.test(v.language))
-      .map((v) => ({ id: v.identifier, name: v.name, lang: v.language }))
+      .filter((v) => /^en/i.test(v.language) && !NOVELTY.test(v.identifier))
+      .map((v) => ({
+        id: v.identifier,
+        name: v.quality === Speech.VoiceQuality.Enhanced ? `${v.name} (Enhanced)` : v.name,
+        lang: v.language,
+      }))
       .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
   } catch {
     return [];
