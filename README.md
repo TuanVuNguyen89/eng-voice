@@ -164,7 +164,7 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 
 ### App mobile (Expo)
 
-App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. Hiện đã có đăng nhập, thanh tab, Settings, chế độ sáng/tối và lớp nghe/nói native (`src/speech.ts`); các màn Chat, Practice, Fix mistakes và History sẽ được port ở các giai đoạn tiếp theo.
+App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. App đã có đủ các màn như web: đăng nhập, Chat với Sao (nói hoặc gõ, chế độ rảnh tay, feedback, nghe lại ghi âm), Practice, Fix mistakes, History (tiến độ 14 ngày, tìm kiếm, xoá, xem lại và tiếp tục hội thoại) và Settings (giọng đọc, tốc độ, tự động nghe, sáng/tối, xoá tài khoản).
 
 App dùng bộ nhận dạng giọng nói có sẵn của iOS/Android (`expo-speech-recognition`), nên **không chạy trong Expo Go**: cần một *development build*, tức là bản app riêng có kèm module native. Build ngay trên máy:
 
@@ -190,7 +190,7 @@ EXPO_PUBLIC_API_ORIGIN=http://192.168.1.10:8080 npx expo start
 | `npm run lint` / `npm run lint:fix` | ESLint (bộ luật của Expo + quy tắc style giống web) |
 | `npm run format` / `npm run format:check` | Prettier, cùng cấu hình với web |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
-| `npm test` | Unit test cho lớp speech (bộ nhận dạng giả, chạy bằng `node --test`) |
+| `npm test` | Unit test cho lớp speech và định dạng ghi âm (module native giả, chạy bằng `node --test`) |
 | `npm run doctor` | `expo-doctor`: kiểm tra phiên bản thư viện và cấu hình |
 
 Tên app (`APP_NAME`) và bundle id (`BUNDLE_ID`) nằm ở đầu `mobile/app.config.ts`. Đổi thoải mái cho tới khi app được đăng ký trên App Store Connect hoặc Google Play. Icon và ảnh splash được vẽ từ `mobile/assets/src/sao.svg` bằng `mobile/scripts/make-icons.mjs`.
@@ -257,17 +257,22 @@ eng-voice/
 │   ├── apiClient.js           # createApi(): mọi lệnh gọi API, đăng nhập Basic, xử lý lỗi
 │   ├── turnLogic.js           # im lặng bao lâu thì coi như nói xong một lượt
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
+│   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
 │   ├── *.d.ts                 # kiểu TypeScript cho app mobile
 │   └── test/                  # unit test (node --test)
 ├── mobile/                    # app iOS/Android (Expo)
 │   ├── app.config.ts          # tên app, bundle id, plugin
 │   ├── eas.json               # profile build: development, preview, production
-│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/, settings, voice-check (chỉ bản dev)
-│   ├── src/components/        # Mascot, nút, thẻ, ô nhập… theo style comic của web
-│   ├── src/state/             # đăng nhập (auth.tsx), cài đặt (prefs.tsx)
+│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/ (Chat, Practice, Fix mistakes, History),
+│   │                          #   history/[id], topics, voices, settings, voice-check (chỉ bản dev)
+│   ├── src/components/        # ChatSession, MessageRow, Feedback, AudioClip, ProgressCard, Mascot… theo style comic của web
+│   ├── src/hooks/             # useSay, useListenOnce, useMastered, useKeyboardInset
+│   ├── src/state/             # đăng nhập (auth.tsx), cài đặt (prefs.tsx), chủ đề và hội thoại đang mở (workspace.tsx)
 │   ├── src/api.ts             # createApi() trỏ tới server
 │   ├── src/speech.ts          # đọc (expo-speech), nghe theo lượt / một câu và ghi âm (expo-speech-recognition)
+│   ├── src/recording.ts       # gửi ghi âm của một lượt, tải ghi âm đã lưu về để nghe lại
+│   ├── src/haptics.ts         # rung nhẹ khi mở mic, gửi câu, đọc đúng 100%
 │   ├── src/storage.ts         # SecureStore (đăng nhập) + AsyncStorage (cài đặt)
 │   ├── src/theme.ts           # màu sáng/tối và font lấy từ web
 │   └── test/                  # unit test (node --test) với module native giả

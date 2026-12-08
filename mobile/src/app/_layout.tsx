@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
+import { WorkspaceProvider } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
 // Keep the splash screen up until fonts, settings and the saved login are checked, so nothing flashes.
@@ -19,7 +20,9 @@ export default function RootLayout() {
   return (
     <PrefsProvider>
       <AuthProvider>
-        <App />
+        <WorkspaceProvider>
+          <App />
+        </WorkspaceProvider>
       </AuthProvider>
     </PrefsProvider>
   );
@@ -58,6 +61,9 @@ function App() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="topics" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="voices" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="history/[id]" />
           <Stack.Screen name="voice-check" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 
 import { ExpoSpeechRecognitionModule as rec } from './fakes/expo-speech-recognition.mjs';
+import { modes } from './fakes/expo-audio.mjs';
 import { spoken } from './fakes/expo-speech.mjs';
 import {
   createTurnListener,
@@ -265,12 +266,14 @@ test('listenOnce keeps a partial result when the phone ends without a final one'
   assert.equal(await heard, 'thank you');
 });
 
-test('English voices only, sorted by accent then name', async () => {
+test('English voices only, sorted by accent then name, without novelty voices', async () => {
   const voices = await englishVoices();
   assert.deepEqual(
     voices.map((v) => v.id),
-    ['gb-1', 'us-1', 'us-2'],
+    ['gb-1', 'us-1', 'com.apple.voice.enhanced.en-US.Ava', 'us-2'],
   );
+  // Higher-quality downloads are told apart from the standard voice of the same name.
+  assert.equal(voices.find((v) => v.name.startsWith('Ava'))?.name, 'Ava (Enhanced)');
 });
 
 test('speak passes the chosen voice and rate, and resolves when done', async () => {
@@ -288,4 +291,10 @@ test('iOS audio is set up for loudspeaker playback and recording', () => {
   const [, options] = rec.calls.find((c) => c[0] === 'setCategoryIOS');
   assert.equal(options.category, 'playAndRecord');
   assert.ok(options.categoryOptions.includes('defaultToSpeaker'));
+  // expo-audio gets the same session, so replaying a recording keeps Sao audible.
+  assert.deepEqual(modes.at(-1), {
+    playsInSilentMode: true,
+    allowsRecording: true,
+    interruptionMode: 'doNotMix',
+  });
 });

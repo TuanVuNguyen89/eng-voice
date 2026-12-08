@@ -6,23 +6,7 @@ import Feedback from './Feedback';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
 import ProgressCard from './ProgressCard';
-
-const formatDate = (iso) =>
-  new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-const formatTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-
-// Which list heading a conversation falls under, in the learner's local time.
-function groupOf(iso) {
-  const day = new Date(iso);
-  day.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const daysAgo = Math.round((today - day) / 86400000);
-  if (daysAgo <= 0) return 'Today';
-  if (daysAgo === 1) return 'Yesterday';
-  if (daysAgo < 7) return 'Earlier this week';
-  return 'Older';
-}
+import { formatDate, groupSessions, topicsUsed as listTopics, whenLabel } from '@shared/history';
 
 export default function HistoryView({ voiceName, rate, onOpen }) {
   const [sessions, setSessions] = useState([]);
@@ -57,28 +41,12 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     refresh();
   }, []);
 
-  const topicsUsed = useMemo(() => {
-    const seen = new Map();
-    sessions.forEach((s) => seen.set(s.topic_id, s.topic_name));
-    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [sessions]);
+  const topicsUsed = useMemo(() => listTopics(sessions), [sessions]);
 
-  const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const shown = sessions.filter(
-      (s) =>
-        (!topicFilter || s.topic_id === topicFilter) &&
-        (!q || `${s.title} ${s.topic_name}`.toLowerCase().includes(q)),
-    );
-    const out = [];
-    shown.forEach((s) => {
-      const name = groupOf(s.created_at);
-      const last = out[out.length - 1];
-      if (last && last.name === name) last.items.push(s);
-      else out.push({ name, items: [s] });
-    });
-    return out;
-  }, [sessions, query, topicFilter]);
+  const groups = useMemo(
+    () => groupSessions(sessions, { query, topicId: topicFilter }),
+    [sessions, query, topicFilter],
+  );
 
   async function openDetail(id) {
     setError('');
@@ -246,9 +214,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
                   </span>
                   <b>{s.title || 'No messages yet'}</b>
                   <small className="muted">
-                    {g.name === 'Older' || g.name === 'Earlier this week'
-                      ? formatDate(s.created_at)
-                      : formatTime(s.created_at)}
+                    {whenLabel(s.created_at, g.name)}
                     {' · '}
                     {s.message_count} messages
                   </small>

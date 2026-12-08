@@ -5,6 +5,7 @@ import { registerHooks } from 'node:module';
 const here = new URL('.', import.meta.url);
 const FAKES = {
   'expo-speech-recognition': new URL('fakes/expo-speech-recognition.mjs', here).href,
+  'expo-audio': new URL('fakes/expo-audio.mjs', here).href,
   'expo-speech': new URL('fakes/expo-speech.mjs', here).href,
   'react-native': new URL('fakes/react-native.mjs', here).href,
 };
