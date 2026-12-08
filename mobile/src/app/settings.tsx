@@ -90,6 +90,12 @@ export default function Settings() {
           />
         </Section>
 
+        {__DEV__ && (
+          <Section title="Developer">
+            <Button variant="ghost" label="Voice check" onPress={() => router.push('/voice-check')} />
+          </Section>
+        )}
+
         <Section title="Account">
           <Body>
             Signed in as <Body bold>{username}</Body>

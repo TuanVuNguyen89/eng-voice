@@ -58,5 +58,6 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      - run: npm test
       # Bundles the JS for Android: catches broken imports, including ../shared.
       - run: npx expo export --platform android --output-dir /tmp/expo-export

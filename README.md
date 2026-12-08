@@ -164,25 +164,33 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 
 ### App mobile (Expo)
 
-App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. Hiện đã có đăng nhập, thanh tab, Settings và chế độ sáng/tối; các màn Chat, Practice, Fix mistakes và History sẽ được port ở các giai đoạn tiếp theo.
+App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. Hiện đã có đăng nhập, thanh tab, Settings, chế độ sáng/tối và lớp nghe/nói native (`src/speech.ts`); các màn Chat, Practice, Fix mistakes và History sẽ được port ở các giai đoạn tiếp theo.
+
+App dùng bộ nhận dạng giọng nói có sẵn của iOS/Android (`expo-speech-recognition`), nên **không chạy trong Expo Go**: cần một *development build*, tức là bản app riêng có kèm module native. Build ngay trên máy:
 
 ```bash
 cd mobile
 npm install
-npx expo start
+npm run ios          # cần Xcode: build, cài lên iOS Simulator (hoặc iPhone đang cắm cáp: npm run ios -- --device)
+npm run android      # cần Android Studio / Android SDK (ANDROID_HOME): build, cài lên emulator hoặc máy đang cắm cáp
 ```
 
-Quét mã QR bằng app **Expo Go** trên điện thoại (cùng mạng Wi-Fi với máy tính), hoặc bấm `i` / `a` để mở iOS Simulator / Android Emulator. App mặc định gọi server thật `https://eng.ntuanvu89.id.vn`. Muốn dùng backend local (Docker ở port 8080) thì đặt địa chỉ IP LAN của máy tính:
+Thư mục `ios/` và `android/` do lệnh trên tự sinh từ `app.config.ts` và không commit. Sau khi đã cài development build, những lần sau chỉ cần chạy `npx expo start` (code JS tự nạp lại). Chỉ build lại khi thêm hoặc đổi thư viện native, hoặc khi sửa `app.config.ts`.
+
+App mặc định gọi server thật `https://eng.ntuanvu89.id.vn`. Muốn dùng backend local (Docker ở port 8080) thì đặt địa chỉ IP LAN của máy tính:
 
 ```bash
 EXPO_PUBLIC_API_ORIGIN=http://192.168.1.10:8080 npx expo start
 ```
+
+**Thử micro:** trong bản development có mục *Settings → Developer → Voice check*. Ở đó thử được giọng đọc, nghe theo lượt (tự gửi sau 2 s im lặng, hoặc 4 s nếu câu bỏ lửng), nghe một câu và mức âm lượng mic. iOS Simulator thường không có đầu vào micro, nên phần nghe cần thử trên máy thật.
 
 | Lệnh | Mô tả |
 |---|---|
 | `npm run lint` / `npm run lint:fix` | ESLint (bộ luật của Expo + quy tắc style giống web) |
 | `npm run format` / `npm run format:check` | Prettier, cùng cấu hình với web |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm test` | Unit test cho lớp speech (bộ nhận dạng giả, chạy bằng `node --test`) |
 | `npm run doctor` | `expo-doctor`: kiểm tra phiên bản thư viện và cấu hình |
 
 Tên app (`APP_NAME`) và bundle id (`BUNDLE_ID`) nằm ở đầu `mobile/app.config.ts`. Đổi thoải mái cho tới khi app được đăng ký trên App Store Connect hoặc Google Play. Icon và ảnh splash được vẽ từ `mobile/assets/src/sao.svg` bằng `mobile/scripts/make-icons.mjs`.
@@ -255,12 +263,14 @@ eng-voice/
 ├── mobile/                    # app iOS/Android (Expo)
 │   ├── app.config.ts          # tên app, bundle id, plugin
 │   ├── eas.json               # profile build: development, preview, production
-│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/, settings
+│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/, settings, voice-check (chỉ bản dev)
 │   ├── src/components/        # Mascot, nút, thẻ, ô nhập… theo style comic của web
 │   ├── src/state/             # đăng nhập (auth.tsx), cài đặt (prefs.tsx)
 │   ├── src/api.ts             # createApi() trỏ tới server
+│   ├── src/speech.ts          # đọc (expo-speech), nghe theo lượt / một câu và ghi âm (expo-speech-recognition)
 │   ├── src/storage.ts         # SecureStore (đăng nhập) + AsyncStorage (cài đặt)
-│   └── src/theme.ts           # màu sáng/tối và font lấy từ web
+│   ├── src/theme.ts           # màu sáng/tối và font lấy từ web
+│   └── test/                  # unit test (node --test) với module native giả
 ├── deploy/                    # agent chạy trên VPS và cấu hình nginx
 ├── .github/workflows/         # CI build và push image lên Docker Hub
 ├── docker-compose.yml         # môi trường dev
