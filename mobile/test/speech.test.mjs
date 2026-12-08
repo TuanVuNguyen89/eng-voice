@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 
 import { ExpoSpeechRecognitionModule as rec } from './fakes/expo-speech-recognition.mjs';
+import { modes } from './fakes/expo-audio.mjs';
 import { spoken } from './fakes/expo-speech.mjs';
 import {
   createTurnListener,
@@ -288,4 +289,10 @@ test('iOS audio is set up for loudspeaker playback and recording', () => {
   const [, options] = rec.calls.find((c) => c[0] === 'setCategoryIOS');
   assert.equal(options.category, 'playAndRecord');
   assert.ok(options.categoryOptions.includes('defaultToSpeaker'));
+  // expo-audio gets the same session, so replaying a recording keeps Sao audible.
+  assert.deepEqual(modes.at(-1), {
+    playsInSilentMode: true,
+    allowsRecording: true,
+    interruptionMode: 'doNotMix',
+  });
 });

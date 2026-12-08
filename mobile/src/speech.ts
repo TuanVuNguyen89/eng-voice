@@ -1,6 +1,7 @@
 // Native speech helpers: the same functions as the web's frontend/src/speech.js, so screens ported
 // from the web keep their logic. Text-to-speech uses expo-speech; speech-to-text uses the phone's
 // own recognizer through expo-speech-recognition, which can also keep a recording of the turn.
+import { setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { ExpoSpeechRecognitionModule as Recognizer, type SetCategoryOptions } from 'expo-speech-recognition';
 import { Platform } from 'react-native';
@@ -19,8 +20,13 @@ const IOS_AUDIO: SetCategoryOptions = {
   mode: 'default',
 };
 
-/** Call once at start-up, before Sao says anything. Does nothing on Android. */
+/** Call once at start-up, before Sao says anything. */
 export function prepareAudio() {
+  // expo-audio (replaying recordings) keeps its own idea of the session: give it the same one,
+  // so playing a recording does not switch the phone to a mode where Sao cannot be heard.
+  setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true, interruptionMode: 'doNotMix' }).catch(
+    () => {},
+  );
   if (Platform.OS !== 'ios') return;
   try {
     Recognizer.setCategoryIOS(IOS_AUDIO);
