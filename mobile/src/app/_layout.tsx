@@ -6,12 +6,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
 import { useTheme } from '@/theme';
 
 // Keep the splash screen up until fonts, settings and the saved login are checked, so nothing flashes.
 SplashScreen.preventAutoHideAsync();
+prepareAudio(); // so Sao is heard through the loudspeaker, even with the silent switch on
 
 export default function RootLayout() {
   return (
