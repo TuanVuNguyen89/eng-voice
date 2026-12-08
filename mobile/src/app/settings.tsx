@@ -1,14 +1,19 @@
-// Settings, opened from the gear in the tab header. Voice and speech options arrive with the speech screens.
+// Settings, opened from the gear in the tab header: Sao's voice and speed, hands-free listening,
+// theme, account and privacy, as on the web.
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
 import { api, API_ORIGIN } from '@/api';
 import Segments from '@/components/Segments';
-import { Body, Button, Card, ErrorText, Heading, Screen } from '@/components/ui';
+import Stepper from '@/components/Stepper';
+import { Body, Button, Card, Checkbox, ErrorText, Heading, Screen } from '@/components/ui';
+import { useSay } from '@/hooks/useSay';
+import { englishVoices, type Voice } from '@/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 import { saveMastered, type ThemePref } from '@/storage';
+import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
 const THEMES = [
@@ -39,7 +44,15 @@ export default function Settings() {
   const router = useRouter();
   const { username, signOut } = useAuth();
   const { prefs, update } = usePrefs();
+  const { config } = useWorkspace();
+  const say = useSay();
+  const [voices, setVoices] = useState<Voice[]>([]);
   const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    englishVoices().then(setVoices);
+  }, []);
+  const voice = voices.find((v) => v.id === prefs.voiceName);
   const [error, setError] = useState('');
 
   function confirmDelete() {
@@ -81,6 +94,37 @@ export default function Settings() {
           <Button label="Done" onPress={() => router.back()} />
         </View>
 
+        <Section title="Sao’s voice">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Body style={{ flex: 1 }}>
+              {voice ? `${voice.name} (${voice.lang})` : "Phone's default voice"}
+            </Body>
+            <Button label="Change" accessibilityLabel="Change voice" onPress={() => router.push('/voices')} />
+          </View>
+          <Body tone="muted" bold style={{ fontSize: 14 }}>
+            Speed
+          </Body>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Stepper
+              label="Speaking speed"
+              value={prefs.rate}
+              min={0.6}
+              max={1.3}
+              step={0.05}
+              format={(v) => `${v.toFixed(2)}×`}
+              onChange={(rate) => update({ rate })}
+              lessLabel="Slower"
+              moreLabel="Faster"
+            />
+            <Button label="🔊 Try" onPress={() => say('How was your day today?')} />
+          </View>
+          <Checkbox
+            label="Listen automatically after Sao speaks"
+            value={prefs.autoListen}
+            onChange={(autoListen) => update({ autoListen })}
+          />
+        </Section>
+
         <Section title="Appearance">
           <Segments
             label="Theme"
@@ -88,6 +132,16 @@ export default function Settings() {
             value={prefs.theme}
             onChange={(theme) => update({ theme })}
           />
+        </Section>
+
+        <Section title="Feedback">
+          <Body tone="muted">
+            {config === null
+              ? 'Checking...'
+              : config.ai_enabled
+                ? 'Sao checks your grammar and pronunciation.'
+                : 'Sao is using scripted questions, no grading yet.'}
+          </Body>
         </Section>
 
         {__DEV__ && (
