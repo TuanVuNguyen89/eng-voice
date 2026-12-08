@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
+    "test": "node --import ./test/setup.mjs --test 'test/*.test.mjs'",
     "doctor": "expo-doctor"
   },
   "dependencies": {
