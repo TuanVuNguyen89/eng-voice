@@ -69,6 +69,8 @@ export function stopSpeaking() {
 // ---------------------------------------------------------------------------------------------
 // Speech to text
 
+const NOTHING_HEARD = "Didn't catch anything. Try again.";
+
 export function hasRecognition() {
   try {
     return Recognizer.isRecognitionAvailable();
@@ -354,4 +356,71 @@ export function supportsRecording() {
 /** Stops any listening in progress (for leaving a screen while listenOnce is waiting). */
 export function stopListening() {
   active?.stop();
+}
+
+/** One sentence of recognition for Practice and Fix mistakes. Rejects with a readable Error. */
+export function listenOnce({ onLevel }: { onLevel?: (level: number) => void } = {}) {
+  return new Promise<string>((resolve, reject) => {
+    let subscriptions: Subscription[] = [];
+    let settled = false;
+
+    const owner = {
+      stop() {
+        settle(() => reject(new Error(NOTHING_HEARD)), true);
+      },
+    };
+
+    function settle(done: () => void, abort: boolean) {
+      if (settled) return;
+      settled = true;
+      subscriptions.forEach((s) => s.remove());
+      subscriptions = [];
+      release(owner);
+      onLevel?.(0);
+      if (abort) {
+        try {
+          Recognizer.abort();
+        } catch {
+          /* already stopped */
+        }
+      }
+      done();
+    }
+
+    (async () => {
+      claim(owner);
+      if (!(await ensureMicPermission())) {
+        return settle(() => reject(new Error(micErrorMessage('not-allowed'))), false);
+      }
+      if (settled || active !== owner) return;
+      let heard = '';
+      subscriptions = [
+        Recognizer.addListener('result', (e) => {
+          heard = e.results[0]?.transcript?.trim() || heard;
+          if (e.isFinal && heard) settle(() => resolve(heard), true);
+        }),
+        Recognizer.addListener('volumechange', (e) => onLevel?.(toLevel(e.value))),
+        Recognizer.addListener('error', (e) => {
+          if (e.error === 'aborted') return;
+          const message = HARMLESS.has(e.error) ? NOTHING_HEARD : micErrorMessage(e.error);
+          settle(() => reject(new Error(message)), false);
+        }),
+        Recognizer.addListener('end', () => {
+          settle(() => (heard ? resolve(heard) : reject(new Error(NOTHING_HEARD))), false);
+        }),
+      ];
+      try {
+        Recognizer.start({
+          lang: 'en-US',
+          interimResults: true, // lets a final-looking result arrive sooner on iOS
+          continuous: false,
+          maxAlternatives: 1,
+          iosCategory: IOS_AUDIO,
+          volumeChangeEventOptions: { enabled: Boolean(onLevel), intervalMillis: 100 },
+        });
+      } catch (err) {
+        settle(() => reject(err instanceof Error ? err : new Error(String(err))), false);
+      }
+    })();
+  });
 }
