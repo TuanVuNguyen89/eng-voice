@@ -37,6 +37,15 @@ const config: ExpoConfig = {
     'expo-secure-store',
     'expo-font',
     [
+      'expo-speech-recognition',
+      {
+        microphonePermission:
+          'Sao listens to you speak English and keeps a recording of each turn so you can replay it.',
+        speechRecognitionPermission:
+          'Sao turns what you say into text so it can answer you and check your English.',
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         image: './assets/splash-icon.png',
