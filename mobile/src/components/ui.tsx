@@ -7,6 +7,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewProps,
   type StyleProp,
   type TextInputProps,
   type TextProps,
@@ -59,6 +60,30 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
     <View style={{ flex: 1, padding: 18 }}>{children}</View>
   );
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }}>{body}</SafeAreaView>;
+}
+
+/** A tab's content: below the tab header (which handles the top safe area), scrolls, and keeps
+ * focused text boxes clear of the keyboard. */
+export function TabScreen({
+  children,
+  refreshControl,
+}: {
+  children: ReactNode;
+  refreshControl?: ScrollViewProps['refreshControl'];
+}) {
+  const { colors } = useTheme();
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.paper }}
+      contentContainerStyle={{ padding: 16, gap: 14, flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
+      refreshControl={refreshControl}
+    >
+      {children}
+    </ScrollView>
+  );
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
