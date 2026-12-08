@@ -12,6 +12,7 @@ import Mascot from '@/components/Mascot';
 import ScoredWords from '@/components/ScoredWords';
 import Segments from '@/components/Segments';
 import { Body, Button, Card, ErrorText, Heading, TabScreen } from '@/components/ui';
+import { perfect } from '@/haptics';
 import { useListenOnce } from '@/hooks/useListenOnce';
 import { useSay } from '@/hooks/useSay';
 import { fonts, shape, useTheme } from '@/theme';
@@ -110,7 +111,10 @@ export default function Drill() {
           ? current.pair
           : null;
       setResult({ ...r, said, confusedWith });
-      if (r.score === 100) setSolved((n) => n + 1);
+      if (r.score === 100) {
+        setSolved((n) => n + 1);
+        perfect();
+      }
     } catch (e) {
       setError((e as Error).message);
     }

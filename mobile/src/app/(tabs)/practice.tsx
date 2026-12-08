@@ -7,6 +7,7 @@ import ScoredWords from '@/components/ScoredWords';
 import Segments from '@/components/Segments';
 import TopicBar from '@/components/TopicBar';
 import { Body, Button, Card, ErrorText, TabScreen } from '@/components/ui';
+import { perfect } from '@/haptics';
 import { useListenOnce } from '@/hooks/useListenOnce';
 import { useMastered } from '@/hooks/useMastered';
 import { useSay } from '@/hooks/useSay';
@@ -86,6 +87,7 @@ export default function Practice() {
       const said = await listen();
       const r = compareWords(target, said);
       setResult({ key, value: r });
+      if (r.score === 100) perfect();
       // Only the model sentence counts, not one the learner edited.
       if (r.score === 100 && target.trim() === current.text.trim()) mark(current.text);
     } catch (e) {

@@ -13,6 +13,7 @@ import MessageRow, { BubbleText } from '@/components/MessageRow';
 import MicButton from '@/components/MicButton';
 import SayButton from '@/components/SayButton';
 import { Body, Button } from '@/components/ui';
+import { micOpened, turnSent } from '@/haptics';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { discardRecording, recordingUpload } from '@/recording';
 import {
@@ -140,6 +141,7 @@ export default function ChatSession({
     });
     listenerRef.current = listener;
     setPhase('listening');
+    micOpened();
     listener.start();
   }
 
@@ -155,6 +157,7 @@ export default function ChatSession({
       else setPhase('idle');
       return;
     }
+    turnSent();
     await sendTurn(clean, audio);
   }
 
