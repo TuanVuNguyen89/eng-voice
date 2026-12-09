@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
 import { api, API_ORIGIN } from '@/api';
+import ReminderDebug from '@/components/ReminderDebug';
 import ReminderSettings from '@/components/ReminderSettings';
 import Segments from '@/components/Segments';
 import Stepper from '@/components/Stepper';
@@ -152,6 +153,7 @@ export default function Settings() {
         {__DEV__ && (
           <Section title="Developer">
             <Button variant="ghost" label="Voice check" onPress={() => router.push('/voice-check')} />
+            <ReminderDebug />
           </Section>
         )}
 
