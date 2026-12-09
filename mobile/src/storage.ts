@@ -19,6 +19,8 @@ export interface Prefs {
   rate: number; // speech rate, 1 = normal
   autoListen: boolean; // start listening after Sao speaks
   theme: ThemePref;
+  reminder: boolean; // a daily practice reminder
+  reminderMinutes: number; // its time, in minutes after midnight
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -27,6 +29,8 @@ export const DEFAULT_PREFS: Prefs = {
   rate: 0.95,
   autoListen: true,
   theme: 'system',
+  reminder: false, // asked for in Settings; notification permission is requested only then
+  reminderMinutes: 20 * 60,
 };
 
 export interface Auth {
