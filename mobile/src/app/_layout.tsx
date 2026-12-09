@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { useReminders } from '@/hooks/useReminders';
 import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
@@ -36,12 +37,13 @@ function App() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
   });
-  const { loaded: prefsLoaded } = usePrefs();
+  const { prefs, loaded: prefsLoaded } = usePrefs();
   const { status } = useAuth();
   const { dark, colors } = useTheme();
   // A font error falls back to system fonts rather than blocking the app.
   const ready = (fontsLoaded || !!fontError) && prefsLoaded && status !== 'checking';
   const signedIn = status === 'signedIn';
+  useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes });
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.paper); // behind screens during transitions
