@@ -164,7 +164,9 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 
 ### App mobile (Expo)
 
-App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. App đã có đủ các màn như web: đăng nhập, Chat với Sao (nói hoặc gõ, chế độ rảnh tay, feedback, nghe lại ghi âm), Practice, Fix mistakes, History (tiến độ 14 ngày, tìm kiếm, xoá, xem lại và tiếp tục hội thoại) và Settings (giọng đọc, tốc độ, tự động nghe, sáng/tối, xoá tài khoản).
+App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. App đã có đủ các màn như web: đăng nhập, Chat với Sao (nói hoặc gõ, chế độ rảnh tay, feedback, nghe lại ghi âm), Practice, Fix mistakes, History (tiến độ 14 ngày, tìm kiếm, xoá, xem lại và tiếp tục hội thoại) và Settings (giọng đọc, tốc độ, tự động nghe, nhắc luyện tập hằng ngày, sáng/tối, xoá tài khoản).
+
+**Nhắc luyện tập hằng ngày** là thông báo cục bộ, không cần server push. App chỉ xin quyền thông báo khi người dùng bật nhắc trong Settings. App đặt sẵn lịch cho 14 ngày tới vào giờ đã chọn (mặc định 20:00), và đặt lại mỗi lần app được mở hoặc gửi xong một câu. Hôm nào đã luyện thì không nhắc; streak chỉ được nhắc tới khi vẫn còn giữ được. Bấm vào thông báo sẽ mở tab Chat. Trong bản development, *Settings → Developer* cho biết đang có bao nhiêu nhắc nhở và có nút gửi thử một nhắc nhở sau 10 giây.
 
 App dùng bộ nhận dạng giọng nói có sẵn của iOS/Android (`expo-speech-recognition`), nên **không chạy trong Expo Go**: cần một *development build*, tức là bản app riêng có kèm module native. Build ngay trên máy:
 
@@ -190,7 +192,7 @@ EXPO_PUBLIC_API_ORIGIN=http://192.168.1.10:8080 npx expo start
 | `npm run lint` / `npm run lint:fix` | ESLint (bộ luật của Expo + quy tắc style giống web) |
 | `npm run format` / `npm run format:check` | Prettier, cùng cấu hình với web |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
-| `npm test` | Unit test cho lớp speech và định dạng ghi âm (module native giả, chạy bằng `node --test`) |
+| `npm test` | Unit test cho lớp speech, định dạng ghi âm và lịch nhắc (module native giả, chạy bằng `node --test`) |
 | `npm run doctor` | `expo-doctor`: kiểm tra phiên bản thư viện và cấu hình |
 
 Tên app (`APP_NAME`) và bundle id (`BUNDLE_ID`) nằm ở đầu `mobile/app.config.ts`. Đổi thoải mái cho tới khi app được đăng ký trên App Store Connect hoặc Google Play. Icon và ảnh splash được vẽ từ `mobile/assets/src/sao.svg` bằng `mobile/scripts/make-icons.mjs`.
@@ -272,6 +274,7 @@ eng-voice/
 │   ├── src/api.ts             # createApi() trỏ tới server
 │   ├── src/speech.ts          # đọc (expo-speech), nghe theo lượt / một câu và ghi âm (expo-speech-recognition)
 │   ├── src/recording.ts       # gửi ghi âm của một lượt, tải ghi âm đã lưu về để nghe lại
+│   ├── src/notifications.ts   # nhắc luyện tập hằng ngày (expo-notifications); lịch tính ở reminderPlan.ts
 │   ├── src/haptics.ts         # rung nhẹ khi mở mic, gửi câu, đọc đúng 100%
 │   ├── src/storage.ts         # SecureStore (đăng nhập) + AsyncStorage (cài đặt)
 │   ├── src/theme.ts           # màu sáng/tối và font lấy từ web
