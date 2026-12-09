@@ -46,6 +46,13 @@ const config: ExpoConfig = {
       },
     ],
     [
+      'expo-notifications',
+      {
+        icon: './assets/notification-icon.png', // Android status bar: white on transparent
+        color: '#6ec6ff', // sky, like the web header
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         image: './assets/splash-icon.png',
