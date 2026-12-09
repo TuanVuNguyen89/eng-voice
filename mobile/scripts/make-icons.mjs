@@ -1,4 +1,5 @@
-// Renders the app icon, splash image and Android adaptive icon layers from assets/src/sao.svg.
+// Renders the app icon, splash image, Android adaptive icon layers and notification icon from
+// assets/src/sao.svg.
 // Uses Chromium through Playwright (not an app dependency), so install it just for this:
 //   cd mobile && npm install --no-save playwright && npx playwright install chromium
 //   node scripts/make-icons.mjs
@@ -19,6 +20,7 @@ const IMAGES = [
   { file: 'android-icon-foreground.png', size: 512, scale: 0.6 },
   { file: 'android-icon-background.png', size: 512, background: SKY, scale: 0 },
   { file: 'android-icon-monochrome.png', size: 432, scale: 0.6, silhouette: true }, // themed icons
+  { file: 'notification-icon.png', size: 96, scale: 0.92, silhouette: true }, // Android status bar
 ];
 
 const browser = await chromium.launch();
