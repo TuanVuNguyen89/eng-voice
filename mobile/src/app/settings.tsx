@@ -1,6 +1,7 @@
 // Settings, opened from the gear in the tab header: Sao's voice and speed, hands-free listening,
 // the daily reminder (app only), theme, account and privacy, as on the web.
 import Constants from 'expo-constants';
+import { isEmbeddedLaunch, updateId } from 'expo-updates';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
@@ -192,7 +193,11 @@ export default function Settings() {
               Privacy policy
             </Body>
           </Pressable>
-          <Body tone="muted">Version {Constants.expoConfig?.version}</Body>
+          <Body tone="muted">
+            Version {Constants.expoConfig?.version}
+            {/* An over-the-air update is running: its short id tells which fix this phone has. */}
+            {!isEmbeddedLaunch && updateId ? ` · update ${updateId.slice(0, 8)}` : ''}
+          </Body>
         </View>
       </Card>
     </Screen>

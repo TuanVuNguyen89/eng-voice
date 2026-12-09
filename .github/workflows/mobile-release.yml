@@ -1,0 +1,85 @@
+name: mobile-release
+
+# Builds the iOS and Android apps on EAS (Expo's build servers).
+#   - push a tag mobile-vX.Y.Z  → production build of both apps, then EAS submits them to
+#     TestFlight and the Google Play internal track (the tag must match `version` in app.config.ts)
+#   - Actions → mobile-release → Run workflow → pick a profile, e.g. preview for an installable test build
+# The job only queues the builds (--no-wait); follow them on expo.dev, which also emails when they finish.
+# Needs the EXPO_TOKEN secret and EAS_PROJECT_ID in mobile/app.config.ts: see "Phát hành app mobile" in README.md.
+on:
+  push:
+    tags: ['mobile-v*']
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile from mobile/eas.json
+        type: choice
+        options: [preview, production]
+        default: preview
+      platform:
+        type: choice
+        options: [all, ios, android]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      PROFILE: ${{ inputs.profile || 'production' }}
+      PLATFORM: ${{ inputs.platform || 'all' }}
+    steps:
+      - name: Check EXPO_TOKEN
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        working-directory: .
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add the EXPO_TOKEN repository secret (expo.dev → Account settings → Access tokens)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+
+      # The same checks as the lint workflow: never ship a build that would fail them.
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Check app config
+        run: |
+          npx expo config --type public --json > /tmp/app.json
+          if [ -z "$(jq -r '.extra.eas.projectId // empty' /tmp/app.json)" ]; then
+            echo "::error file=mobile/app.config.ts::EAS_PROJECT_ID is empty. Run 'npx eas-cli init' in mobile/ and copy the id it prints."
+            exit 1
+          fi
+          VERSION=$(jq -r .version /tmp/app.json)
+          echo "App version $VERSION, profile $PROFILE, platform $PLATFORM"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "mobile-v$VERSION" ]; then
+            echo "::error file=mobile/app.config.ts::Tag $GITHUB_REF_NAME does not match version $VERSION in app.config.ts."
+            exit 1
+          fi
+
+      - name: Queue the builds
+        run: |
+          SUBMIT=""
+          if [ "$PROFILE" = production ]; then SUBMIT="--auto-submit"; fi
+          eas build --platform "$PLATFORM" --profile "$PROFILE" $SUBMIT --non-interactive --no-wait

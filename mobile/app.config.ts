@@ -7,6 +7,9 @@ const APP_NAME = 'Sao'; // the name under the icon
 const BUNDLE_ID = 'vn.id.ntuanvu89.engvoice'; // iOS bundle identifier and Android package
 // ---------------------------------------------------------------------------
 
+// Set once by `eas init` (copy the id it prints here). Until then EAS builds and OTA updates are off.
+const EAS_PROJECT_ID = '';
+
 const config: ExpoConfig = {
   name: APP_NAME,
   slug: 'speak-english-with-sao',
@@ -62,6 +65,15 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  // Store builds check for an OTA update (JS-only fix) on launch. An update only reaches builds
+  // with the same `version`: bump it whenever native code or app.config.ts changes.
+  runtimeVersion: { policy: 'appVersion' },
+  ...(EAS_PROJECT_ID
+    ? {
+        updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+        extra: { eas: { projectId: EAS_PROJECT_ID } },
+      }
+    : {}),
   experiments: {
     typedRoutes: true,
   },
