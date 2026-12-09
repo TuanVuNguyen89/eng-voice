@@ -59,5 +59,8 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
-      # Bundles the JS for Android: catches broken imports, including ../shared.
-      - run: npx expo export --platform android --output-dir /tmp/expo-export
+      # Library versions that don't match the Expo SDK break native builds on EAS.
+      - run: npm run doctor
+      # Bundles the JS for both platforms: catches broken imports (including ../shared) and
+      # platform-only files (.ios.tsx / .android.tsx) that one bundle would never load.
+      - run: npx expo export --platform ios --platform android --output-dir /tmp/expo-export
