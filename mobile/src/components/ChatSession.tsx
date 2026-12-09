@@ -15,6 +15,7 @@ import SayButton from '@/components/SayButton';
 import { Body, Button } from '@/components/ui';
 import { micOpened, turnSent } from '@/haptics';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
+import { refreshReminders } from '@/notifications';
 import { discardRecording, recordingUpload } from '@/recording';
 import {
   createTurnListener,
@@ -177,6 +178,7 @@ export default function ChatSession({
     setError('');
     try {
       const out = await api.postTurn(sessionId, text, audio ? recordingUpload(audio) : undefined);
+      refreshReminders(); // practised today: no reminder tonight
       if (!alive.current) return;
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
       await speakThenListen(out.assistant_message.text);
