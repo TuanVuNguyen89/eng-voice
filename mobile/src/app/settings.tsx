@@ -1,10 +1,11 @@
 // Settings, opened from the gear in the tab header: Sao's voice and speed, hands-free listening,
-// theme, account and privacy, as on the web.
+// the daily reminder (app only), theme, account and privacy, as on the web.
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
 import { api, API_ORIGIN } from '@/api';
+import ReminderSettings from '@/components/ReminderSettings';
 import Segments from '@/components/Segments';
 import Stepper from '@/components/Stepper';
 import { Body, Button, Card, Checkbox, ErrorText, Heading, Screen } from '@/components/ui';
@@ -123,6 +124,10 @@ export default function Settings() {
             value={prefs.autoListen}
             onChange={(autoListen) => update({ autoListen })}
           />
+        </Section>
+
+        <Section title="Daily reminder">
+          <ReminderSettings />
         </Section>
 
         <Section title="Appearance">
