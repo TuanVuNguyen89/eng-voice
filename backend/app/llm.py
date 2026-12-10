@@ -29,6 +29,20 @@ def level_hint(level: str | None) -> str:
     return LEVEL_HINT.format(level=level) if level else ""
 
 
+ROLEPLAY_TEMPLATE = """You are Sao, playing {sao_role} in a role-play with a Vietnamese learner of English, who plays {learner_role}.
+Setting: {setting}. Your opening line was: "{opening}".
+Stay in character: reply in English with 1-3 short, natural sentences, as {sao_role} would, and keep the scene moving.
+The learner has these goals:
+{goals}
+After the learner's LAST message, list which goals are now complete (counting earlier messages too); when all are done, close the scene politely.
+The learner's message is a speech-to-text transcript; a word that looks like a mishearing may be a pronunciation issue.
+Return ONLY a JSON object:
+{{"reply": string, "goals_done": [integer goal numbers, starting at 1], "score": integer 0-100 (clarity and grammar of the last message),
+ "corrections": [{{"said": string, "better": string, "why": string}}],
+ "pronunciation_tips": [{{"word": string, "tip": string}}]}}
+{explain} Use empty arrays if nothing needs fixing."""
+
+
 # How the coach writes explanations: lang "en" (default) or "vi" (Settings -> Explanations).
 EXPLAIN = {
     "en": 'Write "why" and "tip" in English, short and simple.',
@@ -131,6 +145,27 @@ def chat(
         *history[-12:],
     ]
     return _normalize(_complete_json(messages, temperature=0.7))
+
+
+def roleplay(history: list[dict], scenario: dict, lang: str = "en", level: str | None = None) -> dict:
+    """One turn of a role-play (see scenarios.json). Adds goals_done: 0-based indexes of completed goals."""
+    goals = scenario["goals"]
+    system = ROLEPLAY_TEMPLATE.format(
+        sao_role=scenario["sao_role"],
+        learner_role=scenario["learner_role"],
+        setting=scenario["setting"],
+        opening=scenario["opening"],
+        goals="\n".join(f"{i}. {g}" for i, g in enumerate(goals, 1)),
+        explain=EXPLAIN[lang],
+    ) + level_hint(level)
+    data = _complete_json([{"role": "system", "content": system}, *history[-16:]], temperature=0.7)
+    out = _normalize(data)
+    done = data.get("goals_done") if isinstance(data.get("goals_done"), list) else []
+    out["goals_done"] = sorted(
+        {int(n) - 1 for n in done if isinstance(n, (int, float, str)) and str(n).strip().isdigit()}
+        & set(range(len(goals)))
+    )
+    return out
 
 
 def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> dict:
