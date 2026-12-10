@@ -87,3 +87,13 @@ def test_build_with_ai_fills_a_missing_next_step():
     out = review.build(stats, note)
     assert out["ai"] is True and out["overall"] == "Nice"
     assert out["next_step"]
+
+
+def test_build_records_the_language_and_advises_in_vietnamese():
+    stats = review.collect([("Hi", fb(corrections=[{"said": "a", "better": "b"}]))])
+    assert review.build(stats, None)["lang"] == "en"
+    out = review.build(stats, None, "vi")
+    assert out["lang"] == "vi" and out["next_step"].startswith("Đọc to mỗi câu đã sửa")
+    ai = review.build(stats, review.normalize_note({"overall": "Tốt lắm"}), "vi")
+    assert ai["lang"] == "vi" and ai["next_step"].startswith("Đọc to")
+    assert set(review.NEXT_STEPS["vi"]) == set(review.NEXT_STEPS["en"])
