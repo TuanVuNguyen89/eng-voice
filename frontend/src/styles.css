@@ -1016,6 +1016,10 @@ button.save-word:hover:not(:disabled) {
   border-color: var(--bad);
   color: var(--bad);
 }
+.drill-save {
+  display: flex;
+  justify-content: flex-end;
+}
 
 .chart {
   margin-top: 16px;
