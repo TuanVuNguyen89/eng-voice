@@ -17,7 +17,14 @@ Review the learner's LAST message and return ONLY a JSON object with this shape:
 {{"reply": string, "score": integer 0-100 (overall clarity and grammar of the last message),
  "corrections": [{{"said": string, "better": string, "why": string}}],
  "pronunciation_tips": [{{"word": string, "tip": string}}]}}
-Write "why" and "tip" in English, short and simple. Use empty arrays if nothing needs fixing."""
+{explain} Use empty arrays if nothing needs fixing."""
+
+# How the coach writes explanations: lang "en" (default) or "vi" (Settings -> Explanations).
+EXPLAIN = {
+    "en": 'Write "why" and "tip" in English, short and simple.',
+    "vi": 'Write "why" and "tip" in Vietnamese (tiếng Việt), short and simple; '
+    "keep the English words you talk about in English.",
+}
 
 
 REVIEW_TEMPLATE = """You are Sao, a warm English speaking coach for a Vietnamese learner. The learner just finished a short spoken conversation with you about "{topic}". Below is the transcript (speech-to-text of the learner, so ignore punctuation and capitalisation).
@@ -75,10 +82,11 @@ def _complete_json(messages: list[dict], temperature: float) -> dict:
     return data
 
 
-def chat(history: list[dict], topic_name: str, starter: str) -> dict:
+def chat(history: list[dict], topic_name: str, starter: str, lang: str = "en") -> dict:
     """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message."""
+    system = SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter, explain=EXPLAIN[lang])
     messages = [
-        {"role": "system", "content": SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter)},
+        {"role": "system", "content": system},
         *history[-12:],
     ]
     return _normalize(_complete_json(messages, temperature=0.7))
