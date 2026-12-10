@@ -72,17 +72,30 @@ export function createApi({ origin = '', appendAudio }) {
     getDrills: () => request('/drills'),
     getProgress: () => request(`/progress?tz=${new Date().getTimezoneOffset()}`),
 
+    // Practice sentences read at 100%, kept per account so every device agrees.
+    getMastered: () => request('/mastered'),
+    addMastered: (sentences) => postJson('/mastered', { sentences }),
+
     listSessions: () => request('/sessions'),
     createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
     getSession: (id) => request(`/sessions/${id}`),
     deleteSession: (id) => request(`/sessions/${id}`, { method: 'DELETE' }),
     hasTurns: (id) => request(`/sessions/${id}/has-turns`),
+    // What went well and what to practise next, for the conversation so far.
+    getReview: (id) => request(`/sessions/${id}/review`),
 
     postTurn(sessionId, text, audio) {
       const form = new FormData();
       form.append('text', text);
       if (audio) appendAudio(form, audio);
       return request(`/sessions/${sessionId}/turns`, { method: 'POST', body: form });
+    },
+
+    // Speech-to-text on the server, for browsers that cannot recognise speech themselves.
+    transcribe(audio) {
+      const form = new FormData();
+      appendAudio(form, audio);
+      return request('/transcribe', { method: 'POST', body: form });
     },
   };
 }

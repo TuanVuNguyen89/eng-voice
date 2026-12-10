@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../focusTrap';
 
 // Comic-style modal. variant "sheet" slides up from the bottom on small screens.
 // Escape and a click on the backdrop close it; focus returns to where it was.
-export default function Modal({ open, onClose, title, variant = 'dialog', children }) {
+// Rendered into <body>, so a parent's stacking context (e.g. inside the chat) cannot cover it.
+// wide: room for longer content, such as a conversation review.
+export default function Modal({ open, onClose, title, variant = 'dialog', wide = false, children }) {
   const titleId = useId();
   const boxRef = useRef(null);
   const closeRef = useRef(onClose);
@@ -26,7 +29,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className={`modal-backdrop ${variant === 'sheet' ? 'as-sheet' : ''}`}
       role="presentation" // a click here is a mouse shortcut; the keyboard closes with Escape
@@ -35,7 +38,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
       <div
         ref={boxRef}
         tabIndex={-1}
-        className={`modal ${variant}`}
+        className={`modal ${variant}${wide ? ' wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -50,6 +53,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

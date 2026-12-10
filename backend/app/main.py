@@ -3,20 +3,24 @@ import json
 import random
 import uuid
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import exists, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
 from . import storage
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
-from .llm import LLMError, chat
-from .models import Message, Session, User
+from .llm import LLMError, chat, review_note
+from .models import MasteredSentence, Message, Session, User
 from .progress import average, summarize, turn_score
+from .review import build as build_review, collect as collect_review, normalize_note
+from .stt import STTError, transcribe
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
 TOPIC_BY_ID = {t["id"]: t for t in TOPICS}
@@ -41,6 +45,13 @@ class CreateSession(BaseModel):
     topic_id: str
 
 
+SentenceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class MasteredIn(BaseModel):
+    sentences: list[SentenceText] = Field(max_length=500)
+
+
 def message_out(m: Message) -> dict:
     return {
         "id": str(m.id),
@@ -62,6 +73,13 @@ def session_out(s: Session, include_messages: bool = True) -> dict:
     }
     if include_messages:
         data["messages"] = [message_out(m) for m in s.messages]
+    return data
+
+
+def read_audio(audio: UploadFile) -> bytes:
+    data = audio.file.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "The recording is too large")
     return data
 
 
@@ -113,7 +131,27 @@ def login(user: User = Depends(current_user)):
 def config(user: User = Depends(current_user)):
     # The model name is deliberately not exposed to the client.
     # min_app_version: the mobile app asks the learner to update when it is older than this.
-    return {"ai_enabled": bool(settings.openai_api_key), "min_app_version": settings.min_app_version or None}
+    # stt_enabled: POST /api/transcribe works, so browsers without speech recognition can still listen.
+    return {
+        "ai_enabled": bool(settings.openai_api_key),
+        "stt_enabled": bool(settings.openai_api_key),
+        "min_app_version": settings.min_app_version or None,
+    }
+
+
+@app.post("/api/transcribe")
+def transcribe_audio(audio: UploadFile = File(...), user: User = Depends(current_user)):
+    """Turns one recorded sentence into text, for browsers that cannot recognise speech themselves."""
+    if not settings.openai_api_key:
+        raise HTTPException(503, "Speech recognition is not set up on this server")
+    data = read_audio(audio)
+    if not data:
+        raise HTTPException(400, "The recording is empty")
+    try:
+        text = transcribe(data, audio.filename or "speech.webm", audio.content_type or "audio/webm")
+    except STTError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    return {"text": text}
 
 
 @app.get("/api/drills")
@@ -149,6 +187,35 @@ def drills(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
                 seen_word.add(word)
                 words.append({"word": word, "tip": str(t.get("tip") or "")})
     return {"sentences": sentences[:30], "words": words[:40]}
+
+
+def mastered_out(db: DBSession, user: User) -> dict:
+    rows = db.scalars(
+        select(MasteredSentence.text)
+        .where(MasteredSentence.user_id == user.id)
+        .order_by(MasteredSentence.created_at, MasteredSentence.text)
+    ).all()
+    return {"sentences": list(rows)}
+
+
+@app.get("/api/mastered")
+def list_mastered(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Practice sentences this learner has read at 100%, on any device."""
+    return mastered_out(db, user)
+
+
+@app.post("/api/mastered")
+def add_mastered(body: MasteredIn, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Adds sentences (already-known ones are ignored) and returns the whole list."""
+    texts = list(dict.fromkeys(body.sentences))  # unique, in order
+    if texts:
+        db.execute(
+            pg_insert(MasteredSentence)
+            .values([{"user_id": user.id, "text": t} for t in texts])
+            .on_conflict_do_nothing()
+        )
+        db.commit()
+    return mastered_out(db, user)
 
 
 @app.get("/api/topics")
@@ -244,6 +311,35 @@ def session_has_turns(
     return {"has_turns": bool(has)}
 
 
+@app.get("/api/sessions/{session_id}/review")
+def session_review(
+    session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
+    """What went well and what to practise, for the conversation so far."""
+    s = load_owned_session(db, session_id, user)
+    turns = [(m.text, m.feedback) for m in s.messages if m.role == "user"]
+    if not turns:
+        raise HTTPException(400, "Say at least one sentence first")
+    if isinstance(s.review, dict) and s.review.get("turns") == len(turns):
+        return s.review  # nothing new was said since the last review
+
+    stats = collect_review(turns)
+    note, keep = None, True
+    if settings.openai_api_key:
+        topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
+        transcript = [{"role": m.role, "content": m.text} for m in s.messages]
+        try:
+            note = normalize_note(review_note(transcript, topic["name"]))
+        except LLMError as exc:
+            print(f"[review] {exc}", flush=True)
+            keep = False  # the counted part still helps; try the AI again next time
+    out = build_review(stats, note)
+    if keep:
+        s.review = out
+        db.commit()
+    return out
+
+
 @app.delete("/api/sessions/{session_id}", status_code=204)
 def delete_session(
     session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
@@ -294,9 +390,7 @@ def add_turn(
     db.flush()
 
     if audio is not None:
-        data = audio.file.read(MAX_AUDIO_BYTES + 1)
-        if len(data) > MAX_AUDIO_BYTES:
-            raise HTTPException(413, "The recording is too large")
+        data = read_audio(audio)
         if data:
             key = f"{s.id}/{user_msg.id}"
             storage.put_audio(key, data, audio.content_type or "audio/webm")

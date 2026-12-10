@@ -1,0 +1,68 @@
+import json
+
+import httpx
+import pytest
+
+from app import llm
+
+
+def completion(content) -> httpx.Response:
+    text = content if isinstance(content, str) else json.dumps(content)
+    return httpx.Response(200, json={"choices": [{"message": {"content": text}}]})
+
+
+def test_chat_returns_reply_and_feedback(ai):
+    ai.handler = lambda r: completion(
+        {
+            "reply": "Nice! What do you eat?",
+            "score": "85",
+            "corrections": [{"said": "I goes", "better": "I go", "why": "x"}],
+            "pronunciation_tips": "not a list",
+        }
+    )
+    out = llm.chat([{"role": "user", "content": "I goes"}], "Food", "Do you cook?")
+    assert out == {
+        "reply": "Nice! What do you eat?",
+        "feedback": {
+            "score": 85,
+            "corrections": [{"said": "I goes", "better": "I go", "why": "x"}],
+            "tips": [],
+        },
+    }
+    body = json.loads(ai.requests[0].read())
+    assert body["response_format"] == {"type": "json_object"}
+    assert "Topic: Food" in body["messages"][0]["content"]
+    assert body["messages"][-1] == {"role": "user", "content": "I goes"}
+
+
+def test_chat_sends_only_the_last_twelve_messages(ai):
+    ai.handler = lambda r: completion({"reply": "ok"})
+    history = [{"role": "user", "content": str(i)} for i in range(20)]
+    llm.chat(history, "Food", "Hi")
+    body = json.loads(ai.requests[0].read())
+    assert [m["content"] for m in body["messages"][1:]] == [str(i) for i in range(8, 20)]
+
+
+@pytest.mark.parametrize("content", ["not json", "[1, 2]", ""])
+def test_chat_rejects_a_reply_that_is_not_a_json_object(ai, content):
+    ai.handler = lambda r: completion(content)
+    with pytest.raises(llm.LLMError, match="unexpected format"):
+        llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+
+
+def test_chat_api_error(ai):
+    ai.handler = lambda r: httpx.Response(500, text="boom")
+    with pytest.raises(llm.LLMError, match="API error 500"):
+        llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+
+
+def test_review_note_sends_the_transcript_as_labelled_lines(ai):
+    ai.handler = lambda r: completion({"overall": "Good", "next_step": "More"})
+    out = llm.review_note(
+        [{"role": "assistant", "content": "Do you cook?"}, {"role": "user", "content": "yes i cook pho"}],
+        "Food",
+    )
+    assert out == {"overall": "Good", "next_step": "More"}
+    body = json.loads(ai.requests[0].read())
+    assert '"Food"' in body["messages"][0]["content"]
+    assert body["messages"][1]["content"] == "Sao: Do you cook?\nLearner: yes i cook pho"

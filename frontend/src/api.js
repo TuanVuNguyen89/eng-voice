@@ -17,12 +17,16 @@ export const {
   getTopics,
   getDrills,
   getProgress,
+  getMastered,
+  addMastered,
   listSessions,
   createSession,
   getSession,
   deleteSession,
   hasTurns,
+  getReview,
   postTurn,
+  transcribe,
 } = api;
 
 // <audio src> cannot send headers, so audio is fetched with auth and played from a blob URL.

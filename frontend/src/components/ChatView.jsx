@@ -1,30 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSession, postTurn } from '../api';
-import { createTurnListener, hasRecognition, micErrorMessage, speak, stopSpeaking } from '../speech';
+import {
+  createTurnListener,
+  micErrorMessage,
+  NO_VOICE_INPUT,
+  speak,
+  stopSpeaking,
+  voiceErrorText,
+} from '../speech';
+import { createServerTurnListener } from '../serverSpeech';
 import { useMicLevel } from '../micLevel';
 import AudioClip from './AudioClip';
 import Feedback from './Feedback';
 import Mascot from './Mascot';
 import MessageRow from './MessageRow';
-
-// AAC in MP4 plays everywhere, iPhones included; WebM (the browser default) does not play on iOS.
-const RECORDING_TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
-// '' lets the browser pick its default.
-const recordingType = () => RECORDING_TYPES.find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+import Modal from './Modal';
+import ReviewCard from './ReviewCard';
+import { recordingType } from '../recording';
 
 const STATUS_TEXT = {
   idle: 'Tap 🎤 and say something.',
   listening: 'Listening… pause when you are done, or tap Send.',
+  transcribing: 'Writing down what you said…',
   thinking: 'Sao is thinking…',
   speaking: 'Sao is speaking. Tap 🎤 to cut in.',
 };
 
-export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen, onHasTurns }) {
+// voiceInput: 'browser' (live words while speaking), 'server' (record, then transcribe) or null (type only).
+// onNewChat: starts a new conversation on the same topic (offered after the review).
+export default function ChatView({
+  sessionId,
+  fresh,
+  voiceName,
+  rate,
+  autoListen,
+  voiceInput,
+  onHasTurns,
+  onNewChat,
+}) {
   const [messages, setMessages] = useState([]);
-  const [phase, setPhase] = useState('idle'); // idle | listening | thinking | speaking
+  const [phase, setPhase] = useState('idle'); // idle | listening | transcribing | thinking | speaking
   const [live, setLive] = useState('');
   const [error, setError] = useState('');
   const [typed, setTyped] = useState('');
+  const [reviewing, setReviewing] = useState(false);
 
   // Refs keep async callbacks reading the latest values.
   const alive = useRef(true);
@@ -32,6 +51,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   const voiceRef = useRef(voiceName);
   const rateRef = useRef(rate);
   const autoRef = useRef(autoListen);
+  const inputRef = useRef(voiceInput);
   const listenerRef = useRef(null);
   const recorderRef = useRef(null);
   const streamRef = useRef(null);
@@ -47,6 +67,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   voiceRef.current = voiceName;
   rateRef.current = rate;
   autoRef.current = autoListen;
+  inputRef.current = voiceInput;
 
   useEffect(() => {
     alive.current = true;
@@ -146,18 +167,41 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     if (recorderRef.current || streamRef.current) {
       stopRecorder();
     }
+    micLevel.detach();
   }
 
   function startListening() {
     if (listenerRef.current && listenerRef.current.isRunning()) return;
     setError('');
     setLive('');
-    if (!hasRecognition()) {
-      setError('This browser does not support voice input. Use Chrome or Edge, or type below.');
+    const mode = inputRef.current;
+    if (!mode) {
+      setError(NO_VOICE_INPUT);
       return;
     }
     turnRef.current += 1;
     const token = turnRef.current;
+    if (mode === 'server') {
+      // The recording is the turn: it is transcribed when the learner stops, and kept with the turn.
+      const listener = createServerTurnListener({
+        onStream: (stream) => micLevel.attach(stream),
+        onTranscribing: () => {
+          micLevel.detach();
+          if (alive.current) setPhase('transcribing');
+        },
+        onFinal: (t, blob) => handleFinal(t, blob),
+        onError: (e) => {
+          micLevel.detach();
+          if (!alive.current) return;
+          setError(voiceErrorText(e));
+          setPhase('idle');
+        },
+      });
+      listenerRef.current = listener;
+      listener.start();
+      setPhase('listening');
+      return;
+    }
     try {
       const listener = createTurnListener({
         onPartial: (t) => alive.current && setLive(t),
@@ -179,9 +223,11 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     }
   }
 
-  async function handleFinal(text) {
+  // recorded: the server listener's own recording; the browser listener records alongside instead.
+  async function handleFinal(text, recorded) {
     listenerRef.current = null;
-    const blob = await stopRecorder();
+    micLevel.detach();
+    const blob = recorded !== undefined ? recorded : await stopRecorder();
     if (!alive.current) return;
     setLive('');
     const clean = text.trim();
@@ -248,6 +294,12 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     setPhase('idle');
   }
 
+  // The learner is done: stop listening and speaking, then show how the conversation went.
+  function openReview() {
+    handleStop();
+    setReviewing(true);
+  }
+
   function handleTypedSubmit(e) {
     e.preventDefault();
     const text = typed.trim();
@@ -258,7 +310,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     sendTurn(text, null);
   }
 
-  const micDisabled = phase === 'thinking';
+  const micDisabled = phase === 'thinking' || phase === 'transcribing';
   const micLabel =
     {
       listening: 'Send what you said now',
@@ -272,10 +324,22 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
   return (
     <div className="chat">
       <div className="chat-head">
-        <Mascot mood={phase} size={76} />
+        <Mascot mood={phase === 'transcribing' ? 'thinking' : phase} size={76} />
         <div className={`bubble-status ${error ? 'err' : ''}`} aria-live="polite">
           {error || STATUS_TEXT[phase]}
         </div>
+        {spoke && (
+          <button
+            type="button"
+            className="ghost finish"
+            onClick={openReview}
+            disabled={phase === 'thinking' || phase === 'transcribing'}
+            aria-haspopup="dialog"
+            aria-label="Finish and review this conversation"
+          >
+            <span aria-hidden="true">✓ Review</span>
+          </button>
+        )}
       </div>
       <div className="sr-only" aria-live="polite">
         {lastReply ? `Sao says: ${lastReply.text}` : ''}
@@ -330,6 +394,27 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
         )}
       </div>
 
+      <Modal open={reviewing} onClose={() => setReviewing(false)} title="Conversation review" wide>
+        <ReviewCard sessionId={sessionId} voiceName={voiceName} rate={rate} />
+        <div className="row modal-actions">
+          <button type="button" className="ghost" onClick={() => setReviewing(false)}>
+            Keep talking
+          </button>
+          {onNewChat && (
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setReviewing(false);
+                onNewChat();
+              }}
+            >
+              New conversation
+            </button>
+          )}
+        </div>
+      </Modal>
+
       <div className="controls">
         <button
           ref={micRef}
@@ -346,7 +431,7 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
             <span aria-hidden="true">🎤</span>
           )}
         </button>
-        {(phase === 'listening' || phase === 'speaking') && (
+        {(phase === 'listening' || phase === 'transcribing' || phase === 'speaking') && (
           <button type="button" className="ghost" onClick={handleStop}>
             ⏹ Stop
           </button>

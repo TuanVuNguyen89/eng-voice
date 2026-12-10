@@ -34,6 +34,8 @@ class Session(Base):
     topic_id: Mapped[str] = mapped_column(String(64), index=True)
     title: Mapped[str] = mapped_column(String(200), default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # The last review (GET /api/sessions/{id}/review), reused while no turn has been added since.
+    review: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     messages: Mapped[list["Message"]] = relationship(
         back_populates="session",
@@ -54,3 +56,13 @@ class Message(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     session: Mapped[Session] = relationship(back_populates="messages")
+
+
+class MasteredSentence(Base):
+    """A practice sentence the learner has read at 100%, so every device shows it as mastered."""
+
+    __tablename__ = "mastered_sentences"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    text: Mapped[str] = mapped_column(String(500), primary_key=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

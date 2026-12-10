@@ -1,4 +1,17 @@
+import { canRecord } from '../recording';
+import { hasRecognition } from '../speech';
 import Modal from './Modal';
+
+const VOICE_INPUTS = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'browser', label: 'Browser' },
+  { value: 'server', label: 'Sao server' },
+];
+
+const VOICE_INPUT_NOTE = {
+  browser: 'Your words appear while you speak. Recognised by your browser.',
+  server: 'Works in every browser. Your words appear after you finish a sentence.',
+};
 
 const THEMES = [
   { value: 'system', label: 'Auto' },
@@ -16,7 +29,13 @@ export default function SettingsDialog({
   username,
   onLogout,
   onDeleteAccount,
+  voiceInput,
 }) {
+  const available = {
+    auto: true,
+    browser: hasRecognition(),
+    server: Boolean(config?.stt_enabled) && canRecord(),
+  };
   return (
     <Modal open={open} onClose={onClose} title="Settings">
       <section className="settings-section">
@@ -52,6 +71,29 @@ export default function SettingsDialog({
           />
           Listen automatically after Sao speaks
         </label>
+      </section>
+
+      <section className="settings-section">
+        <h3>Voice input</h3>
+        <div className="segments" role="group" aria-label="Speech recognition">
+          {VOICE_INPUTS.map((v) => (
+            <button
+              key={v.value}
+              type="button"
+              aria-pressed={prefs.voiceInput === v.value}
+              className={`segment ${prefs.voiceInput === v.value ? 'on' : ''}`}
+              disabled={!available[v.value]}
+              onClick={() => update({ voiceInput: v.value })}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted">
+          {voiceInput
+            ? VOICE_INPUT_NOTE[voiceInput]
+            : 'Voice input does not work in this browser. Use Chrome or Edge, or type instead.'}
+        </p>
       </section>
 
       <section className="settings-section">

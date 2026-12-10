@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listenOnce, speak } from '../speech';
-import { loadMastered, saveMastered } from '../storage';
+import { listenOnceWith, speak } from '../speech';
 import { compareWords } from '@shared/words';
 import ScoredWords from './ScoredWords';
 
@@ -11,7 +10,8 @@ const LEVELS = [
   { value: 3, label: 'Hard' },
 ];
 
-export default function PracticeView({ topic, voiceName, rate }) {
+// mastered: sentences read at 100% (any device); onMastered(text) records a new one.
+export default function PracticeView({ topic, voiceName, rate, voiceInput, mastered, onMastered }) {
   const samples = useMemo(() => (topic && topic.samples) || [], [topic]);
   const [level, setLevel] = useState(0);
   const pool = useMemo(() => samples.filter((s) => !level || s.level === level), [samples, level]);
@@ -21,7 +21,6 @@ export default function PracticeView({ topic, voiceName, rate }) {
   const [result, setResult] = useState(null);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
-  const [mastered, setMastered] = useState(loadMastered);
 
   const current = pool.length ? pool[index % pool.length] : null;
   const topicId = topic?.id;
@@ -48,13 +47,6 @@ export default function PracticeView({ topic, voiceName, rate }) {
     setIndex(next);
   }
 
-  function markMastered(text) {
-    if (mastered.has(text)) return;
-    const next = new Set(mastered).add(text);
-    saveMastered(next);
-    setMastered(next);
-  }
-
   const masteredCount = pool.filter((s) => mastered.has(s.text)).length;
 
   async function handleSay() {
@@ -62,11 +54,11 @@ export default function PracticeView({ topic, voiceName, rate }) {
     setError('');
     setListening(true);
     try {
-      const said = await listenOnce();
+      const said = await listenOnceWith(voiceInput);
       const r = compareWords(target, said);
       setResult(r);
       // Only the model sentence counts, not one the learner edited.
-      if (r.score === 100 && target.trim() === current.text.trim()) markMastered(current.text);
+      if (r.score === 100 && target.trim() === current.text.trim()) onMastered(current.text);
     } catch (e) {
       setError(e.message);
     } finally {

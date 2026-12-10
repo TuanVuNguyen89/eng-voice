@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createSession, deleteAccount, deleteSession, getConfig, getTopics, hasTurns } from '../api';
-import { englishVoices } from '../speech';
-import { loadPrefs, saveMastered, savePrefs } from '../storage';
+import { englishVoices, voiceInputMode } from '../speech';
+import { loadPrefs, saveMasteredCache, savePrefs } from '../storage';
+import { useMastered } from '../useMastered';
 import { applyTheme } from '../theme';
 import ChatView from './ChatView';
 import ConfirmDialog from './ConfirmDialog';
@@ -38,6 +39,7 @@ export default function Workspace({ username, onLogout }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingTopic, setPendingTopic] = useState(null); // waiting for "switch topic?" confirmation
   const [deleting, setDeleting] = useState(null); // null, or { busy, error } while "delete account?" is open
+  const { mastered, mark: markMastered } = useMastered(username);
 
   const update = (patch) =>
     setPrefs((p) => {
@@ -51,7 +53,7 @@ export default function Workspace({ username, onLogout }) {
     setDeleting({ busy: true, error: '' });
     try {
       await deleteAccount();
-      saveMastered(new Set()); // this device's progress belonged to the deleted account
+      saveMasteredCache(null); // this browser's copy belonged to the deleted account
       onLogout();
     } catch (e) {
       setDeleting({ busy: false, error: `${e.message} Your account was not deleted.` });
@@ -64,7 +66,7 @@ export default function Workspace({ username, onLogout }) {
       .catch((e) => setError(`Could not load topics: ${e.message}`));
     getConfig()
       .then(setConfig)
-      .catch(() => setConfig({ ai_enabled: false, model: '' }));
+      .catch(() => setConfig({ ai_enabled: false, stt_enabled: false }));
     const loadVoices = () => setVoices(englishVoices());
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
@@ -135,6 +137,9 @@ export default function Workspace({ username, onLogout }) {
     setFresh(false);
     setTab('chat');
   }
+
+  // Which speech recognizer the views use; null: none works in this browser (typing still does).
+  const voiceInput = voiceInputMode(prefs.voiceInput, config?.stt_enabled);
 
   const findTopic = (id) => topics.find((t) => t.id === id) || topics[0];
   const chatTopic = findTopic(chatTopicId);
@@ -220,7 +225,9 @@ export default function Workspace({ username, onLogout }) {
                 voiceName={prefs.voiceName}
                 rate={prefs.rate}
                 autoListen={prefs.autoListen}
+                voiceInput={voiceInput}
                 onHasTurns={setChatHasTurns}
+                onNewChat={() => newChat(chatTopic.id)}
               />
             </>
           )}
@@ -231,10 +238,15 @@ export default function Workspace({ username, onLogout }) {
               topic={practiceTopic}
               voiceName={prefs.voiceName}
               rate={prefs.rate}
+              voiceInput={voiceInput}
+              mastered={mastered}
+              onMastered={markMastered}
             />
           )}
 
-          {tab === 'drill' && <DrillView voiceName={prefs.voiceName} rate={prefs.rate} />}
+          {tab === 'drill' && (
+            <DrillView voiceName={prefs.voiceName} rate={prefs.rate} voiceInput={voiceInput} />
+          )}
 
           {tab === 'history' && (
             <HistoryView voiceName={prefs.voiceName} rate={prefs.rate} onOpen={openSession} />
@@ -259,6 +271,7 @@ export default function Workspace({ username, onLogout }) {
         voices={voices}
         config={config}
         username={username}
+        voiceInput={voiceInput}
         onLogout={onLogout}
         onDeleteAccount={() => {
           setSettingsOpen(false);
