@@ -1,5 +1,8 @@
 // Browser speech helpers (Web Speech API): text-to-speech and turn-based speech-to-text.
 import { silenceBeforeSend } from '@shared/turnLogic';
+import { chooseVoiceInput } from '@shared/voiceInput';
+import { canRecord } from './recording';
+import { recordOnce } from './serverSpeech';
 
 export function englishVoices() {
   if (!('speechSynthesis' in window)) return [];
@@ -35,6 +38,8 @@ export function stopSpeaking() {
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const NOT_SUPPORTED = 'This browser does not support voice input. Use Chrome or Edge.';
+export const NO_VOICE_INPUT =
+  'Voice input does not work in this browser. Use Chrome or Edge, or type instead.';
 const NOTHING_HEARD = "Didn't catch anything. Try again.";
 
 export function hasRecognition() {
@@ -149,6 +154,34 @@ const MIC_ERRORS = {
 
 export function micErrorMessage(code) {
   return MIC_ERRORS[code] || `Microphone problem (${code}). Try again, or type instead.`;
+}
+
+/** A readable sentence for an error from serverSpeech.js (VoiceError) or anything else. */
+export function voiceErrorText(e) {
+  if (e?.code && e.code !== 'transcribe' && e.code !== 'no-speech') return micErrorMessage(e.code);
+  return e?.message || String(e);
+}
+
+/**
+ * The recognizer to use: 'browser', 'server' or null (none works: typing only).
+ * @param {string} pref the learner's setting, see @shared/voiceInput
+ * @param {boolean} serverEnabled the server can transcribe (config.stt_enabled)
+ */
+export function voiceInputMode(pref, serverEnabled) {
+  return chooseVoiceInput(pref, { browser: hasRecognition(), server: Boolean(serverEnabled) && canRecord() });
+}
+
+/** One sentence for Practice and Fix mistakes, with the recognizer chosen by voiceInputMode(). */
+export async function listenOnceWith(mode) {
+  if (mode === 'server') {
+    try {
+      return await recordOnce();
+    } catch (e) {
+      throw new Error(voiceErrorText(e));
+    }
+  }
+  if (mode === 'browser') return listenOnce();
+  throw new Error(NO_VOICE_INPUT);
 }
 
 // One-shot recognition for the practice tab.
