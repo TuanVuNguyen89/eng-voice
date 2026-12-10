@@ -63,6 +63,11 @@ class VocabIn(BaseModel):
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
 
 
+class VocabReview(BaseModel):
+    grade: Literal["again", "hard", "good", "easy"]
+    tz: int = Field(0, ge=-14 * 60, le=14 * 60)  # Date.getTimezoneOffset() of the learner, in minutes
+
+
 def message_out(m: Message) -> dict:
     return {
         "id": str(m.id),
@@ -307,6 +312,24 @@ def add_vocab(
         db.rollback()
         response.status_code = 200
         return vocab_out(db.scalar(owned.where(VocabItem.text_key == text_key)))
+    return vocab_out(v)
+
+
+@app.post("/api/vocab/{item_id}/review")
+def review_vocab(
+    item_id: uuid.UUID,
+    body: VocabReview,
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Records how well the learner remembered the item and schedules its next review."""
+    v = load_owned_vocab(db, item_id, user)
+    state = srs.schedule(v.ease, v.interval, v.reps, v.lapses, body.grade)
+    now = dt.datetime.now(dt.UTC)
+    v.ease, v.interval, v.reps, v.lapses = state["ease"], state["interval"], state["reps"], state["lapses"]
+    v.due_at = srs.due_at(v.interval, now, body.tz)
+    v.reviewed_at = now
+    db.commit()
     return vocab_out(v)
 
 
