@@ -5,6 +5,7 @@ import {
   deleteAccount,
   deleteSession,
   getConfig,
+  getPlacement,
   getScenarios,
   getTopics,
   hasTurns,
@@ -22,6 +23,7 @@ import DueBadge from './DueBadge';
 import HistoryView from './HistoryView';
 import Mascot from './Mascot';
 import Modal from './Modal';
+import PlacementTest from './PlacementTest';
 import PracticeView from './PracticeView';
 import SettingsDialog from './SettingsDialog';
 import TopicBar from './TopicBar';
@@ -49,6 +51,8 @@ export default function Workspace({ username, onLogout }) {
   const [chatScenarioId, setChatScenarioId] = useState(null); // its role-play, if it is one
   const [scenarios, setScenarios] = useState([]);
   const [pickMode, setPickMode] = useState('topics'); // Chat picker: 'topics' | 'roleplay'
+  const [placement, setPlacement] = useState(null); // { latest, history } of the placement test
+  const [testOpen, setTestOpen] = useState(false);
   const [chatHasTurns, setChatHasTurns] = useState(false);
   const [fresh, setFresh] = useState(false);
   const [error, setError] = useState('');
@@ -82,6 +86,9 @@ export default function Workspace({ username, onLogout }) {
     getTopics()
       .then(setTopics)
       .catch((e) => setError(`Could not load topics: ${e.message}`));
+    getPlacement()
+      .then(setPlacement)
+      .catch(() => setPlacement({ latest: null, history: [] }));
     getScenarios()
       .then(setScenarios)
       .catch(() => {}); // the Role-play list stays on "Loading"; topics still work
@@ -327,6 +334,8 @@ export default function Workspace({ username, onLogout }) {
                 voiceInput={voiceInput}
                 mastered={mastered}
                 onMastered={markMastered}
+                suggestedLevel={placement?.latest?.practice_level || 0}
+                onTakeTest={placement ? () => setTestOpen(true) : null}
               />
             )}
 
@@ -348,6 +357,8 @@ export default function Workspace({ username, onLogout }) {
                 voiceName={prefs.voiceName}
                 rate={prefs.rate}
                 lang={prefs.explainLang}
+                placement={placement}
+                onTakeTest={() => setTestOpen(true)}
                 onOpen={openSession}
               />
             )}
@@ -362,6 +373,21 @@ export default function Workspace({ username, onLogout }) {
         >
           {picker}
         </Modal>
+
+        <PlacementTest
+          open={testOpen}
+          onClose={() => setTestOpen(false)}
+          voiceName={prefs.voiceName}
+          rate={prefs.rate}
+          voiceInput={voiceInput}
+          lang={prefs.explainLang}
+          onDone={(r) =>
+            setPlacement((p) => ({
+              latest: r,
+              history: [{ level: r.level, created_at: r.created_at }, ...(p?.history || [])],
+            }))
+          }
+        />
 
         <SettingsDialog
           open={settingsOpen}
