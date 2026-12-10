@@ -76,3 +76,12 @@ def test_chat_explains_in_english_by_default_and_vietnamese_on_request(ai):
     assert 'Write "why" and "tip" in English' in en and "Vietnamese" not in en.split("Topic")[1]
     assert 'Write "why" and "tip" in Vietnamese' in vi
     assert "{explain}" not in en and "{explain}" not in vi
+
+
+def test_review_note_in_vietnamese_keeps_phrases_in_english(ai):
+    ai.handler = lambda r: completion({"overall": "Tốt"})
+    llm.review_note([{"role": "user", "content": "hi"}], "Food")
+    llm.review_note([{"role": "user", "content": "hi"}], "Food", lang="vi")
+    en, vi = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert "tiếng Việt" not in en
+    assert "in Vietnamese (tiếng Việt)" in vi and 'keep each "phrase" in English' in vi
