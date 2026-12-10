@@ -102,6 +102,8 @@ export interface Api {
   getTopics(): Promise<Topic[]>;
   getDrills(): Promise<Drills>;
   getProgress(): Promise<Progress>;
+  getMastered(): Promise<{ sentences: string[] }>;
+  addMastered(sentences: string[]): Promise<{ sentences: string[] }>;
 
   listSessions(): Promise<SessionListItem[]>;
   createSession(topicId: string): Promise<Session>;

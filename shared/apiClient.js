@@ -72,6 +72,10 @@ export function createApi({ origin = '', appendAudio }) {
     getDrills: () => request('/drills'),
     getProgress: () => request(`/progress?tz=${new Date().getTimezoneOffset()}`),
 
+    // Practice sentences read at 100%, kept per account so every device agrees.
+    getMastered: () => request('/mastered'),
+    addMastered: (sentences) => postJson('/mastered', { sentences }),
+
     listSessions: () => request('/sessions'),
     createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
     getSession: (id) => request(`/sessions/${id}`),

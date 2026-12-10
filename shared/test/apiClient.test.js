@@ -89,6 +89,17 @@ test('postTurn sends text and lets the platform attach the audio', async () => {
   assert.deepEqual(attached, ['REC']);
 });
 
+test('mastered sentences: read the list, add some', async () => {
+  const calls = fakeFetch(200, { sentences: ['Hi.'] });
+  const api = createApi({});
+  assert.deepEqual(await api.getMastered(), { sentences: ['Hi.'] });
+  await api.addMastered(['Hi.', 'Bye.']);
+  assert.equal(calls[0].url, '/api/mastered');
+  assert.equal(calls[1].url, '/api/mastered');
+  assert.equal(calls[1].init.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[1].init.body), { sentences: ['Hi.', 'Bye.'] });
+});
+
 test('getReview asks for the review of one conversation', async () => {
   const calls = fakeFetch(200, { turns: 2 });
   assert.deepEqual(await createApi({}).getReview('s1'), { turns: 2 });
