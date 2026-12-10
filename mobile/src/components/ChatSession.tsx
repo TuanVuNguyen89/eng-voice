@@ -177,7 +177,12 @@ export default function ChatSession({
     setPhase('thinking');
     setError('');
     try {
-      const out = await api.postTurn(sessionId, text, audio ? recordingUpload(audio) : undefined);
+      const out = await api.postTurn(
+        sessionId,
+        text,
+        audio ? recordingUpload(audio) : undefined,
+        prefsRef.current.explainLang,
+      );
       refreshReminders(); // practised today: no reminder tonight
       if (!alive.current) return;
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
