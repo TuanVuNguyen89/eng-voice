@@ -68,6 +68,9 @@ export interface Drills {
   words: { word: string; tip: string }[];
 }
 
+// The language Sao explains corrections, tips and reviews in. The conversation itself stays English.
+export type ExplainLang = 'en' | 'vi';
+
 // GET /api/sessions/{id}/review, see backend/app/review.py.
 export interface SessionReview {
   turns: number;
@@ -80,6 +83,7 @@ export interface SessionReview {
   phrases: { phrase: string; meaning: string }[];
   next_step: string;
   ai: boolean;
+  lang: ExplainLang; // language of the explanations and the note
 }
 
 export interface Config {
@@ -110,12 +114,13 @@ export interface Api {
   getSession(id: string): Promise<Session>;
   deleteSession(id: string): Promise<null>;
   hasTurns(id: string): Promise<{ has_turns: boolean }>;
-  getReview(id: string): Promise<SessionReview>;
+  getReview(id: string, lang?: ExplainLang): Promise<SessionReview>;
 
   postTurn(
     sessionId: string,
     text: string,
     audio?: unknown,
+    lang?: ExplainLang,
   ): Promise<{ user_message: Message; assistant_message: Message }>;
   transcribe(audio: unknown): Promise<{ text: string }>;
 }
