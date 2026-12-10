@@ -45,16 +45,35 @@ def collect(turns: list[tuple[str, dict | None]]) -> dict:
     }
 
 
-def fallback_note(stats: dict) -> dict:
+NEXT_STEPS = {
+    "en": {
+        "corrections": (
+            "Say each corrected sentence out loud three times, then use it in your next conversation."
+        ),
+        "tips": "Practise the words in the pronunciation tips: listen, then repeat them slowly.",
+        "short": "Next time, try to answer at least three of Sao's questions.",
+        "more": "Try a new topic, or give longer answers with a reason: 'I like it because...'.",
+    },
+    "vi": {
+        "corrections": "Đọc to mỗi câu đã sửa ba lần, rồi dùng lại trong lần trò chuyện tới.",
+        "tips": "Luyện các từ trong phần mẹo phát âm: nghe mẫu, rồi nhắc lại thật chậm.",
+        "short": "Lần sau, hãy cố trả lời ít nhất ba câu hỏi của Sao.",
+        "more": "Thử một chủ đề mới, hoặc trả lời dài hơn kèm lý do: 'I like it because...'.",
+    },
+}
+
+
+def fallback_note(stats: dict, lang: str = "en") -> dict:
     """The coach's note when the AI is not available: plain advice from the numbers."""
+    steps = NEXT_STEPS.get(lang, NEXT_STEPS["en"])
     if stats["corrections"]:
-        step = "Say each corrected sentence out loud three times, then use it in your next conversation."
+        step = steps["corrections"]
     elif stats["tips"]:
-        step = "Practise the words in the pronunciation tips: listen, then repeat them slowly."
+        step = steps["tips"]
     elif stats["turns"] < 3:
-        step = "Next time, try to answer at least three of Sao's questions."
+        step = steps["short"]
     else:
-        step = "Try a new topic, or give longer answers with a reason: 'I like it because...'."
+        step = steps["more"]
     return {"overall": "", "strengths": [], "phrases": [], "next_step": step}
 
 
@@ -79,10 +98,10 @@ def normalize_note(data: dict) -> dict:
     }
 
 
-def build(stats: dict, note: dict | None) -> dict:
-    """The review sent to the client. ai: whether the note was written by the AI."""
+def build(stats: dict, note: dict | None, lang: str = "en") -> dict:
+    """The review sent to the client. ai: whether the note was written by the AI; lang: its language."""
     if note is None:
-        return {**stats, **fallback_note(stats), "ai": False}
+        return {**stats, **fallback_note(stats, lang), "ai": False, "lang": lang}
     if not note["next_step"]:
-        note = {**note, "next_step": fallback_note(stats)["next_step"]}
-    return {**stats, **note, "ai": True}
+        note = {**note, "next_step": fallback_note(stats, lang)["next_step"]}
+    return {**stats, **note, "ai": True, "lang": lang}
