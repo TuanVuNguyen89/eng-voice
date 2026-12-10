@@ -107,7 +107,11 @@ export default function HistoryView({ voiceName, rate, lang, onOpen }) {
           <button type="button" className="ghost" onClick={() => setDetail(null)}>
             ← All conversations
           </button>
-          <button type="button" className="primary" onClick={() => onOpen(detail.id, detail.topic_id)}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => onOpen(detail.id, detail.topic_id, detail.scenario?.id)}
+          >
             Continue
           </button>
         </div>
