@@ -6,6 +6,7 @@ import Feedback from './Feedback';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
 import ProgressCard from './ProgressCard';
+import ReviewCard from './ReviewCard';
 import { formatDate, groupSessions, topicsUsed as listTopics, whenLabel } from '@shared/history';
 
 export default function HistoryView({ voiceName, rate, onOpen }) {
@@ -18,6 +19,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
   const [query, setQuery] = useState('');
   const [topicFilter, setTopicFilter] = useState('');
   const [deletions, setDeletions] = useState(0); // reloads the progress card after a delete
+  const [showReview, setShowReview] = useState(false); // the open conversation's review
   const listRef = useRef(null);
   const headingRef = useRef(null);
   const focusSlot = useRef(null); // list position to focus once a deleted row is gone
@@ -52,6 +54,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
     setError('');
     try {
       setDetail(await getSession(id));
+      setShowReview(false);
     } catch (e) {
       setError(e.message);
     }
@@ -115,6 +118,24 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
             {formatDate(detail.created_at)} · {turns} {turns === 1 ? 'turn' : 'turns'}
           </p>
         </header>
+
+        {turns > 0 && (
+          <section className="review-section" aria-label="Review">
+            <button
+              type="button"
+              className="ghost"
+              aria-expanded={showReview}
+              onClick={() => setShowReview((v) => !v)}
+            >
+              <span aria-hidden="true">📋</span> {showReview ? 'Hide review' : 'Review this conversation'}
+            </button>
+            {showReview && (
+              <div className="progress-card review-box">
+                <ReviewCard sessionId={detail.id} voiceName={voiceName} rate={rate} />
+              </div>
+            )}
+          </section>
+        )}
 
         <div className="log transcript">
           {detail.messages.map((m) => (
