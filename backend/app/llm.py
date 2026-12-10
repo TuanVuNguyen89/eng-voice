@@ -33,7 +33,13 @@ Write a short review for the learner in simple English (A2-B1 level). Return ONL
  "strengths": [string] (1-3 short things they did well, concrete),
  "phrases": [{{"phrase": string, "meaning": string}}] (2-4 natural phrases for this topic they could use next time, ideally upgrades of what they said, with a short plain-English meaning),
  "next_step": string (one concrete thing to practise next)}}
-Do not repeat grammar corrections; they are shown separately."""
+Do not repeat grammar corrections; they are shown separately.{explain}"""
+
+REVIEW_EXPLAIN = {
+    "en": "",
+    "vi": '\nWrite "overall", "strengths", "meaning" and "next_step" in Vietnamese (tiếng Việt), '
+    'simple and friendly; keep each "phrase" in English.',
+}
 
 
 def _normalize(data: dict) -> dict:
@@ -92,7 +98,7 @@ def chat(history: list[dict], topic_name: str, starter: str, lang: str = "en") -
     return _normalize(_complete_json(messages, temperature=0.7))
 
 
-def review_note(transcript: list[dict], topic_name: str) -> dict:
+def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> dict:
     """The AI's note on a finished conversation (raw JSON; see review.normalize_note).
 
     transcript: [{"role": "user"|"assistant", "content": str}], the whole conversation.
@@ -101,7 +107,7 @@ def review_note(transcript: list[dict], topic_name: str) -> dict:
         f"{'Learner' if m['role'] == 'user' else 'Sao'}: {m['content']}" for m in transcript[-40:]
     )
     messages = [
-        {"role": "system", "content": REVIEW_TEMPLATE.format(topic=topic_name)},
+        {"role": "system", "content": REVIEW_TEMPLATE.format(topic=topic_name, explain=REVIEW_EXPLAIN[lang])},
         {"role": "user", "content": lines},
     ]
     return _complete_json(messages, temperature=0.4)
