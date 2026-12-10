@@ -66,3 +66,13 @@ def test_review_note_sends_the_transcript_as_labelled_lines(ai):
     body = json.loads(ai.requests[0].read())
     assert '"Food"' in body["messages"][0]["content"]
     assert body["messages"][1]["content"] == "Sao: Do you cook?\nLearner: yes i cook pho"
+
+
+def test_chat_explains_in_english_by_default_and_vietnamese_on_request(ai):
+    ai.handler = lambda r: completion({"reply": "ok"})
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi", lang="vi")
+    en, vi = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert 'Write "why" and "tip" in English' in en and "Vietnamese" not in en.split("Topic")[1]
+    assert 'Write "why" and "tip" in Vietnamese' in vi
+    assert "{explain}" not in en and "{explain}" not in vi
