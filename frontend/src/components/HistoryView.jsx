@@ -3,13 +3,15 @@ import { deleteSession, getSession, listSessions } from '../api';
 import AudioClip from './AudioClip';
 import ConfirmDialog from './ConfirmDialog';
 import Feedback from './Feedback';
+import LevelCard from './LevelCard';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
 import ProgressCard from './ProgressCard';
 import ReviewCard from './ReviewCard';
 import { formatDate, groupSessions, topicsUsed as listTopics, whenLabel } from '@shared/history';
 
-export default function HistoryView({ voiceName, rate, lang, onOpen }) {
+// placement: the learner's placement results (LevelCard); onTakeTest opens the test.
+export default function HistoryView({ voiceName, rate, lang, placement, onTakeTest, onOpen }) {
   const [sessions, setSessions] = useState([]);
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(''); // a failed action (open, delete)
@@ -166,6 +168,7 @@ export default function HistoryView({ voiceName, rate, lang, onOpen }) {
 
   return (
     <div className="history" ref={listRef}>
+      <LevelCard placement={placement} onTakeTest={onTakeTest} />
       <ProgressCard refreshKey={deletions} />
 
       <div className="history-top">
