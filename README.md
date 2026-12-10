@@ -39,18 +39,18 @@
 
 Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. Sao trả lời bằng giọng nói, chấm lỗi ngữ pháp trong câu bạn vừa nói và gợi ý cách phát âm. Toàn bộ giao diện và thông báo dùng tiếng Anh.
 
-Nhận giọng nói (STT) và đọc câu trả lời (TTS) chạy ngay trong trình duyệt qua **Web Speech API**. Backend chỉ lưu dữ liệu và gọi model ngôn ngữ, nên không cần dịch vụ giọng nói trả phí.
+Đọc câu trả lời (TTS) chạy ngay trong trình duyệt. Nhận giọng nói (STT) mặc định cũng chạy trong trình duyệt qua **Web Speech API** (Chrome, Edge), chữ hiện ngay khi bạn nói. Trình duyệt không có Web Speech API (Safari, Firefox) thì app tự chuyển sang **nhận giọng nói trên server**: ghi âm từng câu, tự nhận ra lúc bạn ngừng nói, rồi gửi lên backend để chuyển thành chữ (OpenAI `/audio/transcriptions`). Có thể chọn cách nhận giọng nói trong *Settings → Voice input*.
 
 ## Tính năng
 
 | Tab | Mô tả |
 |---|---|
-| **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. |
-| **Practice** | Đọc câu mẫu, app so khớp từng từ với những gì micro nghe được. |
+| **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. Nút **Review** cho tổng kết cuộc trò chuyện: số câu, số từ, điểm trung bình, điểm làm tốt, lỗi cần sửa, âm cần luyện, cụm từ nên dùng lần sau và một bước luyện tiếp theo. |
+| **Practice** | Đọc câu mẫu, app so khớp từng từ với những gì micro nghe được. Câu đọc đúng 100% được đánh dấu *Mastered* và đồng bộ theo tài khoản, nên mọi thiết bị (web và app) đều thấy. |
 | **Fix mistakes** | Luyện lại các câu bạn đã nói sai và các cặp âm hay phát âm nhầm. |
-| **History** | Xem lại các cuộc trò chuyện có lượt nói và nghe lại file ghi âm. |
+| **History** | Xem lại các cuộc trò chuyện có lượt nói, nghe lại file ghi âm và xem tổng kết của từng cuộc. |
 
-Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi.
+Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi. Không có nhận giọng nói trên server; phần tổng kết chỉ có các con số và một lời khuyên chung.
 
 ## Công nghệ
 
@@ -61,7 +61,7 @@ Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi 
 | Backend | FastAPI, SQLAlchemy 2, Uvicorn, httpx |
 | Cơ sở dữ liệu | PostgreSQL 16 |
 | Lưu file ghi âm | MinIO (S3-compatible) |
-| AI | Mọi endpoint tương thích OpenAI `/chat/completions` (mặc định `gpt-4o-mini`) |
+| AI | Mọi endpoint tương thích OpenAI: `/chat/completions` (mặc định `gpt-4o-mini`) và `/audio/transcriptions` (mặc định `gpt-4o-mini-transcribe`) |
 | Hạ tầng | Docker Compose, nginx, GitHub Actions, Docker Hub |
 
 ## Kiến trúc
@@ -218,6 +218,7 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `OPENAI_API_KEY` | Key của endpoint OpenAI-compatible. Bỏ trống để chạy offline | *(trống)* |
 | `OPENAI_BASE_URL` | URL gốc của API | `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | Tên model | `gpt-4o-mini` |
+| `OPENAI_STT_MODEL` | Model chuyển giọng nói thành chữ, dùng khi trình duyệt không tự nhận giọng nói được | `gpt-4o-mini-transcribe` |
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL | `speak_dev_pw` |
 | `MINIO_ROOT_USER` | Tài khoản MinIO | `minioadmin` |
 | `MINIO_ROOT_PASSWORD` | Mật khẩu MinIO | `minioadmin123` |
@@ -237,19 +238,24 @@ eng-voice/
 │   │   ├── main.py            # toàn bộ API endpoint
 │   │   ├── auth.py            # đăng ký, đăng nhập HTTP Basic, băm PBKDF2
 │   │   ├── config.py          # đọc biến môi trường
-│   │   ├── llm.py             # prompt và gọi model chấm lỗi
+│   │   ├── llm.py             # prompt và gọi model: chấm lỗi, viết tổng kết
+│   │   ├── stt.py             # gửi file ghi âm tới /audio/transcriptions
+│   │   ├── review.py          # tổng kết một cuộc trò chuyện (đếm từ dữ liệu + lời nhận xét của AI)
 │   │   ├── db.py              # kết nối PostgreSQL, tạo bảng khi khởi động
-│   │   ├── models.py          # User, Session, Message
+│   │   ├── models.py          # User, Session, Message, MasteredSentence
 │   │   ├── storage.py         # MinIO: lưu và đọc file ghi âm
 │   │   └── topics.json        # 29 chủ đề (SINH TỰ ĐỘNG, đừng sửa tay)
 │   ├── samples_src.py         # NGUỒN câu luyện, câu mở đầu, ghi chú phát âm
+│   ├── tests/                 # pytest: phần không cần database (AI giả, không gọi mạng)
 │   └── scripts/
 │       └── build_topics.py    # sinh lại topics.json từ samples_src.py
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx            # khung app, tab, sidebar
 │   │   ├── api.js             # cấu hình createApi() cho web, tải file ghi âm
-│   │   ├── speech.js          # TTS, nhận giọng nói theo lượt
+│   │   ├── speech.js          # TTS, nhận giọng nói theo lượt, chọn trình duyệt hay server
+│   │   ├── serverSpeech.js    # ghi âm tới khi im lặng rồi gửi lên /api/transcribe
+│   │   ├── useMastered.js     # câu đã Mastered, đồng bộ với tài khoản
 │   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
@@ -259,6 +265,9 @@ eng-voice/
 │   ├── drills.js              # các cặp âm dễ nhầm
 │   ├── apiClient.js           # createApi(): mọi lệnh gọi API, đăng nhập Basic, xử lý lỗi
 │   ├── turnLogic.js           # im lặng bao lâu thì coi như nói xong một lượt
+│   ├── silence.js             # nhận ra lúc ngừng nói từ độ lớn âm thanh micro (khi ghi âm cho server)
+│   ├── voiceInput.js          # chọn nhận giọng nói bằng trình duyệt hay server
+│   ├── mastered.js            # giữ bản sao câu Mastered trên thiết bị khớp với server
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
@@ -297,7 +306,10 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/auth/register` | Tạo tài khoản |
 | `POST` | `/api/auth/login` | Kiểm tra thông tin đăng nhập |
 | `DELETE` | `/api/account` | Xoá tài khoản, mọi cuộc trò chuyện và file ghi âm. Nếu MinIO lỗi thì trả 503 và giữ nguyên tài khoản |
-| `GET` | `/api/config` | Trả `{"ai_enabled": bool, "min_app_version": str \| null}` (không lộ tên model) |
+| `GET` | `/api/config` | Trả `{"ai_enabled": bool, "stt_enabled": bool, "min_app_version": str \| null}` (không lộ tên model) |
+| `POST` | `/api/transcribe` | Chuyển một câu ghi âm (form: `audio`) thành chữ, trả `{"text": str}`. Trả 503 khi server không có API key |
+| `GET` | `/api/mastered` | Các câu luyện đã đọc đúng 100% của tài khoản |
+| `POST` | `/api/mastered` | Thêm câu (JSON `{"sentences": [...]}`, tối đa 500 câu, mỗi câu tối đa 500 ký tự), trả lại cả danh sách |
 | `GET` | `/api/topics` | Danh sách chủ đề |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
 | `GET` | `/api/progress?tz=<phút>` | Chuỗi ngày luyện, số câu theo ngày (14 ngày) và điểm trung bình 7 ngày. `tz` là `Date.getTimezoneOffset()` của trình duyệt |
@@ -305,6 +317,7 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/sessions` | Tạo cuộc trò chuyện mới |
 | `GET` | `/api/sessions/{id}` | Chi tiết một cuộc trò chuyện |
 | `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
+| `GET` | `/api/sessions/{id}/review` | Tổng kết cuộc trò chuyện. Được lưu lại và dùng lại cho tới khi có lượt nói mới; nếu AI lỗi thì vẫn trả phần đếm được (`ai: false`) và không lưu |
 | `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện và các file ghi âm của nó |
 | `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn), nhận câu trả lời và nhận xét |
 | `GET` | `/api/audio/{key}` | Tải file ghi âm (chỉ chủ sở hữu) |
@@ -339,7 +352,15 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 
 ## Kiểm thử
 
-Dự án hiện **chưa có bộ test tự động**. Trước khi mở PR, kiểm tra bằng tay:
+Test tự động (CI chạy cả ba trên mỗi PR):
+
+```bash
+cd backend && python -m pytest       # backend: gọi AI, nhận giọng nói, tổng kết (AI giả, không cần database)
+cd frontend && npm test              # shared/: chấm điểm, API client, nhận ra lúc ngừng nói, đồng bộ Mastered…
+cd mobile && npm test                # lớp speech, lịch nhắc của app mobile
+```
+
+Trước khi mở PR, kiểm tra thêm bằng tay:
 
 ```bash
 curl http://localhost:8080/api/health    # {"ok":true}
@@ -347,14 +368,17 @@ curl http://localhost:8080/api/health    # {"ok":true}
 
 - [ ] Đăng ký tài khoản mới và đăng nhập
 - [ ] Chat một lượt bằng chữ và một lượt bằng giọng nói
-- [ ] Mở tab Practice và Fix mistakes
+- [ ] Đổi *Settings → Voice input* sang *Sao server* và nói một câu
+- [ ] Bấm *Review* trong Chat, rồi xem tổng kết ở History
+- [ ] Đọc đúng một câu ở Practice, tải lại trang: câu đó vẫn *Mastered*
+- [ ] Mở tab Fix mistakes
 - [ ] Mở History và nghe lại file ghi âm
 
 ## Xử lý sự cố
 
 | Triệu chứng | Cách xử lý |
 |---|---|
-| Micro không hoạt động | Dùng Chrome hoặc Edge, mở qua `localhost` hoặc `https`, cho phép micro khi trình duyệt hỏi |
+| Micro không hoạt động | Mở qua `localhost` hoặc `https` và cho phép micro khi trình duyệt hỏi. Safari và Firefox cần server có `OPENAI_API_KEY` (nhận giọng nói trên server); Chrome và Edge thì không cần |
 | Chỉ thấy *"Sao is replying..."* rồi không có trả lời | Kiểm tra `OPENAI_API_KEY` và `OPENAI_BASE_URL`. Lỗi API hiện ngay trong khung chat. Xem `docker compose logs backend` |
 | Port 8080 đã bị chiếm | Đổi `APP_PORT` trong `.env` |
 | Sửa code nhưng trang không đổi | Docker: `docker compose up -d --build`. Vite: tải lại trang |
