@@ -17,7 +17,7 @@ from . import srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
-from .llm import LLMError, chat, explain_vi, review_note
+from .llm import LLMError, chat, explain_vi, review_note, roleplay
 from .models import MasteredSentence, Message, Session, User, VocabItem
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
@@ -25,6 +25,9 @@ from .stt import STTError, transcribe
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
 TOPIC_BY_ID = {t["id"]: t for t in TOPICS}
+SCENARIOS = json.loads((Path(__file__).parent / "scenarios.json").read_text(encoding="utf-8"))
+SCENARIO_BY_ID = {s["id"]: s for s in SCENARIOS}
+SCENARIO_FIELDS = ("id", "name", "icon", "topic_id", "setting", "sao_role", "learner_role", "goals", "words")
 ACK = ["Nice!", "Got it.", "Interesting!", "Thanks for sharing."]
 MAX_AUDIO_BYTES = 15 * 1024 * 1024
 
@@ -43,7 +46,8 @@ class Credentials(BaseModel):
 
 
 class CreateSession(BaseModel):
-    topic_id: str
+    topic_id: str | None = None
+    scenario_id: str | None = None  # a role-play instead of a topic
 
 
 # Language of the coach's explanations (Settings -> Explanations); the conversation stays English.
@@ -83,13 +87,30 @@ def session_out(s: Session, include_messages: bool = True) -> dict:
     data = {
         "id": str(s.id),
         "topic_id": s.topic_id,
-        "topic_name": TOPIC_BY_ID.get(s.topic_id, {}).get("name", s.topic_id),
+        "topic_name": display_name(s),
+        "scenario": scenario_out(s),
         "title": s.title,
         "created_at": s.created_at.isoformat(),
     }
     if include_messages:
         data["messages"] = [message_out(m) for m in s.messages]
     return data
+
+
+def scenario_public(sc: dict) -> dict:
+    return {k: sc[k] for k in SCENARIO_FIELDS}
+
+
+def scenario_out(s: Session) -> dict | None:
+    sc = SCENARIO_BY_ID.get(s.scenario_id) if s.scenario_id else None
+    return {**scenario_public(sc), "goals_done": list(s.goals_done or [])} if sc else None
+
+
+def display_name(s: Session) -> str:
+    """A role-play is named after its scenario, other conversations after their topic."""
+    if s.scenario_id in SCENARIO_BY_ID:
+        return SCENARIO_BY_ID[s.scenario_id]["name"]
+    return TOPIC_BY_ID.get(s.topic_id, {}).get("name", s.topic_id)
 
 
 def read_audio(audio: UploadFile) -> bytes:
@@ -358,6 +379,12 @@ def topics(user: User = Depends(current_user)):
     return TOPICS
 
 
+@app.get("/api/scenarios")
+def scenarios(user: User = Depends(current_user)):
+    """Role-plays: Sao plays a part (a barista, a doctor...) and the learner has goals to reach."""
+    return [scenario_public(sc) for sc in SCENARIOS]
+
+
 @app.get("/api/sessions")
 def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
     # Only conversations where the learner actually said or typed something.
@@ -418,14 +445,27 @@ def progress(
 
 @app.post("/api/sessions", status_code=201)
 def create_session(body: CreateSession, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
-    topic = TOPIC_BY_ID.get(body.topic_id)
-    if not topic:
-        raise HTTPException(404, "No such topic")
-    s = Session(user_id=user.id, topic_id=topic["id"], title="")
+    if body.scenario_id is not None:
+        scenario = SCENARIO_BY_ID.get(body.scenario_id)
+        if not scenario:
+            raise HTTPException(404, "No such role-play")
+        s = Session(
+            user_id=user.id,
+            topic_id=scenario["topic_id"],
+            scenario_id=scenario["id"],
+            goals_done=[],
+            title="",
+        )
+        opening = scenario["opening"]
+    else:
+        topic = TOPIC_BY_ID.get(body.topic_id or "")
+        if not topic:
+            raise HTTPException(404, "No such topic")
+        s = Session(user_id=user.id, topic_id=topic["id"], title="")
+        # A different opening question each time; the first entry is the default.
+        opening = random.choice(topic.get("starters") or [topic["starter"]])
     db.add(s)
     db.flush()
-    # A different opening question each time; the first entry is the default.
-    opening = random.choice(topic.get("starters") or [topic["starter"]])
     db.add(Message(session_id=s.id, role="assistant", text=opening))
     db.commit()
     db.refresh(s)
@@ -465,10 +505,9 @@ def session_review(
     stats = collect_review(turns)
     note, keep = None, True
     if settings.openai_api_key:
-        topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
         transcript = [{"role": m.role, "content": m.text} for m in s.messages]
         try:
-            note = normalize_note(review_note(transcript, topic["name"], lang))
+            note = normalize_note(review_note(transcript, display_name(s), lang))
         except LLMError as exc:
             print(f"[review] {exc}", flush=True)
             keep = False  # the counted part still helps; try the AI again next time
@@ -525,6 +564,7 @@ def add_turn(
         raise HTTPException(400, "The sentence is empty")
 
     topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
+    scenario = SCENARIO_BY_ID.get(s.scenario_id) if s.scenario_id else None
     user_msg = Message(session_id=s.id, role="user", text=text)
     db.add(user_msg)
     db.flush()
@@ -545,22 +585,34 @@ def add_turn(
     history.append({"role": "user", "content": text})
 
     try:
-        if settings.openai_api_key:
+        if settings.openai_api_key and scenario:
+            out = roleplay(history, scenario, lang)
+        elif settings.openai_api_key:
             opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
             out = chat(history, topic["name"], opening_line, lang)
         else:
             turn_index = sum(1 for m in s.messages if m.role == "assistant")
-            out = {"reply": offline_reply(topic, turn_index), "feedback": None}
+            if scenario:  # its scripted lines, in order: the scene goes on without the AI
+                lines = scenario["followups"]
+                out = {"reply": lines[(turn_index - 1) % len(lines)], "feedback": None}
+            else:
+                out = {"reply": offline_reply(topic, turn_index), "feedback": None}
     except LLMError as exc:
         raise HTTPException(502, str(exc)) from exc
 
     assistant_msg = Message(session_id=s.id, role="assistant", text=out["reply"])
     db.add(assistant_msg)
     user_msg.feedback = out["feedback"]
+    if scenario:
+        # Goals stay done once reached; without the AI nothing is checked.
+        s.goals_done = sorted(set(s.goals_done or []) | set(out.get("goals_done", [])))
     db.commit()
     db.refresh(user_msg)
     db.refresh(assistant_msg)
-    return {"user_message": message_out(user_msg), "assistant_message": message_out(assistant_msg)}
+    result = {"user_message": message_out(user_msg), "assistant_message": message_out(assistant_msg)}
+    if scenario:
+        result["goals_done"] = list(s.goals_done)
+    return result
 
 
 @app.get("/api/audio/{key:path}")
