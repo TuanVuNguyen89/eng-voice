@@ -3,12 +3,13 @@
 // A failed read falls back to a default and a failed write is skipped, so the app keeps working.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import type { MasteredCache } from '@shared/mastered';
 
 const KEYS = {
   auth: 'speakbot.auth', // { username, token }: SecureStore, only with "Remember me"
   remember: 'speakbot.remember', // last state of the "Remember me" box
   prefs: 'speakbot.prefs.v2', // see DEFAULT_PREFS
-  mastered: 'speakbot.mastered', // practice sentences read at 100%
+  mastered: 'speakbot.mastered', // copy of the account's mastered sentences, see @shared/mastered
 };
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -90,5 +91,6 @@ export const savePrefs = (prefs: Prefs) => write(KEYS.prefs, prefs);
 
 // ----- practice -----
 
-export const loadMastered = async () => new Set(await read<string[]>(KEYS.mastered, []));
-export const saveMastered = (set: Set<string>) => write(KEYS.mastered, [...set]);
+// Raw: an old bare list, or { owner, items, pending }. @shared/mastered makes sense of it.
+export const loadMasteredCache = () => read<unknown>(KEYS.mastered, null);
+export const saveMasteredCache = (cache: MasteredCache | null) => write(KEYS.mastered, cache);

@@ -15,7 +15,7 @@ import { useSay } from '@/hooks/useSay';
 import { englishVoices, type Voice } from '@/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
-import { saveMastered, type ThemePref } from '@/storage';
+import { saveMasteredCache, type ThemePref } from '@/storage';
 import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
@@ -74,7 +74,7 @@ export default function Settings() {
     setError('');
     try {
       await api.deleteAccount();
-      await saveMastered(new Set()); // this phone's progress belonged to the deleted account
+      await saveMasteredCache(null); // this phone's copy belonged to the deleted account
       signOut();
     } catch (e) {
       setError(`${(e as Error).message} Your account was not deleted.`);
