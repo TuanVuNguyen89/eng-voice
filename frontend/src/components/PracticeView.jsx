@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listenOnce, speak } from '../speech';
+import { listenOnceWith, speak } from '../speech';
 import { loadMastered, saveMastered } from '../storage';
 import { compareWords } from '@shared/words';
 import ScoredWords from './ScoredWords';
@@ -11,7 +11,7 @@ const LEVELS = [
   { value: 3, label: 'Hard' },
 ];
 
-export default function PracticeView({ topic, voiceName, rate }) {
+export default function PracticeView({ topic, voiceName, rate, voiceInput }) {
   const samples = useMemo(() => (topic && topic.samples) || [], [topic]);
   const [level, setLevel] = useState(0);
   const pool = useMemo(() => samples.filter((s) => !level || s.level === level), [samples, level]);
@@ -62,7 +62,7 @@ export default function PracticeView({ topic, voiceName, rate }) {
     setError('');
     setListening(true);
     try {
-      const said = await listenOnce();
+      const said = await listenOnceWith(voiceInput);
       const r = compareWords(target, said);
       setResult(r);
       // Only the model sentence counts, not one the learner edited.

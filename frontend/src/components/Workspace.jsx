@@ -235,10 +235,13 @@ export default function Workspace({ username, onLogout }) {
               topic={practiceTopic}
               voiceName={prefs.voiceName}
               rate={prefs.rate}
+              voiceInput={voiceInput}
             />
           )}
 
-          {tab === 'drill' && <DrillView voiceName={prefs.voiceName} rate={prefs.rate} />}
+          {tab === 'drill' && (
+            <DrillView voiceName={prefs.voiceName} rate={prefs.rate} voiceInput={voiceInput} />
+          )}
 
           {tab === 'history' && (
             <HistoryView voiceName={prefs.voiceName} rate={prefs.rate} onOpen={openSession} />

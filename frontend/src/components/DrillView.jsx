@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getDrills } from '../api';
 import { SOUND_PAIRS } from '@shared/drills';
-import { listenOnce, speak } from '../speech';
+import { listenOnceWith, speak } from '../speech';
 import { compareWords } from '@shared/words';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
@@ -25,7 +25,7 @@ const TABS = [
   { id: 'pairs', label: 'Confusing sound pairs' },
 ];
 
-export default function DrillView({ voiceName, rate }) {
+export default function DrillView({ voiceName, rate, voiceInput }) {
   const [tab, setTab] = useState('sentences');
   const [data, setData] = useState(null);
   const [error, setError] = useState(''); // a failed check (microphone)
@@ -76,7 +76,7 @@ export default function DrillView({ voiceName, rate }) {
     setError('');
     setListening(true);
     try {
-      const said = await listenOnce();
+      const said = await listenOnceWith(voiceInput);
       const r = compareWords(current.target, said);
       // For a minimal pair: if the learner said the partner word instead, point it out.
       const confusedWith =
