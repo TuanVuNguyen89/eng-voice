@@ -3,6 +3,7 @@
 // A failed read falls back to a default and a failed write is skipped, so the app keeps working.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import type { ExplainLang } from '@shared/apiClient';
 import type { MasteredCache } from '@shared/mastered';
 
 const KEYS = {
@@ -20,6 +21,7 @@ export interface Prefs {
   rate: number; // speech rate, 1 = normal
   autoListen: boolean; // start listening after Sao speaks
   theme: ThemePref;
+  explainLang: ExplainLang; // language of corrections and tips (the conversation stays English)
   reminder: boolean; // a daily practice reminder
   reminderMinutes: number; // its time, in minutes after midnight
 }
@@ -30,6 +32,7 @@ export const DEFAULT_PREFS: Prefs = {
   rate: 0.95,
   autoListen: true,
   theme: 'system',
+  explainLang: 'en',
   reminder: false, // asked for in Settings; notification permission is requested only then
   reminderMinutes: 20 * 60,
 };
