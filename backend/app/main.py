@@ -14,9 +14,10 @@ from . import storage
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
-from .llm import LLMError, chat
+from .llm import LLMError, chat, review_note
 from .models import Message, Session, User
 from .progress import average, summarize, turn_score
+from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
@@ -270,6 +271,35 @@ def session_has_turns(
     load_owned_session(db, session_id, user, with_messages=False)
     has = db.scalar(select(exists().where(Message.session_id == session_id, Message.role == "user")))
     return {"has_turns": bool(has)}
+
+
+@app.get("/api/sessions/{session_id}/review")
+def session_review(
+    session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
+    """What went well and what to practise, for the conversation so far."""
+    s = load_owned_session(db, session_id, user)
+    turns = [(m.text, m.feedback) for m in s.messages if m.role == "user"]
+    if not turns:
+        raise HTTPException(400, "Say at least one sentence first")
+    if isinstance(s.review, dict) and s.review.get("turns") == len(turns):
+        return s.review  # nothing new was said since the last review
+
+    stats = collect_review(turns)
+    note, keep = None, True
+    if settings.openai_api_key:
+        topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
+        transcript = [{"role": m.role, "content": m.text} for m in s.messages]
+        try:
+            note = normalize_note(review_note(transcript, topic["name"]))
+        except LLMError as exc:
+            print(f"[review] {exc}", flush=True)
+            keep = False  # the counted part still helps; try the AI again next time
+    out = build_review(stats, note)
+    if keep:
+        s.review = out
+        db.commit()
+    return out
 
 
 @app.delete("/api/sessions/{session_id}", status_code=204)
