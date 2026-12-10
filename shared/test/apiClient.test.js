@@ -86,7 +86,17 @@ test('postTurn sends text and lets the platform attach the audio', async () => {
   await api.postTurn('s1', 'typed', null);
   assert.equal(calls[0].url, '/api/sessions/s1/turns');
   assert.equal(calls[0].init.body.get('text'), 'hello');
+  assert.equal(calls[0].init.body.get('lang'), null); // the server's default: English
   assert.deepEqual(attached, ['REC']);
+});
+
+test('postTurn and getReview pass the explanation language when given', async () => {
+  const calls = fakeFetch(200, {});
+  const api = createApi({});
+  await api.postTurn('s1', 'hello', null, 'vi');
+  await api.getReview('s1', 'vi');
+  assert.equal(calls[0].init.body.get('lang'), 'vi');
+  assert.equal(calls[1].url, '/api/sessions/s1/review?lang=vi');
 });
 
 test('mastered sentences: read the list, add some', async () => {
