@@ -13,6 +13,11 @@ const VOICE_INPUT_NOTE = {
   server: 'Works in every browser. Your words appear after you finish a sentence.',
 };
 
+const EXPLAIN_LANGS = [
+  { value: 'en', label: 'English' },
+  { value: 'vi', label: 'Tiếng Việt' },
+];
+
 const THEMES = [
   { value: 'system', label: 'Auto' },
   { value: 'light', label: '☀️ Light' },
@@ -93,6 +98,29 @@ export default function SettingsDialog({
           {voiceInput
             ? VOICE_INPUT_NOTE[voiceInput]
             : 'Voice input does not work in this browser. Use Chrome or Edge, or type instead.'}
+        </p>
+      </section>
+
+      <section className="settings-section">
+        <h3>Explanations</h3>
+        <div className="segments" role="group" aria-label="Explanation language">
+          {EXPLAIN_LANGS.map((l) => (
+            <button
+              key={l.value}
+              type="button"
+              lang={l.value}
+              aria-pressed={prefs.explainLang === l.value}
+              className={`segment ${prefs.explainLang === l.value ? 'on' : ''}`}
+              onClick={() => update({ explainLang: l.value })}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted">
+          {prefs.explainLang === 'vi'
+            ? 'Sao giải thích lỗi, mẹo phát âm và bài tổng kết bằng tiếng Việt. Cuộc trò chuyện vẫn bằng tiếng Anh.'
+            : 'The language of corrections, pronunciation tips and reviews. You still talk with Sao in English.'}
         </p>
       </section>
 

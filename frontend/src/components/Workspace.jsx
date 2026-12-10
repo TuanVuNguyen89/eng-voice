@@ -3,10 +3,12 @@ import { createSession, deleteAccount, deleteSession, getConfig, getTopics, hasT
 import { englishVoices, voiceInputMode } from '../speech';
 import { loadPrefs, saveMasteredCache, savePrefs } from '../storage';
 import { useMastered } from '../useMastered';
+import { VocabProvider } from '../vocab';
 import { applyTheme } from '../theme';
 import ChatView from './ChatView';
 import ConfirmDialog from './ConfirmDialog';
 import DrillView from './DrillView';
+import DueBadge from './DueBadge';
 import HistoryView from './HistoryView';
 import Mascot from './Mascot';
 import Modal from './Modal';
@@ -14,16 +16,18 @@ import PracticeView from './PracticeView';
 import SettingsDialog from './SettingsDialog';
 import TopicBar from './TopicBar';
 import TopicPicker from './TopicPicker';
+import VocabView from './VocabView';
 import WordChips from './WordChips';
 
 const TABS = [
   { id: 'chat', label: 'Chat', icon: '💬' },
   { id: 'practice', label: 'Practice', icon: '🎯' },
   { id: 'drill', label: 'Fix mistakes', icon: '🛠️' },
+  { id: 'notebook', label: 'Notebook', icon: '📒' },
   { id: 'history', label: 'History', icon: '📜' },
 ];
 
-// The signed-in app: header with tabs, the topic picker, and the four tabs' views.
+// The signed-in app: header with tabs, the topic picker, and the tabs' views.
 export default function Workspace({ username, onLogout }) {
   const [prefs, setPrefs] = useState(loadPrefs);
   const [topics, setTopics] = useState([]);
@@ -149,163 +153,181 @@ export default function Workspace({ username, onLogout }) {
   const pending = pendingTopic && findTopic(pendingTopic);
 
   return (
-    <div className={`app tab-${tab}`}>
-      <header>
-        <div className="brand">
-          <Mascot size={44} />
-          <h1 className="display">
-            <span className="brand-full">Speak English with </span>Sao
-          </h1>
-        </div>
-        <nav className="tabs" aria-label="Main">
-          {TABS.map((t) => (
+    <VocabProvider>
+      <div className={`app tab-${tab}`}>
+        <header>
+          <div className="brand">
+            <Mascot size={44} />
+            <h1 className="display">
+              <span className="brand-full">Speak English with </span>Sao
+            </h1>
+          </div>
+          <nav className="tabs" aria-label="Main">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={tab === t.id ? 'tab active' : 'tab'}
+                aria-current={tab === t.id ? 'page' : undefined}
+                onClick={() => setTab(t.id)}
+              >
+                <span className="tab-icon" aria-hidden="true">
+                  {t.icon}
+                </span>
+                <span className="tab-label">{t.label}</span>
+                {t.id === 'notebook' && <DueBadge />}
+              </button>
+            ))}
+          </nav>
+          <div className="account">
+            <span className="muted desktop-only">{username}</span>
             <button
-              key={t.id}
               type="button"
-              className={tab === t.id ? 'tab active' : 'tab'}
-              aria-current={tab === t.id ? 'page' : undefined}
-              onClick={() => setTab(t.id)}
+              className="ghost"
+              onClick={() => setSettingsOpen(true)}
+              aria-haspopup="dialog"
+              aria-label="Settings"
             >
-              <span className="tab-icon" aria-hidden="true">
-                {t.icon}
+              <span aria-hidden="true">
+                ⚙️<span className="desktop-only"> Settings</span>
               </span>
-              <span className="tab-label">{t.label}</span>
             </button>
-          ))}
-        </nav>
-        <div className="account">
-          <span className="muted desktop-only">{username}</span>
-          <button
-            type="button"
-            className="ghost"
-            onClick={() => setSettingsOpen(true)}
-            aria-haspopup="dialog"
-            aria-label="Settings"
-          >
-            <span aria-hidden="true">
-              ⚙️<span className="desktop-only"> Settings</span>
-            </span>
-          </button>
-          <button type="button" className="ghost desktop-only" onClick={onLogout}>
-            Log out
-          </button>
-        </div>
-      </header>
+            <button type="button" className="ghost desktop-only" onClick={onLogout}>
+              Log out
+            </button>
+          </div>
+        </header>
 
-      <main className={`layout ${showTopics ? '' : 'solo'}`}>
-        {showTopics && (
-          <aside className="panel topics-panel" aria-label="Topics">
-            <h2>{tab === 'chat' ? 'Talk about' : 'Practice topic'}</h2>
-            <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
-          </aside>
-        )}
-
-        <section className="main">
-          {error && (
-            <div className="status err" role="alert">
-              {error}
-            </div>
+        <main className={`layout ${showTopics ? '' : 'solo'}`}>
+          {showTopics && (
+            <aside className="panel topics-panel" aria-label="Topics">
+              <h2>{tab === 'chat' ? 'Talk about' : 'Practice topic'}</h2>
+              <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+            </aside>
           )}
 
-          {showTopics && barTopic && (
-            <TopicBar
-              topic={barTopic}
-              onOpenPicker={() => setSheetOpen(true)}
-              onNewChat={tab === 'chat' && sessionId ? () => newChat(chatTopic.id) : null}
-            />
-          )}
+          <section className="main">
+            {error && (
+              <div className="status err" role="alert">
+                {error}
+              </div>
+            )}
 
-          {tab === 'chat' && chatTopic && sessionId && (
-            <>
-              <WordChips words={chatTopic.words} voiceName={prefs.voiceName} rate={prefs.rate} />
-              <ChatView
-                key={sessionId}
-                sessionId={sessionId}
-                fresh={fresh}
+            {showTopics && barTopic && (
+              <TopicBar
+                topic={barTopic}
+                onOpenPicker={() => setSheetOpen(true)}
+                onNewChat={tab === 'chat' && sessionId ? () => newChat(chatTopic.id) : null}
+              />
+            )}
+
+            {tab === 'chat' && chatTopic && sessionId && (
+              <>
+                <WordChips words={chatTopic.words} voiceName={prefs.voiceName} rate={prefs.rate} />
+                <ChatView
+                  key={sessionId}
+                  sessionId={sessionId}
+                  fresh={fresh}
+                  voiceName={prefs.voiceName}
+                  rate={prefs.rate}
+                  autoListen={prefs.autoListen}
+                  voiceInput={voiceInput}
+                  lang={prefs.explainLang}
+                  onHasTurns={setChatHasTurns}
+                  onNewChat={() => newChat(chatTopic.id)}
+                />
+              </>
+            )}
+
+            {tab === 'practice' && (
+              <PracticeView
+                key={practiceTopic ? practiceTopic.id : 'none'}
+                topic={practiceTopic}
                 voiceName={prefs.voiceName}
                 rate={prefs.rate}
-                autoListen={prefs.autoListen}
                 voiceInput={voiceInput}
-                onHasTurns={setChatHasTurns}
-                onNewChat={() => newChat(chatTopic.id)}
+                mastered={mastered}
+                onMastered={markMastered}
               />
-            </>
-          )}
+            )}
 
-          {tab === 'practice' && (
-            <PracticeView
-              key={practiceTopic ? practiceTopic.id : 'none'}
-              topic={practiceTopic}
-              voiceName={prefs.voiceName}
-              rate={prefs.rate}
-              voiceInput={voiceInput}
-              mastered={mastered}
-              onMastered={markMastered}
-            />
-          )}
+            {tab === 'drill' && (
+              <DrillView voiceName={prefs.voiceName} rate={prefs.rate} voiceInput={voiceInput} />
+            )}
 
-          {tab === 'drill' && (
-            <DrillView voiceName={prefs.voiceName} rate={prefs.rate} voiceInput={voiceInput} />
-          )}
+            {tab === 'notebook' && (
+              <VocabView
+                voiceName={prefs.voiceName}
+                rate={prefs.rate}
+                voiceInput={voiceInput}
+                aiEnabled={Boolean(config?.ai_enabled)}
+              />
+            )}
 
-          {tab === 'history' && (
-            <HistoryView voiceName={prefs.voiceName} rate={prefs.rate} onOpen={openSession} />
-          )}
-        </section>
-      </main>
+            {tab === 'history' && (
+              <HistoryView
+                voiceName={prefs.voiceName}
+                rate={prefs.rate}
+                lang={prefs.explainLang}
+                onOpen={openSession}
+              />
+            )}
+          </section>
+        </main>
 
-      <Modal
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        title={tab === 'chat' ? 'Talk about' : 'Practice topic'}
-        variant="sheet"
-      >
-        <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
-      </Modal>
+        <Modal
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title={tab === 'chat' ? 'Talk about' : 'Practice topic'}
+          variant="sheet"
+        >
+          <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+        </Modal>
 
-      <SettingsDialog
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        prefs={prefs}
-        update={update}
-        voices={voices}
-        config={config}
-        username={username}
-        voiceInput={voiceInput}
-        onLogout={onLogout}
-        onDeleteAccount={() => {
-          setSettingsOpen(false);
-          setDeleting({ busy: false, error: '' });
-        }}
-      />
+        <SettingsDialog
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          prefs={prefs}
+          update={update}
+          voices={voices}
+          config={config}
+          username={username}
+          voiceInput={voiceInput}
+          onLogout={onLogout}
+          onDeleteAccount={() => {
+            setSettingsOpen(false);
+            setDeleting({ busy: false, error: '' });
+          }}
+        />
 
-      <ConfirmDialog
-        open={!!deleting}
-        danger
-        title="Delete your account?"
-        message={
-          deleting?.error ||
-          `This deletes ${username}, every conversation and every voice recording. It cannot be undone.`
-        }
-        confirmLabel={deleting?.busy ? 'Deleting...' : 'Delete forever'}
-        cancelLabel="Keep my account"
-        onConfirm={removeAccount}
-        onCancel={() => !deleting?.busy && setDeleting(null)}
-      />
+        <ConfirmDialog
+          open={!!deleting}
+          danger
+          title="Delete your account?"
+          message={
+            deleting?.error ||
+            `This deletes ${username}, every conversation and every voice recording. It cannot be undone.`
+          }
+          confirmLabel={deleting?.busy ? 'Deleting...' : 'Delete forever'}
+          cancelLabel="Keep my account"
+          onConfirm={removeAccount}
+          onCancel={() => !deleting?.busy && setDeleting(null)}
+        />
 
-      <ConfirmDialog
-        open={!!pending}
-        title={pending ? `Switch to ${pending.name}?` : ''}
-        message="This starts a new conversation. The current one is saved in History, so you can continue it later."
-        confirmLabel="Start new conversation"
-        cancelLabel="Keep talking"
-        onConfirm={() => {
-          const id = pendingTopic;
-          setPendingTopic(null);
-          switchChatTopic(id);
-        }}
-        onCancel={() => setPendingTopic(null)}
-      />
-    </div>
+        <ConfirmDialog
+          open={!!pending}
+          title={pending ? `Switch to ${pending.name}?` : ''}
+          message="This starts a new conversation. The current one is saved in History, so you can continue it later."
+          confirmLabel="Start new conversation"
+          cancelLabel="Keep talking"
+          onConfirm={() => {
+            const id = pendingTopic;
+            setPendingTopic(null);
+            switchChatTopic(id);
+          }}
+          onCancel={() => setPendingTopic(null)}
+        />
+      </div>
+    </VocabProvider>
   );
 }

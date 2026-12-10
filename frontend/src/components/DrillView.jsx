@@ -5,6 +5,7 @@ import { listenOnceWith, speak } from '../speech';
 import { compareWords } from '@shared/words';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
+import SaveButton from './SaveButton';
 import ScoredWords from './ScoredWords';
 
 // What an empty tab says. Sound pairs are built in and never empty.
@@ -155,6 +156,13 @@ export default function DrillView({ voiceName, rate, voiceInput }) {
                 {(index % items.length) + 1} / {items.length}
               </span>
               <span className="counter">Correct: {solved}</span>
+            </div>
+            <div className="drill-save">
+              {current.kind === 'sentence' ? (
+                <SaveButton kind="fix" text={current.target} prompt={current.said} note={current.hint} />
+              ) : (
+                <SaveButton kind="word" text={current.target} prompt={current.hint} />
+              )}
             </div>
 
             {current.kind === 'sentence' && (

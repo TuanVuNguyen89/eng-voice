@@ -17,7 +17,14 @@ Review the learner's LAST message and return ONLY a JSON object with this shape:
 {{"reply": string, "score": integer 0-100 (overall clarity and grammar of the last message),
  "corrections": [{{"said": string, "better": string, "why": string}}],
  "pronunciation_tips": [{{"word": string, "tip": string}}]}}
-Write "why" and "tip" in English, short and simple. Use empty arrays if nothing needs fixing."""
+{explain} Use empty arrays if nothing needs fixing."""
+
+# How the coach writes explanations: lang "en" (default) or "vi" (Settings -> Explanations).
+EXPLAIN = {
+    "en": 'Write "why" and "tip" in English, short and simple.',
+    "vi": 'Write "why" and "tip" in Vietnamese (tiếng Việt), short and simple; '
+    "keep the English words you talk about in English.",
+}
 
 
 REVIEW_TEMPLATE = """You are Sao, a warm English speaking coach for a Vietnamese learner. The learner just finished a short spoken conversation with you about "{topic}". Below is the transcript (speech-to-text of the learner, so ignore punctuation and capitalisation).
@@ -26,7 +33,24 @@ Write a short review for the learner in simple English (A2-B1 level). Return ONL
  "strengths": [string] (1-3 short things they did well, concrete),
  "phrases": [{{"phrase": string, "meaning": string}}] (2-4 natural phrases for this topic they could use next time, ideally upgrades of what they said, with a short plain-English meaning),
  "next_step": string (one concrete thing to practise next)}}
-Do not repeat grammar corrections; they are shown separately."""
+Do not repeat grammar corrections; they are shown separately.{explain}"""
+
+REVIEW_EXPLAIN = {
+    "en": "",
+    "vi": '\nWrite "overall", "strengths", "meaning" and "next_step" in Vietnamese (tiếng Việt), '
+    'simple and friendly; keep each "phrase" in English.',
+}
+
+
+EXPLAIN_VI_TEMPLATE = """You help a Vietnamese learner of English (A2-B1 level).
+Explain the English {what} below in Vietnamese (tiếng Việt). Return ONLY a JSON object:
+{{"vi": string (1-2 short sentences in Vietnamese: what it means and when to use it{extra}; keep English words you mention in English, in quotes)}}"""
+
+EXPLAIN_VI_KIND = {
+    "phrase": ("phrase", ""),
+    "fix": ("sentence (a corrected version of what the learner said)", ", and what was wrong before"),
+    "word": ("word", ", and how to say it clearly"),
+}
 
 
 def _normalize(data: dict) -> dict:
@@ -75,16 +99,17 @@ def _complete_json(messages: list[dict], temperature: float) -> dict:
     return data
 
 
-def chat(history: list[dict], topic_name: str, starter: str) -> dict:
+def chat(history: list[dict], topic_name: str, starter: str, lang: str = "en") -> dict:
     """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message."""
+    system = SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter, explain=EXPLAIN[lang])
     messages = [
-        {"role": "system", "content": SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter)},
+        {"role": "system", "content": system},
         *history[-12:],
     ]
     return _normalize(_complete_json(messages, temperature=0.7))
 
 
-def review_note(transcript: list[dict], topic_name: str) -> dict:
+def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> dict:
     """The AI's note on a finished conversation (raw JSON; see review.normalize_note).
 
     transcript: [{"role": "user"|"assistant", "content": str}], the whole conversation.
@@ -93,7 +118,25 @@ def review_note(transcript: list[dict], topic_name: str) -> dict:
         f"{'Learner' if m['role'] == 'user' else 'Sao'}: {m['content']}" for m in transcript[-40:]
     )
     messages = [
-        {"role": "system", "content": REVIEW_TEMPLATE.format(topic=topic_name)},
+        {"role": "system", "content": REVIEW_TEMPLATE.format(topic=topic_name, explain=REVIEW_EXPLAIN[lang])},
         {"role": "user", "content": lines},
     ]
     return _complete_json(messages, temperature=0.4)
+
+
+def explain_vi(kind: str, text: str, prompt: str = "", note: str = "") -> str:
+    """A short Vietnamese explanation of a notebook item (see vocab.py for the kinds)."""
+    what, extra = EXPLAIN_VI_KIND.get(kind, EXPLAIN_VI_KIND["phrase"])
+    lines = [f"English: {text}"]
+    if prompt:
+        lines.append(f"{'The learner said' if kind == 'fix' else 'Hint'}: {prompt}")
+    if note:
+        lines.append(f"Note: {note}")
+    messages = [
+        {"role": "system", "content": EXPLAIN_VI_TEMPLATE.format(what=what, extra=extra)},
+        {"role": "user", "content": "\n".join(lines)},
+    ]
+    vi = str(_complete_json(messages, temperature=0.3).get("vi") or "").strip()
+    if not vi:
+        raise LLMError("The AI returned no explanation")
+    return vi[:500]

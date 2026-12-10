@@ -3,6 +3,7 @@ import { getReview } from '../api';
 import { speak } from '../speech';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
+import SaveButton from './SaveButton';
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 
@@ -22,7 +23,8 @@ function SayButton({ text, voiceName, rate }) {
 
 // The review of one conversation: numbers, what went well, what to fix, phrases to try, next step.
 // Loads GET /api/sessions/{id}/review when shown; the server reuses it until a new turn is added.
-export default function ReviewCard({ sessionId, voiceName, rate }) {
+// lang: 'en' | 'vi', the language of the note and the advice.
+export default function ReviewCard({ sessionId, voiceName, rate, lang }) {
   const [review, setReview] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0); // bumped by "Try again"
@@ -31,13 +33,13 @@ export default function ReviewCard({ sessionId, voiceName, rate }) {
     let cancelled = false;
     setReview(null);
     setError('');
-    getReview(sessionId)
+    getReview(sessionId, lang)
       .then((r) => !cancelled && setReview(r))
       .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
     };
-  }, [sessionId, attempt]);
+  }, [sessionId, lang, attempt]);
 
   if (error) {
     return <LoadError what="the review" message={error} onRetry={() => setAttempt((n) => n + 1)} />;
@@ -56,7 +58,9 @@ export default function ReviewCard({ sessionId, voiceName, rate }) {
     <div className="review" aria-live="polite">
       <div className="review-head">
         <Mascot mood="happy" size={56} />
-        <p>{review.overall || 'Here is how this conversation went.'}</p>
+        <p lang={review.overall ? review.lang : undefined}>
+          {review.overall || 'Here is how this conversation went.'}
+        </p>
       </div>
 
       <div className="stats review-stats">
@@ -93,6 +97,7 @@ export default function ReviewCard({ sessionId, voiceName, rate }) {
               <li key={i}>
                 <span className="bad">{c.said}</span> → <span className="good">{c.better}</span>
                 <SayButton text={c.better} {...say} />
+                <SaveButton kind="fix" text={c.better} prompt={c.said} note={c.why} />
                 {c.why && <div className="muted">{c.why}</div>}
               </li>
             ))}
@@ -108,6 +113,7 @@ export default function ReviewCard({ sessionId, voiceName, rate }) {
               <li key={i}>
                 <b>{t.word}</b> — {t.tip}
                 <SayButton text={t.word} {...say} />
+                <SaveButton kind="word" text={t.word} prompt={t.tip} />
               </li>
             ))}
           </ul>
@@ -122,7 +128,12 @@ export default function ReviewCard({ sessionId, voiceName, rate }) {
               <li key={i}>
                 <b>{p.phrase}</b>
                 <SayButton text={p.phrase} {...say} />
-                {p.meaning && <div className="muted">{p.meaning}</div>}
+                <SaveButton kind="phrase" text={p.phrase} prompt={p.meaning} />
+                {p.meaning && (
+                  <div className="muted" lang={review.lang}>
+                    {p.meaning}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -134,7 +145,7 @@ export default function ReviewCard({ sessionId, voiceName, rate }) {
           <h4>
             <span aria-hidden="true">👉</span> Next step
           </h4>
-          <p>{review.next_step}</p>
+          <p lang={review.lang}>{review.next_step}</p>
         </section>
       )}
     </div>

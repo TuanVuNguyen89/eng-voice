@@ -48,9 +48,12 @@ Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. 
 | **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. Nút **Review** cho tổng kết cuộc trò chuyện: số câu, số từ, điểm trung bình, điểm làm tốt, lỗi cần sửa, âm cần luyện, cụm từ nên dùng lần sau và một bước luyện tiếp theo. |
 | **Practice** | Đọc câu mẫu, app so khớp từng từ với những gì micro nghe được. Câu đọc đúng 100% được đánh dấu *Mastered* và đồng bộ theo tài khoản, nên mọi thiết bị (web và app) đều thấy. |
 | **Fix mistakes** | Luyện lại các câu bạn đã nói sai và các cặp âm hay phát âm nhầm. |
+| **Notebook** | Sổ từ vựng: bấm **＋ Save** cạnh một lỗi đã sửa, một từ cần luyện phát âm hay một cụm từ (trong Chat, bản tổng kết, Fix mistakes), hoặc tự thêm. Mỗi mục có giải thích bằng tiếng Việt do AI viết. Mục **ôn tập ngắt quãng** đưa ra các thẻ đến hạn: bạn nói câu trả lời, Sao chấm và gợi ý mức nhớ (Again / Hard / Good / Easy), rồi hẹn lần ôn tiếp theo (10 phút, 1 ngày, 3 ngày, 8 ngày…). Tab hiện số thẻ cần ôn. |
 | **History** | Xem lại các cuộc trò chuyện có lượt nói, nghe lại file ghi âm và xem tổng kết của từng cuộc. |
 
-Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi. Không có nhận giọng nói trên server; phần tổng kết chỉ có các con số và một lời khuyên chung.
+*Settings → Explanations* chọn **tiếng Việt** để Sao giải thích lỗi, mẹo phát âm và bản tổng kết bằng tiếng Việt (cuộc trò chuyện vẫn bằng tiếng Anh). App mobile cũng có lựa chọn này cho phần Chat.
+
+Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi. Không có nhận giọng nói trên server; phần tổng kết chỉ có các con số và một lời khuyên chung; sổ từ vẫn dùng được nhưng không có giải thích tiếng Việt.
 
 ## Công nghệ
 
@@ -241,8 +244,10 @@ eng-voice/
 │   │   ├── llm.py             # prompt và gọi model: chấm lỗi, viết tổng kết
 │   │   ├── stt.py             # gửi file ghi âm tới /audio/transcriptions
 │   │   ├── review.py          # tổng kết một cuộc trò chuyện (đếm từ dữ liệu + lời nhận xét của AI)
+│   │   ├── vocab.py           # sổ từ: các loại mục, giới hạn, khoá chống trùng
+│   │   ├── srs.py             # ôn tập ngắt quãng (biến thể SM-2), hạn ôn tính từ nửa đêm giờ địa phương
 │   │   ├── db.py              # kết nối PostgreSQL, tạo bảng khi khởi động
-│   │   ├── models.py          # User, Session, Message, MasteredSentence
+│   │   ├── models.py          # User, Session, Message, MasteredSentence, VocabItem
 │   │   ├── storage.py         # MinIO: lưu và đọc file ghi âm
 │   │   └── topics.json        # 29 chủ đề (SINH TỰ ĐỘNG, đừng sửa tay)
 │   ├── samples_src.py         # NGUỒN câu luyện, câu mở đầu, ghi chú phát âm
@@ -256,7 +261,8 @@ eng-voice/
 │   │   ├── speech.js          # TTS, nhận giọng nói theo lượt, chọn trình duyệt hay server
 │   │   ├── serverSpeech.js    # ghi âm tới khi im lặng rồi gửi lên /api/transcribe
 │   │   ├── useMastered.js     # câu đã Mastered, đồng bộ với tài khoản
-│   │   └── components/        # ChatView, PracticeView, DrillView, HistoryView, Mascot…
+│   │   ├── vocab.js           # sổ từ dùng chung cho mọi màn hình (context React)
+│   │   └── components/        # ChatView, PracticeView, DrillView, VocabView, NotebookReview, HistoryView, Mascot…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
@@ -268,6 +274,7 @@ eng-voice/
 │   ├── silence.js             # nhận ra lúc ngừng nói từ độ lớn âm thanh micro (khi ghi âm cho server)
 │   ├── voiceInput.js          # chọn nhận giọng nói bằng trình duyệt hay server
 │   ├── mastered.js            # giữ bản sao câu Mastered trên thiết bị khớp với server
+│   ├── vocab.js               # sổ từ: thẻ nào đến hạn, gợi ý mức nhớ, nhãn thời gian
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
@@ -310,6 +317,11 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/transcribe` | Chuyển một câu ghi âm (form: `audio`) thành chữ, trả `{"text": str}`. Trả 503 khi server không có API key |
 | `GET` | `/api/mastered` | Các câu luyện đã đọc đúng 100% của tài khoản |
 | `POST` | `/api/mastered` | Thêm câu (JSON `{"sentences": [...]}`, tối đa 500 câu, mỗi câu tối đa 500 ký tự), trả lại cả danh sách |
+| `GET` | `/api/vocab` | Sổ từ của tài khoản, mới nhất trước. Mỗi mục có `due_at` và `next` (số ngày tới lần ôn sau cho từng mức) |
+| `POST` | `/api/vocab` | Lưu một mục (JSON `{"kind": "phrase"\|"fix"\|"word", "text", "prompt"?, "note"?}`), kèm giải thích tiếng Việt nếu có AI. Lưu trùng thì trả `200` và mục cũ; tối đa 1000 mục |
+| `POST` | `/api/vocab/{id}/review` | Chấm một lần ôn (JSON `{"grade": "again"\|"hard"\|"good"\|"easy", "tz": <phút>}`) và hẹn lần ôn sau |
+| `POST` | `/api/vocab/{id}/explain` | Viết lại giải thích tiếng Việt (khi lúc lưu AI bị lỗi). Trả 503 khi server không có API key |
+| `DELETE` | `/api/vocab/{id}` | Xoá một mục khỏi sổ từ |
 | `GET` | `/api/topics` | Danh sách chủ đề |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
 | `GET` | `/api/progress?tz=<phút>` | Chuỗi ngày luyện, số câu theo ngày (14 ngày) và điểm trung bình 7 ngày. `tz` là `Date.getTimezoneOffset()` của trình duyệt |
@@ -317,9 +329,9 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/sessions` | Tạo cuộc trò chuyện mới |
 | `GET` | `/api/sessions/{id}` | Chi tiết một cuộc trò chuyện |
 | `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
-| `GET` | `/api/sessions/{id}/review` | Tổng kết cuộc trò chuyện. Được lưu lại và dùng lại cho tới khi có lượt nói mới; nếu AI lỗi thì vẫn trả phần đếm được (`ai: false`) và không lưu |
+| `GET` | `/api/sessions/{id}/review?lang=en\|vi` | Tổng kết cuộc trò chuyện. Được lưu lại và dùng lại cho tới khi có lượt nói mới hoặc đổi ngôn ngữ; nếu AI lỗi thì vẫn trả phần đếm được (`ai: false`) và không lưu |
 | `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện và các file ghi âm của nó |
-| `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn), nhận câu trả lời và nhận xét |
+| `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn, `lang` = `en` hoặc `vi` cho ngôn ngữ giải thích), nhận câu trả lời và nhận xét |
 | `GET` | `/api/audio/{key}` | Tải file ghi âm (chỉ chủ sở hữu) |
 
 ## Quy ước đóng góp
@@ -355,8 +367,8 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 Test tự động (CI chạy cả ba trên mỗi PR):
 
 ```bash
-cd backend && python -m pytest       # backend: gọi AI, nhận giọng nói, tổng kết (AI giả, không cần database)
-cd frontend && npm test              # shared/: chấm điểm, API client, nhận ra lúc ngừng nói, đồng bộ Mastered…
+cd backend && python -m pytest       # backend: gọi AI, nhận giọng nói, tổng kết, lịch ôn tập (AI giả, không cần database)
+cd frontend && npm test              # shared/: chấm điểm, API client, nhận ra lúc ngừng nói, đồng bộ Mastered, sổ từ…
 cd mobile && npm test                # lớp speech, lịch nhắc của app mobile
 ```
 
@@ -372,6 +384,8 @@ curl http://localhost:8080/api/health    # {"ok":true}
 - [ ] Bấm *Review* trong Chat, rồi xem tổng kết ở History
 - [ ] Đọc đúng một câu ở Practice, tải lại trang: câu đó vẫn *Mastered*
 - [ ] Mở tab Fix mistakes
+- [ ] Bấm *＋ Save* cạnh một lỗi, mở Notebook, bấm *Start review*, nói câu trả lời rồi chọn mức nhớ
+- [ ] Chọn *Settings → Explanations → Tiếng Việt*, gửi một câu sai: lời giải thích bằng tiếng Việt
 - [ ] Mở History và nghe lại file ghi âm
 
 ## Xử lý sự cố

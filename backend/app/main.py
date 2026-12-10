@@ -3,21 +3,22 @@ import json
 import random
 import uuid
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import exists, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import storage
+from . import srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
-from .llm import LLMError, chat, review_note
-from .models import MasteredSentence, Message, Session, User
+from .llm import LLMError, chat, explain_vi, review_note
+from .models import MasteredSentence, Message, Session, User, VocabItem
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
@@ -45,11 +46,26 @@ class CreateSession(BaseModel):
     topic_id: str
 
 
+# Language of the coach's explanations (Settings -> Explanations); the conversation stays English.
+Lang = Literal["en", "vi"]
+
 SentenceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
 class MasteredIn(BaseModel):
     sentences: list[SentenceText] = Field(max_length=500)
+
+
+class VocabIn(BaseModel):
+    kind: Literal["phrase", "fix", "word"] = "phrase"
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+    prompt: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+class VocabReview(BaseModel):
+    grade: Literal["again", "hard", "good", "easy"]
+    tz: int = Field(0, ge=-14 * 60, le=14 * 60)  # Date.getTimezoneOffset() of the learner, in minutes
 
 
 def message_out(m: Message) -> dict:
@@ -218,6 +234,125 @@ def add_mastered(body: MasteredIn, user: User = Depends(current_user), db: DBSes
     return mastered_out(db, user)
 
 
+def vocab_out(v: VocabItem) -> dict:
+    return {
+        "id": str(v.id),
+        "kind": v.kind,
+        "text": v.text,
+        "prompt": v.prompt,
+        "note": v.note,
+        "vi": v.vi,
+        "reps": v.reps,
+        "lapses": v.lapses,
+        "interval": v.interval,
+        "due_at": v.due_at.isoformat(),
+        "reviewed_at": v.reviewed_at.isoformat() if v.reviewed_at else None,
+        "created_at": v.created_at.isoformat(),
+        # Days until the next review for each grade, shown on the grade buttons (0: in ten minutes).
+        "next": srs.intervals(v.ease, v.interval, v.reps),
+    }
+
+
+def load_owned_vocab(db: DBSession, item_id: uuid.UUID, user: User) -> VocabItem:
+    v = db.scalar(select(VocabItem).where(VocabItem.id == item_id, VocabItem.user_id == user.id))
+    if not v:
+        raise HTTPException(404, "Not in your notebook")
+    return v
+
+
+def try_explain_vi(v: VocabItem) -> None:
+    """Adds a Vietnamese explanation when the AI is available; the item is useful without one."""
+    if not settings.openai_api_key:
+        return
+    try:
+        v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
+    except LLMError as exc:
+        print(f"[vocab] {exc}", flush=True)
+
+
+@app.get("/api/vocab")
+def list_vocab(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The learner's notebook, newest first, with when each item is next due for review."""
+    rows = db.scalars(
+        select(VocabItem)
+        .where(VocabItem.user_id == user.id)
+        .order_by(VocabItem.created_at.desc(), VocabItem.id)
+    ).all()
+    return {"items": [vocab_out(v) for v in rows]}
+
+
+@app.post("/api/vocab", status_code=201)
+def add_vocab(
+    body: VocabIn,
+    response: Response,
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Saves an item, due for review at once. Saving the same text again returns the saved item (200)."""
+    text_key = vocab.key(body.text)
+    if not text_key:
+        raise HTTPException(422, "Nothing to save")
+    owned = select(VocabItem).where(VocabItem.user_id == user.id)
+    existing = db.scalar(owned.where(VocabItem.text_key == text_key))
+    if existing:
+        response.status_code = 200
+        return vocab_out(existing)
+    count = db.scalar(select(func.count()).select_from(owned.subquery()))
+    if count >= vocab.MAX_ITEMS:
+        raise HTTPException(409, f"Your notebook is full ({vocab.MAX_ITEMS} items). Delete some first.")
+
+    v = VocabItem(
+        user_id=user.id, kind=body.kind, text=body.text, text_key=text_key, prompt=body.prompt, note=body.note
+    )
+    try_explain_vi(v)
+    db.add(v)
+    try:
+        db.commit()
+    except IntegrityError:  # the same text saved twice at once: keep the first
+        db.rollback()
+        response.status_code = 200
+        return vocab_out(db.scalar(owned.where(VocabItem.text_key == text_key)))
+    return vocab_out(v)
+
+
+@app.post("/api/vocab/{item_id}/review")
+def review_vocab(
+    item_id: uuid.UUID,
+    body: VocabReview,
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Records how well the learner remembered the item and schedules its next review."""
+    v = load_owned_vocab(db, item_id, user)
+    state = srs.schedule(v.ease, v.interval, v.reps, v.lapses, body.grade)
+    now = dt.datetime.now(dt.UTC)
+    v.ease, v.interval, v.reps, v.lapses = state["ease"], state["interval"], state["reps"], state["lapses"]
+    v.due_at = srs.due_at(v.interval, now, body.tz)
+    v.reviewed_at = now
+    db.commit()
+    return vocab_out(v)
+
+
+@app.post("/api/vocab/{item_id}/explain")
+def explain_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Asks the AI again for the Vietnamese explanation (for items saved while it was unavailable)."""
+    v = load_owned_vocab(db, item_id, user)
+    if not settings.openai_api_key:
+        raise HTTPException(503, "Explanations are not set up on this server")
+    try:
+        v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
+    except LLMError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    db.commit()
+    return vocab_out(v)
+
+
+@app.delete("/api/vocab/{item_id}", status_code=204)
+def delete_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    db.delete(load_owned_vocab(db, item_id, user))
+    db.commit()
+
+
 @app.get("/api/topics")
 def topics(user: User = Depends(current_user)):
     return TOPICS
@@ -313,15 +448,19 @@ def session_has_turns(
 
 @app.get("/api/sessions/{session_id}/review")
 def session_review(
-    session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+    session_id: uuid.UUID,
+    lang: Lang = "en",
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
 ):
     """What went well and what to practise, for the conversation so far."""
     s = load_owned_session(db, session_id, user)
     turns = [(m.text, m.feedback) for m in s.messages if m.role == "user"]
     if not turns:
         raise HTTPException(400, "Say at least one sentence first")
-    if isinstance(s.review, dict) and s.review.get("turns") == len(turns):
-        return s.review  # nothing new was said since the last review
+    cached = s.review if isinstance(s.review, dict) else {}
+    if cached.get("turns") == len(turns) and cached.get("lang", "en") == lang:
+        return cached  # nothing new was said since the last review
 
     stats = collect_review(turns)
     note, keep = None, True
@@ -329,11 +468,11 @@ def session_review(
         topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
         transcript = [{"role": m.role, "content": m.text} for m in s.messages]
         try:
-            note = normalize_note(review_note(transcript, topic["name"]))
+            note = normalize_note(review_note(transcript, topic["name"], lang))
         except LLMError as exc:
             print(f"[review] {exc}", flush=True)
             keep = False  # the counted part still helps; try the AI again next time
-    out = build_review(stats, note)
+    out = build_review(stats, note, lang)
     if keep:
         s.review = out
         db.commit()
@@ -376,6 +515,7 @@ def add_turn(
     session_id: uuid.UUID,
     text: str = Form(...),
     audio: UploadFile | None = File(None),
+    lang: Lang = Form("en"),
     user: User = Depends(current_user),
     db: DBSession = Depends(get_db),
 ):
@@ -407,7 +547,7 @@ def add_turn(
     try:
         if settings.openai_api_key:
             opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
-            out = chat(history, topic["name"], opening_line)
+            out = chat(history, topic["name"], opening_line, lang)
         else:
             turn_index = sum(1 for m in s.messages if m.role == "assistant")
             out = {"reply": offline_reply(topic, turn_index), "feedback": None}

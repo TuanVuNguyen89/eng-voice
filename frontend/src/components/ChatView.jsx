@@ -27,6 +27,7 @@ const STATUS_TEXT = {
 };
 
 // voiceInput: 'browser' (live words while speaking), 'server' (record, then transcribe) or null (type only).
+// lang: 'en' | 'vi', the language Sao explains corrections, tips and the review in.
 // onNewChat: starts a new conversation on the same topic (offered after the review).
 export default function ChatView({
   sessionId,
@@ -35,6 +36,7 @@ export default function ChatView({
   rate,
   autoListen,
   voiceInput,
+  lang,
   onHasTurns,
   onNewChat,
 }) {
@@ -52,6 +54,7 @@ export default function ChatView({
   const rateRef = useRef(rate);
   const autoRef = useRef(autoListen);
   const inputRef = useRef(voiceInput);
+  const langRef = useRef(lang);
   const listenerRef = useRef(null);
   const recorderRef = useRef(null);
   const streamRef = useRef(null);
@@ -68,6 +71,7 @@ export default function ChatView({
   rateRef.current = rate;
   autoRef.current = autoListen;
   inputRef.current = voiceInput;
+  langRef.current = lang;
 
   useEffect(() => {
     alive.current = true;
@@ -249,7 +253,7 @@ export default function ChatView({
     setPhase('thinking');
     setError('');
     try {
-      const out = await postTurn(sessionRef.current, text, blob);
+      const out = await postTurn(sessionRef.current, text, blob, langRef.current);
       if (!alive.current) return;
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
       await speakThenListen(out.assistant_message.text);
@@ -395,7 +399,7 @@ export default function ChatView({
       </div>
 
       <Modal open={reviewing} onClose={() => setReviewing(false)} title="Conversation review" wide>
-        <ReviewCard sessionId={sessionId} voiceName={voiceName} rate={rate} />
+        <ReviewCard sessionId={sessionId} voiceName={voiceName} rate={rate} lang={lang} />
         <div className="row modal-actions">
           <button type="button" className="ghost" onClick={() => setReviewing(false)}>
             Keep talking

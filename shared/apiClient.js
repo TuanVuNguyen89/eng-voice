@@ -76,18 +76,29 @@ export function createApi({ origin = '', appendAudio }) {
     getMastered: () => request('/mastered'),
     addMastered: (sentences) => postJson('/mastered', { sentences }),
 
+    // The vocabulary notebook and its spaced-repetition reviews.
+    listVocab: () => request('/vocab'),
+    addVocab: (item) => postJson('/vocab', item),
+    deleteVocab: (id) => request(`/vocab/${id}`, { method: 'DELETE' }),
+    // grade: 'again' | 'hard' | 'good' | 'easy'. The time zone puts later reviews at local midnight.
+    reviewVocab: (id, grade) =>
+      postJson(`/vocab/${id}/review`, { grade, tz: new Date().getTimezoneOffset() }),
+    explainVocab: (id) => request(`/vocab/${id}/explain`, { method: 'POST' }),
+
     listSessions: () => request('/sessions'),
     createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
     getSession: (id) => request(`/sessions/${id}`),
     deleteSession: (id) => request(`/sessions/${id}`, { method: 'DELETE' }),
     hasTurns: (id) => request(`/sessions/${id}/has-turns`),
     // What went well and what to practise next, for the conversation so far.
-    getReview: (id) => request(`/sessions/${id}/review`),
+    // lang: 'en' or 'vi', the language of the coach's explanations (the server's default is English).
+    getReview: (id, lang) => request(`/sessions/${id}/review${lang ? `?lang=${lang}` : ''}`),
 
-    postTurn(sessionId, text, audio) {
+    postTurn(sessionId, text, audio, lang) {
       const form = new FormData();
       form.append('text', text);
       if (audio) appendAudio(form, audio);
+      if (lang) form.append('lang', lang);
       return request(`/sessions/${sessionId}/turns`, { method: 'POST', body: form });
     },
 

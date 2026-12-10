@@ -66,3 +66,41 @@ def test_review_note_sends_the_transcript_as_labelled_lines(ai):
     body = json.loads(ai.requests[0].read())
     assert '"Food"' in body["messages"][0]["content"]
     assert body["messages"][1]["content"] == "Sao: Do you cook?\nLearner: yes i cook pho"
+
+
+def test_chat_explains_in_english_by_default_and_vietnamese_on_request(ai):
+    ai.handler = lambda r: completion({"reply": "ok"})
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi", lang="vi")
+    en, vi = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert 'Write "why" and "tip" in English' in en and "Vietnamese" not in en.split("Topic")[1]
+    assert 'Write "why" and "tip" in Vietnamese' in vi
+    assert "{explain}" not in en and "{explain}" not in vi
+
+
+def test_review_note_in_vietnamese_keeps_phrases_in_english(ai):
+    ai.handler = lambda r: completion({"overall": "Tốt"})
+    llm.review_note([{"role": "user", "content": "hi"}], "Food")
+    llm.review_note([{"role": "user", "content": "hi"}], "Food", lang="vi")
+    en, vi = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert "tiếng Việt" not in en
+    assert "in Vietnamese (tiếng Việt)" in vi and 'keep each "phrase" in English' in vi
+
+
+def test_explain_vi_sends_the_item_and_returns_the_explanation(ai):
+    ai.handler = lambda r: completion({"vi": "  Dùng 'go' với 'I'.  "})
+    out = llm.explain_vi("fix", "I go to school", "I goes to school", "Use go with I.")
+    assert out == "Dùng 'go' với 'I'."
+    body = json.loads(ai.requests[0].read())
+    assert "corrected version" in body["messages"][0]["content"]
+    assert body["messages"][1]["content"] == (
+        "English: I go to school\nThe learner said: I goes to school\nNote: Use go with I."
+    )
+
+
+def test_explain_vi_without_an_explanation_is_an_error(ai):
+    ai.handler = lambda r: completion({"vi": "  "})
+    with pytest.raises(llm.LLMError, match="no explanation"):
+        llm.explain_vi("word", "three")
+    ai.handler = lambda r: completion({"vi": "x" * 900})
+    assert len(llm.explain_vi("word", "three")) == 500

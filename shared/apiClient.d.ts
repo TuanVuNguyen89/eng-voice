@@ -68,6 +68,9 @@ export interface Drills {
   words: { word: string; tip: string }[];
 }
 
+// The language Sao explains corrections, tips and reviews in. The conversation itself stays English.
+export type ExplainLang = 'en' | 'vi';
+
 // GET /api/sessions/{id}/review, see backend/app/review.py.
 export interface SessionReview {
   turns: number;
@@ -80,6 +83,34 @@ export interface SessionReview {
   phrases: { phrase: string; meaning: string }[];
   next_step: string;
   ai: boolean;
+  lang: ExplainLang; // language of the explanations and the note
+}
+
+export type VocabKind = 'phrase' | 'fix' | 'word';
+export type Grade = 'again' | 'hard' | 'good' | 'easy';
+
+// One notebook entry (see backend/app/vocab.py for what prompt and note hold per kind).
+export interface VocabItem {
+  id: string;
+  kind: VocabKind;
+  text: string; // what the learner says
+  prompt: string;
+  note: string;
+  vi: string | null; // Vietnamese explanation, when the AI wrote one
+  reps: number;
+  lapses: number;
+  interval: number; // days
+  due_at: string;
+  reviewed_at: string | null;
+  created_at: string;
+  next: Record<Grade, number>; // days until the next review per grade; 0: in ten minutes
+}
+
+export interface NewVocabItem {
+  kind?: VocabKind; // default 'phrase'
+  text: string;
+  prompt?: string;
+  note?: string;
 }
 
 export interface Config {
@@ -105,17 +136,24 @@ export interface Api {
   getMastered(): Promise<{ sentences: string[] }>;
   addMastered(sentences: string[]): Promise<{ sentences: string[] }>;
 
+  listVocab(): Promise<{ items: VocabItem[] }>;
+  addVocab(item: NewVocabItem): Promise<VocabItem>;
+  deleteVocab(id: string): Promise<null>;
+  reviewVocab(id: string, grade: Grade): Promise<VocabItem>;
+  explainVocab(id: string): Promise<VocabItem>;
+
   listSessions(): Promise<SessionListItem[]>;
   createSession(topicId: string): Promise<Session>;
   getSession(id: string): Promise<Session>;
   deleteSession(id: string): Promise<null>;
   hasTurns(id: string): Promise<{ has_turns: boolean }>;
-  getReview(id: string): Promise<SessionReview>;
+  getReview(id: string, lang?: ExplainLang): Promise<SessionReview>;
 
   postTurn(
     sessionId: string,
     text: string,
     audio?: unknown,
+    lang?: ExplainLang,
   ): Promise<{ user_message: Message; assistant_message: Message }>;
   transcribe(audio: unknown): Promise<{ text: string }>;
 }

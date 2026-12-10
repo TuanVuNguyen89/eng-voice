@@ -5,6 +5,7 @@ import { isEmbeddedLaunch, updateId } from 'expo-updates';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
+import type { ExplainLang } from '@shared/apiClient';
 import { api, API_ORIGIN } from '@/api';
 import ReminderDebug from '@/components/ReminderDebug';
 import ReminderSettings from '@/components/ReminderSettings';
@@ -18,6 +19,11 @@ import { usePrefs } from '@/state/prefs';
 import { saveMasteredCache, type ThemePref } from '@/storage';
 import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
+
+const EXPLAIN_LANGS = [
+  { value: 'en', label: 'English' },
+  { value: 'vi', label: 'Tiếng Việt' },
+] as const satisfies readonly { value: ExplainLang; label: string }[];
 
 const THEMES = [
   { value: 'system', label: 'Auto' },
@@ -126,6 +132,20 @@ export default function Settings() {
             value={prefs.autoListen}
             onChange={(autoListen) => update({ autoListen })}
           />
+        </Section>
+
+        <Section title="Explanations">
+          <Segments
+            label="Explanation language"
+            options={EXPLAIN_LANGS}
+            value={prefs.explainLang}
+            onChange={(explainLang) => update({ explainLang })}
+          />
+          <Body tone="muted" style={{ fontSize: 14 }}>
+            {prefs.explainLang === 'vi'
+              ? 'Sao giải thích lỗi và mẹo phát âm bằng tiếng Việt. Cuộc trò chuyện vẫn bằng tiếng Anh.'
+              : 'The language of corrections and pronunciation tips. You still talk with Sao in English.'}
+          </Body>
         </Section>
 
         <Section title="Daily reminder">
