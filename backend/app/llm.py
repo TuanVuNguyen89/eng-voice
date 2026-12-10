@@ -43,6 +43,23 @@ Return ONLY a JSON object:
 {explain} Use empty arrays if nothing needs fixing."""
 
 
+PLACEMENT_TEMPLATE = """You are an English speaking examiner. A Vietnamese learner took a short speaking test.
+Part 1: they read sentences aloud (target, what speech recognition heard, and a word-match score).
+Part 2: they answered open questions (speech-to-text, so ignore punctuation and capitalisation).
+Estimate their CEFR speaking level. Return ONLY a JSON object:
+{{"level": "A1" | "A2" | "B1" | "B2" | "C1",
+ "scores": {{"pronunciation": integer 0-100, "grammar": integer 0-100, "vocabulary": integer 0-100, "fluency": integer 0-100}},
+ "summary": string (1-2 encouraging, honest sentences),
+ "strengths": [string] (1-3 short points),
+ "focus": [string] (1-3 short, concrete things to work on)}}
+{explain}"""
+
+PLACEMENT_EXPLAIN = {
+    "en": "Write summary, strengths and focus in simple English.",
+    "vi": "Write summary, strengths and focus in Vietnamese (tiếng Việt); keep English examples in English.",
+}
+
+
 # How the coach writes explanations: lang "en" (default) or "vi" (Settings -> Explanations).
 EXPLAIN = {
     "en": 'Write "why" and "tip" in English, short and simple.',
@@ -72,10 +89,7 @@ Explain the English {what} below in Vietnamese (tiếng Việt). Return ONLY a J
 
 EXPLAIN_VI_KIND = {
     "phrase": ("phrase", ""),
-    "fix": (
-        "sentence (a corrected version of what the learner said)",
-        ", and what was wrong before",
-    ),
+    "fix": ("sentence (a corrected version of what the learner said)", ", and what was wrong before"),
     "word": ("word", ", and how to say it clearly"),
 }
 
@@ -127,11 +141,7 @@ def _complete_json(messages: list[dict], temperature: float) -> dict:
 
 
 def chat(
-    history: list[dict],
-    topic_name: str,
-    starter: str,
-    lang: str = "en",
-    level: str | None = None,
+    history: list[dict], topic_name: str, starter: str, lang: str = "en", level: str | None = None
 ) -> dict:
     """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message.
 
@@ -177,10 +187,7 @@ def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> di
         f"{'Learner' if m['role'] == 'user' else 'Sao'}: {m['content']}" for m in transcript[-40:]
     )
     messages = [
-        {
-            "role": "system",
-            "content": REVIEW_TEMPLATE.format(topic=topic_name, explain=REVIEW_EXPLAIN[lang]),
-        },
+        {"role": "system", "content": REVIEW_TEMPLATE.format(topic=topic_name, explain=REVIEW_EXPLAIN[lang])},
         {"role": "user", "content": lines},
     ]
     return _complete_json(messages, temperature=0.4)
@@ -195,13 +202,26 @@ def explain_vi(kind: str, text: str, prompt: str = "", note: str = "") -> str:
     if note:
         lines.append(f"Note: {note}")
     messages = [
-        {
-            "role": "system",
-            "content": EXPLAIN_VI_TEMPLATE.format(what=what, extra=extra),
-        },
+        {"role": "system", "content": EXPLAIN_VI_TEMPLATE.format(what=what, extra=extra)},
         {"role": "user", "content": "\n".join(lines)},
     ]
     vi = str(_complete_json(messages, temperature=0.3).get("vi") or "").strip()
     if not vi:
         raise LLMError("The AI returned no explanation")
     return vi[:500]
+
+
+def placement(reads: list[dict], answers: list[dict], lang: str = "en") -> dict:
+    """The AI's rating of a placement test (raw JSON; see placement.normalize).
+
+    reads: [{"text", "said", "score"}]; answers: [{"question", "said"}].
+    """
+    lines = ["Part 1"]
+    lines += [f'- target: "{r["text"]}" | heard: "{r["said"]}" | score: {r["score"]}' for r in reads]
+    lines.append("Part 2")
+    lines += [f"- Q: {a['question']}\n  A: {a['said'] or '(no answer)'}" for a in answers]
+    messages = [
+        {"role": "system", "content": PLACEMENT_TEMPLATE.format(explain=PLACEMENT_EXPLAIN[lang])},
+        {"role": "user", "content": "\n".join(lines)},
+    ]
+    return _complete_json(messages, temperature=0.2)
