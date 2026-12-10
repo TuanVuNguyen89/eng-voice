@@ -89,6 +89,12 @@ test('postTurn sends text and lets the platform attach the audio', async () => {
   assert.deepEqual(attached, ['REC']);
 });
 
+test('getReview asks for the review of one conversation', async () => {
+  const calls = fakeFetch(200, { turns: 2 });
+  assert.deepEqual(await createApi({}).getReview('s1'), { turns: 2 });
+  assert.equal(calls[0].url, '/api/sessions/s1/review');
+});
+
 test('transcribe posts the recording through the platform audio hook', async () => {
   const calls = fakeFetch(200, { text: 'hello there' });
   const attached = [];

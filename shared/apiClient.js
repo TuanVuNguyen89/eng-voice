@@ -77,6 +77,8 @@ export function createApi({ origin = '', appendAudio }) {
     getSession: (id) => request(`/sessions/${id}`),
     deleteSession: (id) => request(`/sessions/${id}`, { method: 'DELETE' }),
     hasTurns: (id) => request(`/sessions/${id}/has-turns`),
+    // What went well and what to practise next, for the conversation so far.
+    getReview: (id) => request(`/sessions/${id}/review`),
 
     postTurn(sessionId, text, audio) {
       const form = new FormData();

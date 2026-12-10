@@ -22,6 +22,7 @@ export const {
   getSession,
   deleteSession,
   hasTurns,
+  getReview,
   postTurn,
   transcribe,
 } = api;

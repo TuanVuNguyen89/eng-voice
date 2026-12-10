@@ -68,6 +68,20 @@ export interface Drills {
   words: { word: string; tip: string }[];
 }
 
+// GET /api/sessions/{id}/review, see backend/app/review.py.
+export interface SessionReview {
+  turns: number;
+  words: number;
+  avg_score: number | null;
+  corrections: { said: string; better: string; why: string }[];
+  tips: { word: string; tip: string }[];
+  overall: string; // '' when the AI did not write a note (ai: false)
+  strengths: string[];
+  phrases: { phrase: string; meaning: string }[];
+  next_step: string;
+  ai: boolean;
+}
+
 export interface Config {
   ai_enabled: boolean;
   stt_enabled: boolean; // transcribe() works
@@ -94,6 +108,7 @@ export interface Api {
   getSession(id: string): Promise<Session>;
   deleteSession(id: string): Promise<null>;
   hasTurns(id: string): Promise<{ has_turns: boolean }>;
+  getReview(id: string): Promise<SessionReview>;
 
   postTurn(
     sessionId: string,
