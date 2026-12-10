@@ -6,7 +6,7 @@ const KEYS = {
   auth: 'speakbot.auth', // { username, token }: localStorage with "Remember me", else sessionStorage
   remember: 'speakbot.remember', // '1' if "Remember me" was ticked last time
   prefs: 'speakbot.prefs.v2', // see DEFAULT_PREFS
-  mastered: 'speakbot.mastered', // practice sentences read at 100%
+  mastered: 'speakbot.mastered', // copy of the account's mastered sentences, see @shared/mastered
 };
 
 const DEFAULT_PREFS = {
@@ -60,3 +60,6 @@ export const savePrefs = (prefs) => write(KEYS.prefs, prefs);
 
 export const loadMastered = () => new Set(read(KEYS.mastered, []));
 export const saveMastered = (set) => write(KEYS.mastered, [...set]);
+// Raw: an old bare list, or { owner, items, pending }. @shared/mastered makes sense of it.
+export const loadMasteredCache = () => read(KEYS.mastered, null);
+export const saveMasteredCache = (cache) => write(KEYS.mastered, cache);

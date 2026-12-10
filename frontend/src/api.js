@@ -17,6 +17,8 @@ export const {
   getTopics,
   getDrills,
   getProgress,
+  getMastered,
+  addMastered,
   listSessions,
   createSession,
   getSession,
