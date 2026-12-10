@@ -16,6 +16,7 @@ const DEFAULT_PREFS = {
   autoListen: true,
   theme: 'system',
   voiceInput: 'auto', // speech recognizer: 'auto' | 'browser' | 'server', see @shared/voiceInput
+  explainLang: 'en', // language of corrections, tips and reviews: 'en' | 'vi'
 };
 
 function read(key, fallback, store = localStorage) {
