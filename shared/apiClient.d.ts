@@ -70,6 +70,7 @@ export interface Drills {
 
 export interface Config {
   ai_enabled: boolean;
+  stt_enabled: boolean; // transcribe() works
   min_app_version: string | null;
 }
 
@@ -99,6 +100,7 @@ export interface Api {
     text: string,
     audio?: unknown,
   ): Promise<{ user_message: Message; assistant_message: Message }>;
+  transcribe(audio: unknown): Promise<{ text: string }>;
 }
 
 // Thrown by every call when the server answers with an error status.

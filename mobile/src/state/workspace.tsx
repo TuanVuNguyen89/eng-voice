@@ -121,7 +121,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     api
       .getConfig()
       .then((config) => setLoaded((l) => ({ ...l, config })))
-      .catch(() => setLoaded((l) => ({ ...l, config: { ai_enabled: false, min_app_version: null } })));
+      .catch(() =>
+        setLoaded((l) => ({
+          ...l,
+          config: { ai_enabled: false, stt_enabled: false, min_app_version: null },
+        })),
+      );
   }, [username]);
 
   const newChat = useCallback(async (topicId: string) => {

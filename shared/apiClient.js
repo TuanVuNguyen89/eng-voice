@@ -84,5 +84,12 @@ export function createApi({ origin = '', appendAudio }) {
       if (audio) appendAudio(form, audio);
       return request(`/sessions/${sessionId}/turns`, { method: 'POST', body: form });
     },
+
+    // Speech-to-text on the server, for browsers that cannot recognise speech themselves.
+    transcribe(audio) {
+      const form = new FormData();
+      appendAudio(form, audio);
+      return request('/transcribe', { method: 'POST', body: form });
+    },
   };
 }

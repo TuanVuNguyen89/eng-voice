@@ -89,6 +89,16 @@ test('postTurn sends text and lets the platform attach the audio', async () => {
   assert.deepEqual(attached, ['REC']);
 });
 
+test('transcribe posts the recording through the platform audio hook', async () => {
+  const calls = fakeFetch(200, { text: 'hello there' });
+  const attached = [];
+  const api = createApi({ appendAudio: (form, audio) => attached.push(audio) });
+  assert.deepEqual(await api.transcribe('REC'), { text: 'hello there' });
+  assert.equal(calls[0].url, '/api/transcribe');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(attached, ['REC']);
+});
+
 test('absoluteUrl prefixes server paths with the origin', () => {
   assert.equal(
     createApi({ origin: 'https://x.test' }).absoluteUrl('/api/audio/a/b'),
