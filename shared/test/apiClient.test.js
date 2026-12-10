@@ -132,6 +132,31 @@ test('notebook calls: list, add, review with the time zone, explain, delete', as
   assert.deepEqual(JSON.parse(calls[2].init.body), { grade: 'good', tz: new Date().getTimezoneOffset() });
 });
 
+test('role-plays: list scenarios, start one', async () => {
+  const calls = fakeFetch(200, []);
+  const api = createApi({});
+  await api.getScenarios();
+  await api.createRolePlay('cafe');
+  assert.equal(calls[0].url, '/api/scenarios');
+  assert.equal(calls[1].url, '/api/sessions');
+  assert.deepEqual(JSON.parse(calls[1].init.body), { scenario_id: 'cafe' });
+});
+
+test('placement test: content, latest result, submit with or without a language', async () => {
+  const calls = fakeFetch(200, {});
+  const api = createApi({});
+  await api.getPlacementTest();
+  await api.getPlacement();
+  await api.submitPlacement({ r1: 'my name is lan' });
+  await api.submitPlacement({ q1: 'hi' }, 'vi');
+  assert.deepEqual(
+    calls.map((c) => c.url),
+    ['/api/placement/test', '/api/placement', '/api/placement', '/api/placement'],
+  );
+  assert.deepEqual(JSON.parse(calls[2].init.body), { answers: { r1: 'my name is lan' } });
+  assert.deepEqual(JSON.parse(calls[3].init.body), { answers: { q1: 'hi' }, lang: 'vi' });
+});
+
 test('getReview asks for the review of one conversation', async () => {
   const calls = fakeFetch(200, { turns: 2 });
   assert.deepEqual(await createApi({}).getReview('s1'), { turns: 2 });
