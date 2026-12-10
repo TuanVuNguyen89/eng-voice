@@ -110,6 +110,28 @@ test('mastered sentences: read the list, add some', async () => {
   assert.deepEqual(JSON.parse(calls[1].init.body), { sentences: ['Hi.', 'Bye.'] });
 });
 
+test('notebook calls: list, add, review with the time zone, explain, delete', async () => {
+  const calls = fakeFetch(200, { items: [] });
+  const api = createApi({});
+  await api.listVocab();
+  await api.addVocab({ kind: 'fix', text: 'I go', prompt: 'I goes' });
+  await api.reviewVocab('v1', 'good');
+  await api.explainVocab('v1');
+  await api.deleteVocab('v1');
+  assert.deepEqual(
+    calls.map((c) => [c.init.method || 'GET', c.url]),
+    [
+      ['GET', '/api/vocab'],
+      ['POST', '/api/vocab'],
+      ['POST', '/api/vocab/v1/review'],
+      ['POST', '/api/vocab/v1/explain'],
+      ['DELETE', '/api/vocab/v1'],
+    ],
+  );
+  assert.deepEqual(JSON.parse(calls[1].init.body), { kind: 'fix', text: 'I go', prompt: 'I goes' });
+  assert.deepEqual(JSON.parse(calls[2].init.body), { grade: 'good', tz: new Date().getTimezoneOffset() });
+});
+
 test('getReview asks for the review of one conversation', async () => {
   const calls = fakeFetch(200, { turns: 2 });
   assert.deepEqual(await createApi({}).getReview('s1'), { turns: 2 });
