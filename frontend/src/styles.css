@@ -462,6 +462,10 @@ button.chip:hover {
   gap: 14px;
   margin-bottom: 12px;
 }
+.chat-head .finish {
+  margin-left: auto;
+  flex-shrink: 0;
+}
 .bubble-status {
   position: relative;
   background: var(--surface);

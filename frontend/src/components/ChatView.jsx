@@ -14,6 +14,8 @@ import AudioClip from './AudioClip';
 import Feedback from './Feedback';
 import Mascot from './Mascot';
 import MessageRow from './MessageRow';
+import Modal from './Modal';
+import ReviewCard from './ReviewCard';
 import { recordingType } from '../recording';
 
 const STATUS_TEXT = {
@@ -25,12 +27,23 @@ const STATUS_TEXT = {
 };
 
 // voiceInput: 'browser' (live words while speaking), 'server' (record, then transcribe) or null (type only).
-export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen, voiceInput, onHasTurns }) {
+// onNewChat: starts a new conversation on the same topic (offered after the review).
+export default function ChatView({
+  sessionId,
+  fresh,
+  voiceName,
+  rate,
+  autoListen,
+  voiceInput,
+  onHasTurns,
+  onNewChat,
+}) {
   const [messages, setMessages] = useState([]);
   const [phase, setPhase] = useState('idle'); // idle | listening | transcribing | thinking | speaking
   const [live, setLive] = useState('');
   const [error, setError] = useState('');
   const [typed, setTyped] = useState('');
+  const [reviewing, setReviewing] = useState(false);
 
   // Refs keep async callbacks reading the latest values.
   const alive = useRef(true);
@@ -281,6 +294,12 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
     setPhase('idle');
   }
 
+  // The learner is done: stop listening and speaking, then show how the conversation went.
+  function openReview() {
+    handleStop();
+    setReviewing(true);
+  }
+
   function handleTypedSubmit(e) {
     e.preventDefault();
     const text = typed.trim();
@@ -309,6 +328,18 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
         <div className={`bubble-status ${error ? 'err' : ''}`} aria-live="polite">
           {error || STATUS_TEXT[phase]}
         </div>
+        {spoke && (
+          <button
+            type="button"
+            className="ghost finish"
+            onClick={openReview}
+            disabled={phase === 'thinking' || phase === 'transcribing'}
+            aria-haspopup="dialog"
+            aria-label="Finish and review this conversation"
+          >
+            <span aria-hidden="true">✓ Review</span>
+          </button>
+        )}
       </div>
       <div className="sr-only" aria-live="polite">
         {lastReply ? `Sao says: ${lastReply.text}` : ''}
@@ -362,6 +393,27 @@ export default function ChatView({ sessionId, fresh, voiceName, rate, autoListen
           </MessageRow>
         )}
       </div>
+
+      <Modal open={reviewing} onClose={() => setReviewing(false)} title="Conversation review" wide>
+        <ReviewCard sessionId={sessionId} voiceName={voiceName} rate={rate} />
+        <div className="row modal-actions">
+          <button type="button" className="ghost" onClick={() => setReviewing(false)}>
+            Keep talking
+          </button>
+          {onNewChat && (
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setReviewing(false);
+                onNewChat();
+              }}
+            >
+              New conversation
+            </button>
+          )}
+        </div>
+      </Modal>
 
       <div className="controls">
         <button
