@@ -1224,6 +1224,9 @@ button.chip:hover {
   justify-content: flex-end;
   margin-top: 18px;
 }
+.modal.wide {
+  max-width: 560px;
+}
 .settings-section + .settings-section {
   margin-top: 16px;
   padding-top: 14px;

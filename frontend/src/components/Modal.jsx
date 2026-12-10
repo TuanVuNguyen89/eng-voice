@@ -3,7 +3,8 @@ import { useFocusTrap } from '../focusTrap';
 
 // Comic-style modal. variant "sheet" slides up from the bottom on small screens.
 // Escape and a click on the backdrop close it; focus returns to where it was.
-export default function Modal({ open, onClose, title, variant = 'dialog', children }) {
+// wide: room for longer content, such as a conversation review.
+export default function Modal({ open, onClose, title, variant = 'dialog', wide = false, children }) {
   const titleId = useId();
   const boxRef = useRef(null);
   const closeRef = useRef(onClose);
@@ -35,7 +36,7 @@ export default function Modal({ open, onClose, title, variant = 'dialog', childr
       <div
         ref={boxRef}
         tabIndex={-1}
-        className={`modal ${variant}`}
+        className={`modal ${variant}${wide ? ' wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
