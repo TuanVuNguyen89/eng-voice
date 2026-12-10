@@ -226,6 +226,7 @@ export default function Workspace({ username, onLogout }) {
                 rate={prefs.rate}
                 autoListen={prefs.autoListen}
                 voiceInput={voiceInput}
+                lang={prefs.explainLang}
                 onHasTurns={setChatHasTurns}
                 onNewChat={() => newChat(chatTopic.id)}
               />
