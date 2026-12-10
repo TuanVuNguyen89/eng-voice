@@ -54,3 +54,15 @@ def test_chat_api_error(ai):
     ai.handler = lambda r: httpx.Response(500, text="boom")
     with pytest.raises(llm.LLMError, match="API error 500"):
         llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+
+
+def test_review_note_sends_the_transcript_as_labelled_lines(ai):
+    ai.handler = lambda r: completion({"overall": "Good", "next_step": "More"})
+    out = llm.review_note(
+        [{"role": "assistant", "content": "Do you cook?"}, {"role": "user", "content": "yes i cook pho"}],
+        "Food",
+    )
+    assert out == {"overall": "Good", "next_step": "More"}
+    body = json.loads(ai.requests[0].read())
+    assert '"Food"' in body["messages"][0]["content"]
+    assert body["messages"][1]["content"] == "Sao: Do you cook?\nLearner: yes i cook pho"
