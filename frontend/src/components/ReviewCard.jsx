@@ -3,6 +3,7 @@ import { getReview } from '../api';
 import { speak } from '../speech';
 import LoadError from './LoadError';
 import Mascot from './Mascot';
+import SaveButton from './SaveButton';
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 
@@ -96,6 +97,7 @@ export default function ReviewCard({ sessionId, voiceName, rate, lang }) {
               <li key={i}>
                 <span className="bad">{c.said}</span> → <span className="good">{c.better}</span>
                 <SayButton text={c.better} {...say} />
+                <SaveButton kind="fix" text={c.better} prompt={c.said} note={c.why} />
                 {c.why && <div className="muted">{c.why}</div>}
               </li>
             ))}
@@ -111,6 +113,7 @@ export default function ReviewCard({ sessionId, voiceName, rate, lang }) {
               <li key={i}>
                 <b>{t.word}</b> — {t.tip}
                 <SayButton text={t.word} {...say} />
+                <SaveButton kind="word" text={t.word} prompt={t.tip} />
               </li>
             ))}
           </ul>
@@ -125,7 +128,12 @@ export default function ReviewCard({ sessionId, voiceName, rate, lang }) {
               <li key={i}>
                 <b>{p.phrase}</b>
                 <SayButton text={p.phrase} {...say} />
-                {p.meaning && <div className="muted">{p.meaning}</div>}
+                <SaveButton kind="phrase" text={p.phrase} prompt={p.meaning} />
+                {p.meaning && (
+                  <div className="muted" lang={review.lang}>
+                    {p.meaning}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
