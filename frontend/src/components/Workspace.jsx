@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
-import { createSession, deleteAccount, deleteSession, getConfig, getTopics, hasTurns } from '../api';
+import {
+  createRolePlay,
+  createSession,
+  deleteAccount,
+  deleteSession,
+  getConfig,
+  getScenarios,
+  getTopics,
+  hasTurns,
+} from '../api';
 import { englishVoices, voiceInputMode } from '../speech';
 import { loadPrefs, saveMasteredCache, savePrefs } from '../storage';
 import { useMastered } from '../useMastered';
 import { VocabProvider } from '../vocab';
 import { applyTheme } from '../theme';
+import ChatPicker from './ChatPicker';
 import ChatView from './ChatView';
 import ConfirmDialog from './ConfirmDialog';
 import DrillView from './DrillView';
@@ -36,12 +46,16 @@ export default function Workspace({ username, onLogout }) {
   const [tab, setTab] = useState('chat');
   const [sessionId, setSessionId] = useState(null);
   const [chatTopicId, setChatTopicId] = useState(null); // topic of the open conversation
+  const [chatScenarioId, setChatScenarioId] = useState(null); // its role-play, if it is one
+  const [scenarios, setScenarios] = useState([]);
+  const [pickMode, setPickMode] = useState('topics'); // Chat picker: 'topics' | 'roleplay'
   const [chatHasTurns, setChatHasTurns] = useState(false);
   const [fresh, setFresh] = useState(false);
   const [error, setError] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [pendingTopic, setPendingTopic] = useState(null); // waiting for "switch topic?" confirmation
+  // Waiting for "switch?" confirmation: { topicId } or { scenarioId }.
+  const [pendingChat, setPendingChat] = useState(null);
   const [deleting, setDeleting] = useState(null); // null, or { busy, error } while "delete account?" is open
   const { mastered, mark: markMastered } = useMastered(username);
 
@@ -68,6 +82,9 @@ export default function Workspace({ username, onLogout }) {
     getTopics()
       .then(setTopics)
       .catch((e) => setError(`Could not load topics: ${e.message}`));
+    getScenarios()
+      .then(setScenarios)
+      .catch(() => {}); // the Role-play list stays on "Loading"; topics still work
     getConfig()
       .then(setConfig)
       .catch(() => setConfig({ ai_enabled: false, stt_enabled: false }));
@@ -107,6 +124,7 @@ export default function Workspace({ username, onLogout }) {
       const s = await createSession(topicId);
       setSessionId(s.id);
       setChatTopicId(topicId);
+      setChatScenarioId(null);
       setChatHasTurns(false);
       setFresh(true);
       setTab('chat');
@@ -115,9 +133,36 @@ export default function Workspace({ username, onLogout }) {
     }
   }
 
-  function switchChatTopic(topicId) {
+  async function newRolePlay(scenarioId) {
+    setError('');
+    discardIfEmpty(sessionId);
+    try {
+      const s = await createRolePlay(scenarioId);
+      setSessionId(s.id);
+      setChatTopicId(s.topic_id);
+      setChatScenarioId(scenarioId);
+      setChatHasTurns(false);
+      setFresh(true);
+      setTab('chat');
+    } catch (e) {
+      setError(`Could not start the role-play: ${e.message}`);
+    }
+  }
+
+  function switchChat({ topicId, scenarioId }) {
+    if (scenarioId) {
+      newRolePlay(scenarioId);
+      return;
+    }
     update({ topicId });
     newChat(topicId);
+  }
+
+  // Leaving a conversation the learner has spoken in: ask first.
+  function askOrSwitch(next) {
+    setSheetOpen(false);
+    if (chatHasTurns) setPendingChat(next);
+    else switchChat(next);
   }
 
   // In Chat, a new topic means a new conversation: ask first if the learner has already spoken.
@@ -128,15 +173,22 @@ export default function Workspace({ username, onLogout }) {
       update({ topicId });
       return;
     }
-    if (topicId === chatTopicId) return;
-    if (chatHasTurns) setPendingTopic(topicId);
-    else switchChatTopic(topicId);
+    if (topicId === chatTopicId && !chatScenarioId) return;
+    askOrSwitch({ topicId });
   }
 
-  function openSession(id, topicId) {
+  function pickScenario(scenarioId) {
+    setSheetOpen(false);
+    if (scenarioId === chatScenarioId) return;
+    askOrSwitch({ scenarioId });
+  }
+
+  function openSession(id, topicId, scenarioId) {
     if (id !== sessionId) discardIfEmpty(sessionId);
     setSessionId(id);
     setChatTopicId(topicId);
+    setChatScenarioId(scenarioId || null);
+    if (scenarioId) setPickMode('roleplay');
     setChatHasTurns(true);
     setFresh(false);
     setTab('chat');
@@ -147,10 +199,32 @@ export default function Workspace({ username, onLogout }) {
 
   const findTopic = (id) => topics.find((t) => t.id === id) || topics[0];
   const chatTopic = findTopic(chatTopicId);
+  const chatScenario = scenarios.find((s) => s.id === chatScenarioId) || null;
   const practiceTopic = findTopic(prefs.topicId);
   const showTopics = tab === 'chat' || tab === 'practice';
-  const barTopic = tab === 'chat' ? chatTopic : practiceTopic;
-  const pending = pendingTopic && findTopic(pendingTopic);
+  // A role-play shows like a topic in the bar: its icon and name.
+  const barTopic = tab === 'chat' ? chatScenario || chatTopic : practiceTopic;
+  const pending =
+    pendingChat &&
+    (pendingChat.scenarioId
+      ? scenarios.find((s) => s.id === pendingChat.scenarioId)
+      : findTopic(pendingChat.topicId));
+  const restartChat = () => (chatScenarioId ? newRolePlay(chatScenarioId) : newChat(chatTopic.id));
+  const picker =
+    tab === 'chat' ? (
+      <ChatPicker
+        mode={pickMode}
+        onMode={setPickMode}
+        topics={topics}
+        scenarios={scenarios}
+        topicId={chatTopic && chatTopic.id}
+        scenarioId={chatScenarioId}
+        onTopic={pickTopic}
+        onScenario={pickScenario}
+      />
+    ) : (
+      <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+    );
 
   return (
     <VocabProvider>
@@ -202,7 +276,7 @@ export default function Workspace({ username, onLogout }) {
           {showTopics && (
             <aside className="panel topics-panel" aria-label="Topics">
               <h2>{tab === 'chat' ? 'Talk about' : 'Practice topic'}</h2>
-              <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+              {picker}
             </aside>
           )}
 
@@ -217,13 +291,17 @@ export default function Workspace({ username, onLogout }) {
               <TopicBar
                 topic={barTopic}
                 onOpenPicker={() => setSheetOpen(true)}
-                onNewChat={tab === 'chat' && sessionId ? () => newChat(chatTopic.id) : null}
+                onNewChat={tab === 'chat' && sessionId ? restartChat : null}
               />
             )}
 
             {tab === 'chat' && chatTopic && sessionId && (
               <>
-                <WordChips words={chatTopic.words} voiceName={prefs.voiceName} rate={prefs.rate} />
+                <WordChips
+                  words={(chatScenario || chatTopic).words}
+                  voiceName={prefs.voiceName}
+                  rate={prefs.rate}
+                />
                 <ChatView
                   key={sessionId}
                   sessionId={sessionId}
@@ -233,8 +311,9 @@ export default function Workspace({ username, onLogout }) {
                   autoListen={prefs.autoListen}
                   voiceInput={voiceInput}
                   lang={prefs.explainLang}
+                  aiEnabled={Boolean(config?.ai_enabled)}
                   onHasTurns={setChatHasTurns}
-                  onNewChat={() => newChat(chatTopic.id)}
+                  onNewChat={restartChat}
                 />
               </>
             )}
@@ -281,7 +360,7 @@ export default function Workspace({ username, onLogout }) {
           title={tab === 'chat' ? 'Talk about' : 'Practice topic'}
           variant="sheet"
         >
-          <TopicPicker topics={topics} activeId={barTopic && barTopic.id} onPick={pickTopic} />
+          {picker}
         </Modal>
 
         <SettingsDialog
@@ -321,11 +400,11 @@ export default function Workspace({ username, onLogout }) {
           confirmLabel="Start new conversation"
           cancelLabel="Keep talking"
           onConfirm={() => {
-            const id = pendingTopic;
-            setPendingTopic(null);
-            switchChatTopic(id);
+            const next = pendingChat;
+            setPendingChat(null);
+            switchChat(next);
           }}
-          onCancel={() => setPendingTopic(null)}
+          onCancel={() => setPendingChat(null)}
         />
       </div>
     </VocabProvider>
