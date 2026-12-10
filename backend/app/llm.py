@@ -33,19 +33,16 @@ def _normalize(data: dict) -> dict:
     }
 
 
-def chat(history: list[dict], topic_name: str, starter: str) -> dict:
-    """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message."""
+def _complete_json(messages: list[dict], temperature: float) -> dict:
+    """One /chat/completions call that must answer with a JSON object."""
     if not settings.openai_api_key:
         raise LLMError("The server has no OPENAI_API_KEY")
 
     body = {
         "model": settings.openai_model,
-        "temperature": 0.7,
+        "temperature": temperature,
         "response_format": {"type": "json_object"},
-        "messages": [
-            {"role": "system", "content": SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter)},
-            *history[-12:],
-        ],
+        "messages": messages,
     }
     try:
         with httpx.Client(timeout=45.0) as client:
@@ -61,7 +58,18 @@ def chat(history: list[dict], topic_name: str, starter: str) -> dict:
         raise LLMError(f"API error {res.status_code}: {res.text[:200]}")
 
     try:
-        content = res.json()["choices"][0]["message"]["content"]
-        return _normalize(json.loads(content))
+        data = json.loads(res.json()["choices"][0]["message"]["content"])
     except (KeyError, IndexError, ValueError, TypeError) as exc:
         raise LLMError("The AI returned an unexpected format") from exc
+    if not isinstance(data, dict):
+        raise LLMError("The AI returned an unexpected format")
+    return data
+
+
+def chat(history: list[dict], topic_name: str, starter: str) -> dict:
+    """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message."""
+    messages = [
+        {"role": "system", "content": SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter)},
+        *history[-12:],
+    ]
+    return _normalize(_complete_json(messages, temperature=0.7))
