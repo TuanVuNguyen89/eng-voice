@@ -65,6 +65,13 @@ def session_out(s: Session, include_messages: bool = True) -> dict:
     return data
 
 
+def read_audio(audio: UploadFile) -> bytes:
+    data = audio.file.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "The recording is too large")
+    return data
+
+
 def offline_reply(topic: dict, turn_index: int) -> str:
     follow = topic["followups"]
     return f"{ACK[turn_index % len(ACK)]} {follow[turn_index % len(follow)]}"
@@ -294,9 +301,7 @@ def add_turn(
     db.flush()
 
     if audio is not None:
-        data = audio.file.read(MAX_AUDIO_BYTES + 1)
-        if len(data) > MAX_AUDIO_BYTES:
-            raise HTTPException(413, "The recording is too large")
+        data = read_audio(audio)
         if data:
             key = f"{s.id}/{user_msg.id}"
             storage.put_audio(key, data, audio.content_type or "audio/webm")
