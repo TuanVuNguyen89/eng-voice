@@ -23,6 +23,7 @@ export const {
   deleteSession,
   hasTurns,
   postTurn,
+  transcribe,
 } = api;
 
 // <audio src> cannot send headers, so audio is fetched with auth and played from a blob URL.
