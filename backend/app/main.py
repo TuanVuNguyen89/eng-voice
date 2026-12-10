@@ -3,11 +3,13 @@ import json
 import random
 import uuid
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import exists, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
 from . import storage
@@ -15,7 +17,7 @@ from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat, review_note
-from .models import Message, Session, User
+from .models import MasteredSentence, Message, Session, User
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
@@ -41,6 +43,13 @@ class Credentials(BaseModel):
 
 class CreateSession(BaseModel):
     topic_id: str
+
+
+SentenceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class MasteredIn(BaseModel):
+    sentences: list[SentenceText] = Field(max_length=500)
 
 
 def message_out(m: Message) -> dict:
@@ -178,6 +187,35 @@ def drills(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
                 seen_word.add(word)
                 words.append({"word": word, "tip": str(t.get("tip") or "")})
     return {"sentences": sentences[:30], "words": words[:40]}
+
+
+def mastered_out(db: DBSession, user: User) -> dict:
+    rows = db.scalars(
+        select(MasteredSentence.text)
+        .where(MasteredSentence.user_id == user.id)
+        .order_by(MasteredSentence.created_at, MasteredSentence.text)
+    ).all()
+    return {"sentences": list(rows)}
+
+
+@app.get("/api/mastered")
+def list_mastered(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Practice sentences this learner has read at 100%, on any device."""
+    return mastered_out(db, user)
+
+
+@app.post("/api/mastered")
+def add_mastered(body: MasteredIn, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Adds sentences (already-known ones are ignored) and returns the whole list."""
+    texts = list(dict.fromkeys(body.sentences))  # unique, in order
+    if texts:
+        db.execute(
+            pg_insert(MasteredSentence)
+            .values([{"user_id": user.id, "text": t} for t in texts])
+            .on_conflict_do_nothing()
+        )
+        db.commit()
+    return mastered_out(db, user)
 
 
 @app.get("/api/topics")
