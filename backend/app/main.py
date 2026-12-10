@@ -17,6 +17,7 @@ from .db import get_db, init_db
 from .llm import LLMError, chat
 from .models import Message, Session, User
 from .progress import average, summarize, turn_score
+from .stt import STTError, transcribe
 
 TOPICS = json.loads((Path(__file__).parent / "topics.json").read_text(encoding="utf-8"))
 TOPIC_BY_ID = {t["id"]: t for t in TOPICS}
@@ -120,7 +121,27 @@ def login(user: User = Depends(current_user)):
 def config(user: User = Depends(current_user)):
     # The model name is deliberately not exposed to the client.
     # min_app_version: the mobile app asks the learner to update when it is older than this.
-    return {"ai_enabled": bool(settings.openai_api_key), "min_app_version": settings.min_app_version or None}
+    # stt_enabled: POST /api/transcribe works, so browsers without speech recognition can still listen.
+    return {
+        "ai_enabled": bool(settings.openai_api_key),
+        "stt_enabled": bool(settings.openai_api_key),
+        "min_app_version": settings.min_app_version or None,
+    }
+
+
+@app.post("/api/transcribe")
+def transcribe_audio(audio: UploadFile = File(...), user: User = Depends(current_user)):
+    """Turns one recorded sentence into text, for browsers that cannot recognise speech themselves."""
+    if not settings.openai_api_key:
+        raise HTTPException(503, "Speech recognition is not set up on this server")
+    data = read_audio(audio)
+    if not data:
+        raise HTTPException(400, "The recording is empty")
+    try:
+        text = transcribe(data, audio.filename or "speech.webm", audio.content_type or "audio/webm")
+    except STTError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    return {"text": text}
 
 
 @app.get("/api/drills")
