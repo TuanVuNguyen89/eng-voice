@@ -5,19 +5,20 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import exists, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import storage
+from . import srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
-from .llm import LLMError, chat, review_note
-from .models import MasteredSentence, Message, Session, User
+from .llm import LLMError, chat, explain_vi, review_note
+from .models import MasteredSentence, Message, Session, User, VocabItem
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
@@ -53,6 +54,13 @@ SentenceText = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 
 class MasteredIn(BaseModel):
     sentences: list[SentenceText] = Field(max_length=500)
+
+
+class VocabIn(BaseModel):
+    kind: Literal["phrase", "fix", "word"] = "phrase"
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+    prompt: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
 
 
 def message_out(m: Message) -> dict:
@@ -219,6 +227,93 @@ def add_mastered(body: MasteredIn, user: User = Depends(current_user), db: DBSes
         )
         db.commit()
     return mastered_out(db, user)
+
+
+def vocab_out(v: VocabItem) -> dict:
+    return {
+        "id": str(v.id),
+        "kind": v.kind,
+        "text": v.text,
+        "prompt": v.prompt,
+        "note": v.note,
+        "vi": v.vi,
+        "reps": v.reps,
+        "lapses": v.lapses,
+        "interval": v.interval,
+        "due_at": v.due_at.isoformat(),
+        "reviewed_at": v.reviewed_at.isoformat() if v.reviewed_at else None,
+        "created_at": v.created_at.isoformat(),
+        # Days until the next review for each grade, shown on the grade buttons (0: in ten minutes).
+        "next": srs.intervals(v.ease, v.interval, v.reps),
+    }
+
+
+def load_owned_vocab(db: DBSession, item_id: uuid.UUID, user: User) -> VocabItem:
+    v = db.scalar(select(VocabItem).where(VocabItem.id == item_id, VocabItem.user_id == user.id))
+    if not v:
+        raise HTTPException(404, "Not in your notebook")
+    return v
+
+
+def try_explain_vi(v: VocabItem) -> None:
+    """Adds a Vietnamese explanation when the AI is available; the item is useful without one."""
+    if not settings.openai_api_key:
+        return
+    try:
+        v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
+    except LLMError as exc:
+        print(f"[vocab] {exc}", flush=True)
+
+
+@app.get("/api/vocab")
+def list_vocab(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The learner's notebook, newest first, with when each item is next due for review."""
+    rows = db.scalars(
+        select(VocabItem)
+        .where(VocabItem.user_id == user.id)
+        .order_by(VocabItem.created_at.desc(), VocabItem.id)
+    ).all()
+    return {"items": [vocab_out(v) for v in rows]}
+
+
+@app.post("/api/vocab", status_code=201)
+def add_vocab(
+    body: VocabIn,
+    response: Response,
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Saves an item, due for review at once. Saving the same text again returns the saved item (200)."""
+    text_key = vocab.key(body.text)
+    if not text_key:
+        raise HTTPException(422, "Nothing to save")
+    owned = select(VocabItem).where(VocabItem.user_id == user.id)
+    existing = db.scalar(owned.where(VocabItem.text_key == text_key))
+    if existing:
+        response.status_code = 200
+        return vocab_out(existing)
+    count = db.scalar(select(func.count()).select_from(owned.subquery()))
+    if count >= vocab.MAX_ITEMS:
+        raise HTTPException(409, f"Your notebook is full ({vocab.MAX_ITEMS} items). Delete some first.")
+
+    v = VocabItem(
+        user_id=user.id, kind=body.kind, text=body.text, text_key=text_key, prompt=body.prompt, note=body.note
+    )
+    try_explain_vi(v)
+    db.add(v)
+    try:
+        db.commit()
+    except IntegrityError:  # the same text saved twice at once: keep the first
+        db.rollback()
+        response.status_code = 200
+        return vocab_out(db.scalar(owned.where(VocabItem.text_key == text_key)))
+    return vocab_out(v)
+
+
+@app.delete("/api/vocab/{item_id}", status_code=204)
+def delete_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    db.delete(load_owned_vocab(db, item_id, user))
+    db.commit()
 
 
 @app.get("/api/topics")
