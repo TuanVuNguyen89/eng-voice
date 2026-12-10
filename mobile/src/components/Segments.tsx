@@ -28,6 +28,7 @@ export default function Segments<T extends string | number>({
             onPress={() => onChange(o.value)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
+            aria-checked={on} // accessibilityState alone is not passed on by react-native-web
             style={{
               minHeight: shape.touch,
               paddingHorizontal: 14,
