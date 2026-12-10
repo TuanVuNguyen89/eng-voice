@@ -58,8 +58,6 @@ export const savePrefs = (prefs) => write(KEYS.prefs, prefs);
 
 // ----- practice -----
 
-export const loadMastered = () => new Set(read(KEYS.mastered, []));
-export const saveMastered = (set) => write(KEYS.mastered, [...set]);
 // Raw: an old bare list, or { owner, items, pending }. @shared/mastered makes sense of it.
 export const loadMasteredCache = () => read(KEYS.mastered, null);
 export const saveMasteredCache = (cache) => write(KEYS.mastered, cache);

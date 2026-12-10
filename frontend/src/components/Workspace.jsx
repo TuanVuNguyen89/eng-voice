@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createSession, deleteAccount, deleteSession, getConfig, getTopics, hasTurns } from '../api';
 import { englishVoices, voiceInputMode } from '../speech';
-import { loadPrefs, saveMastered, savePrefs } from '../storage';
+import { loadPrefs, saveMasteredCache, savePrefs } from '../storage';
+import { useMastered } from '../useMastered';
 import { applyTheme } from '../theme';
 import ChatView from './ChatView';
 import ConfirmDialog from './ConfirmDialog';
@@ -38,6 +39,7 @@ export default function Workspace({ username, onLogout }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pendingTopic, setPendingTopic] = useState(null); // waiting for "switch topic?" confirmation
   const [deleting, setDeleting] = useState(null); // null, or { busy, error } while "delete account?" is open
+  const { mastered, mark: markMastered } = useMastered(username);
 
   const update = (patch) =>
     setPrefs((p) => {
@@ -51,7 +53,7 @@ export default function Workspace({ username, onLogout }) {
     setDeleting({ busy: true, error: '' });
     try {
       await deleteAccount();
-      saveMastered(new Set()); // this device's progress belonged to the deleted account
+      saveMasteredCache(null); // this browser's copy belonged to the deleted account
       onLogout();
     } catch (e) {
       setDeleting({ busy: false, error: `${e.message} Your account was not deleted.` });
@@ -237,6 +239,8 @@ export default function Workspace({ username, onLogout }) {
               voiceName={prefs.voiceName}
               rate={prefs.rate}
               voiceInput={voiceInput}
+              mastered={mastered}
+              onMastered={markMastered}
             />
           )}
 
