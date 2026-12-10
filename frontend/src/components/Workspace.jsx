@@ -223,6 +223,7 @@ export default function Workspace({ username, onLogout }) {
                 voiceName={prefs.voiceName}
                 rate={prefs.rate}
                 autoListen={prefs.autoListen}
+                voiceInput={voiceInput}
                 onHasTurns={setChatHasTurns}
               />
             </>
