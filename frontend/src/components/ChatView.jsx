@@ -6,11 +6,7 @@ import AudioClip from './AudioClip';
 import Feedback from './Feedback';
 import Mascot from './Mascot';
 import MessageRow from './MessageRow';
-
-// AAC in MP4 plays everywhere, iPhones included; WebM (the browser default) does not play on iOS.
-const RECORDING_TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
-// '' lets the browser pick its default.
-const recordingType = () => RECORDING_TYPES.find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+import { recordingType } from '../recording';
 
 const STATUS_TEXT = {
   idle: 'Tap 🎤 and say something.',
