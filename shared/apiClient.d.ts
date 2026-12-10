@@ -15,12 +15,25 @@ export interface Message {
   created_at: string;
 }
 
+export interface Scenario {
+  id: string;
+  name: string;
+  icon: string;
+  topic_id: string; // the topic its words come from
+  setting: string;
+  sao_role: string;
+  learner_role: string;
+  goals: string[];
+  words: string[];
+}
+
 export interface SessionSummary {
   id: string;
   topic_id: string;
-  topic_name: string;
+  topic_name: string; // the scenario's name for a role-play
   title: string;
   created_at: string;
+  scenario: (Scenario & { goals_done: number[] }) | null; // 0-based indexes into goals
 }
 
 export interface Session extends SessionSummary {
@@ -113,6 +126,31 @@ export interface NewVocabItem {
   note?: string;
 }
 
+export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+
+export interface PlacementTest {
+  reads: { id: string; level: Level; text: string }[];
+  questions: { id: string; text: string }[];
+}
+
+export interface PlacementResult {
+  level: Level;
+  scores: {
+    pronunciation: number | null;
+    grammar: number | null;
+    vocabulary: number | null;
+    fluency: number | null;
+  };
+  summary: string;
+  strengths: string[];
+  focus: string[];
+  practice_level: 1 | 2 | 3; // Practice difficulty that suits the level
+  ai: boolean; // false: a rough estimate without the AI
+  lang: ExplainLang;
+  reads: { id: string; score: number }[];
+  created_at: string;
+}
+
 export interface Config {
   ai_enabled: boolean;
   stt_enabled: boolean; // transcribe() works
@@ -142,6 +180,15 @@ export interface Api {
   reviewVocab(id: string, grade: Grade): Promise<VocabItem>;
   explainVocab(id: string): Promise<VocabItem>;
 
+  getScenarios(): Promise<Scenario[]>;
+  createRolePlay(scenarioId: string): Promise<Session>;
+  getPlacementTest(): Promise<PlacementTest>;
+  getPlacement(): Promise<{
+    latest: PlacementResult | null;
+    history: { level: Level; created_at: string }[];
+  }>;
+  submitPlacement(answers: Record<string, string>, lang?: ExplainLang): Promise<PlacementResult>;
+
   listSessions(): Promise<SessionListItem[]>;
   createSession(topicId: string): Promise<Session>;
   getSession(id: string): Promise<Session>;
@@ -154,7 +201,7 @@ export interface Api {
     text: string,
     audio?: unknown,
     lang?: ExplainLang,
-  ): Promise<{ user_message: Message; assistant_message: Message }>;
+  ): Promise<{ user_message: Message; assistant_message: Message; goals_done?: number[] }>;
   transcribe(audio: unknown): Promise<{ text: string }>;
 }
 
