@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createSession, deleteAccount, deleteSession, getConfig, getTopics, hasTurns } from '../api';
-import { englishVoices } from '../speech';
+import { englishVoices, voiceInputMode } from '../speech';
 import { loadPrefs, saveMastered, savePrefs } from '../storage';
 import { applyTheme } from '../theme';
 import ChatView from './ChatView';
@@ -64,7 +64,7 @@ export default function Workspace({ username, onLogout }) {
       .catch((e) => setError(`Could not load topics: ${e.message}`));
     getConfig()
       .then(setConfig)
-      .catch(() => setConfig({ ai_enabled: false, model: '' }));
+      .catch(() => setConfig({ ai_enabled: false, stt_enabled: false }));
     const loadVoices = () => setVoices(englishVoices());
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
@@ -135,6 +135,9 @@ export default function Workspace({ username, onLogout }) {
     setFresh(false);
     setTab('chat');
   }
+
+  // Which speech recognizer the views use; null: none works in this browser (typing still does).
+  const voiceInput = voiceInputMode(prefs.voiceInput, config?.stt_enabled);
 
   const findTopic = (id) => topics.find((t) => t.id === id) || topics[0];
   const chatTopic = findTopic(chatTopicId);
@@ -259,6 +262,7 @@ export default function Workspace({ username, onLogout }) {
         voices={voices}
         config={config}
         username={username}
+        voiceInput={voiceInput}
         onLogout={onLogout}
         onDeleteAccount={() => {
           setSettingsOpen(false);
