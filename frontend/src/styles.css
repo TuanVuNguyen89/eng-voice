@@ -924,6 +924,64 @@ button.chip:hover {
   font-weight: 700;
   color: var(--muted);
 }
+/* ----- conversation review ----- */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.review.loading {
+  flex-direction: row;
+  align-items: center;
+}
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.review-head p {
+  margin: 0;
+  font-weight: 700;
+}
+.review-stats {
+  grid-template-columns: repeat(3, 1fr);
+}
+.review-part h4 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.review-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.review-list li {
+  margin-bottom: 8px;
+}
+.review-list .say {
+  margin-left: 6px;
+}
+.good-list li::marker {
+  content: '✓  ';
+  color: var(--ok);
+  font-weight: 800;
+}
+.next-step {
+  background: var(--note);
+  border: var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--pop-sm);
+  padding: 10px 14px;
+}
+.next-step p {
+  margin: 0;
+}
+.review-section {
+  margin-bottom: 18px;
+}
+.review-section h3 {
+  margin: 0 0 10px;
+}
+
 .chart {
   margin-top: 16px;
 }
@@ -1595,6 +1653,9 @@ button.chip:hover {
 
   .stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .review-stats {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   /* Bottom sheet for picking a topic. */
