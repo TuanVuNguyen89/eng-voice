@@ -9,7 +9,7 @@ import ProgressCard from './ProgressCard';
 import ReviewCard from './ReviewCard';
 import { formatDate, groupSessions, topicsUsed as listTopics, whenLabel } from '@shared/history';
 
-export default function HistoryView({ voiceName, rate, onOpen }) {
+export default function HistoryView({ voiceName, rate, lang, onOpen }) {
   const [sessions, setSessions] = useState([]);
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(''); // a failed action (open, delete)
@@ -131,7 +131,7 @@ export default function HistoryView({ voiceName, rate, onOpen }) {
             </button>
             {showReview && (
               <div className="progress-card review-box">
-                <ReviewCard sessionId={detail.id} voiceName={voiceName} rate={rate} />
+                <ReviewCard sessionId={detail.id} voiceName={voiceName} rate={rate} lang={lang} />
               </div>
             )}
           </section>

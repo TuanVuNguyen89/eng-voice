@@ -399,7 +399,7 @@ export default function ChatView({
       </div>
 
       <Modal open={reviewing} onClose={() => setReviewing(false)} title="Conversation review" wide>
-        <ReviewCard sessionId={sessionId} voiceName={voiceName} rate={rate} />
+        <ReviewCard sessionId={sessionId} voiceName={voiceName} rate={rate} lang={lang} />
         <div className="row modal-actions">
           <button type="button" className="ghost" onClick={() => setReviewing(false)}>
             Keep talking

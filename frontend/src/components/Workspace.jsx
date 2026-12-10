@@ -250,7 +250,12 @@ export default function Workspace({ username, onLogout }) {
           )}
 
           {tab === 'history' && (
-            <HistoryView voiceName={prefs.voiceName} rate={prefs.rate} onOpen={openSession} />
+            <HistoryView
+              voiceName={prefs.voiceName}
+              rate={prefs.rate}
+              lang={prefs.explainLang}
+              onOpen={openSession}
+            />
           )}
         </section>
       </main>
