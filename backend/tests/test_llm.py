@@ -85,3 +85,22 @@ def test_review_note_in_vietnamese_keeps_phrases_in_english(ai):
     en, vi = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
     assert "tiếng Việt" not in en
     assert "in Vietnamese (tiếng Việt)" in vi and 'keep each "phrase" in English' in vi
+
+
+def test_explain_vi_sends_the_item_and_returns_the_explanation(ai):
+    ai.handler = lambda r: completion({"vi": "  Dùng 'go' với 'I'.  "})
+    out = llm.explain_vi("fix", "I go to school", "I goes to school", "Use go with I.")
+    assert out == "Dùng 'go' với 'I'."
+    body = json.loads(ai.requests[0].read())
+    assert "corrected version" in body["messages"][0]["content"]
+    assert body["messages"][1]["content"] == (
+        "English: I go to school\nThe learner said: I goes to school\nNote: Use go with I."
+    )
+
+
+def test_explain_vi_without_an_explanation_is_an_error(ai):
+    ai.handler = lambda r: completion({"vi": "  "})
+    with pytest.raises(llm.LLMError, match="no explanation"):
+        llm.explain_vi("word", "three")
+    ai.handler = lambda r: completion({"vi": "x" * 900})
+    assert len(llm.explain_vi("word", "three")) == 500
