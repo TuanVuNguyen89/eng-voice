@@ -39,7 +39,7 @@
 
 Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. Sao trả lời bằng giọng nói, chấm lỗi ngữ pháp trong câu bạn vừa nói và gợi ý cách phát âm. Toàn bộ giao diện và thông báo dùng tiếng Anh.
 
-Đọc câu trả lời (TTS) chạy ngay trong trình duyệt. Nhận giọng nói (STT) mặc định cũng chạy trong trình duyệt qua **Web Speech API** (Chrome, Edge), chữ hiện ngay khi bạn nói. Trình duyệt không có Web Speech API (Safari, Firefox) thì app tự chuyển sang **nhận giọng nói trên server**: ghi âm từng câu, tự nhận ra lúc bạn ngừng nói, rồi gửi lên backend để chuyển thành chữ (OpenAI `/audio/transcriptions`). Có thể chọn cách nhận giọng nói trong *Settings → Voice input*.
+Đọc câu trả lời (TTS) chạy ngay trong trình duyệt. Nhận giọng nói (STT) mặc định cũng chạy trong trình duyệt qua **Web Speech API** (Chrome, Edge, Safari), chữ hiện ngay khi bạn nói. Trình duyệt không có Web Speech API (Firefox, trình duyệt nhúng trong một số app) thì app tự chuyển sang **nhận giọng nói trên server**: ghi âm từng câu, tự nhận ra lúc bạn ngừng nói, rồi gửi lên backend để chuyển thành chữ (OpenAI `/audio/transcriptions`). Có thể chọn cách nhận giọng nói trong *Settings → Voice input*.
 
 ## Tính năng
 
@@ -88,7 +88,7 @@ nginx (container frontend, :80) ──► FastAPI backend (:8000)
 |---|---|---|
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | có `docker compose` | Luôn cần |
 | [Git](https://git-scm.com/) | bất kỳ | Luôn cần |
-| Chrome hoặc Edge | mới nhất | Firefox và Safari không hỗ trợ đầy đủ nhận giọng nói |
+| Chrome hoặc Edge | mới nhất | Nhận giọng nói tốt nhất. Firefox cần server có `OPENAI_API_KEY` (nhận giọng nói trên server) |
 | [Node.js](https://nodejs.org/) + npm | 22+ | Chỉ khi phát triển frontend |
 | [Python](https://www.python.org/) | 3.12+ | Chỉ khi chạy backend ngoài Docker |
 
@@ -378,7 +378,7 @@ curl http://localhost:8080/api/health    # {"ok":true}
 
 | Triệu chứng | Cách xử lý |
 |---|---|
-| Micro không hoạt động | Mở qua `localhost` hoặc `https` và cho phép micro khi trình duyệt hỏi. Safari và Firefox cần server có `OPENAI_API_KEY` (nhận giọng nói trên server); Chrome và Edge thì không cần |
+| Micro không hoạt động | Mở qua `localhost` hoặc `https` và cho phép micro khi trình duyệt hỏi. Firefox cần server có `OPENAI_API_KEY` (nhận giọng nói trên server). Nhận giọng nói của trình duyệt chập chờn thì thử *Settings → Voice input → Sao server* |
 | Chỉ thấy *"Sao is replying..."* rồi không có trả lời | Kiểm tra `OPENAI_API_KEY` và `OPENAI_BASE_URL`. Lỗi API hiện ngay trong khung chat. Xem `docker compose logs backend` |
 | Port 8080 đã bị chiếm | Đổi `APP_PORT` trong `.env` |
 | Sửa code nhưng trang không đổi | Docker: `docker compose up -d --build`. Vite: tải lại trang |

@@ -1,4 +1,4 @@
-// Speech recognition by Sao's server, for browsers without the Web Speech API (Safari, Firefox)
+// Speech recognition by Sao's server, for browsers without the Web Speech API (e.g. Firefox)
 // or when the learner prefers it: record the turn, notice when the learner stops talking,
 // then send the recording to /api/transcribe.
 import { createSilenceDetector, loudness } from '@shared/silence';

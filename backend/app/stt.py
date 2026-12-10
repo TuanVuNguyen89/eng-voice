@@ -1,6 +1,6 @@
 """Speech-to-text through an OpenAI-compatible /audio/transcriptions endpoint.
 
-Used by browsers that have no built-in speech recognition (Safari, Firefox): they record the
+Used by browsers that have no built-in speech recognition (e.g. Firefox): they record the
 learner and send the audio here instead.
 """
 
