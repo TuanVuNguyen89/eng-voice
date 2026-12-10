@@ -422,6 +422,105 @@ button.danger-btn {
   font-size: 14px;
 }
 
+/* ----- role-play: scenario cards and the mission card ----- */
+.scenarios {
+  display: grid;
+  gap: 8px;
+  max-height: 340px;
+  overflow: auto;
+  padding: 4px;
+}
+.topics-panel .scenarios {
+  max-height: calc(100vh - 300px);
+}
+.scenario {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  background: var(--surface);
+  border: var(--edge);
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: var(--pop-sm);
+  transition: transform 0.12s ease;
+}
+.scenario:hover {
+  transform: rotate(-0.6deg);
+}
+.scenario.active {
+  background: var(--mint);
+  color: var(--on-accent);
+}
+.scenario-name {
+  font-weight: 800;
+  font-size: 15px;
+}
+.scenario-roles {
+  font-size: 13px;
+  color: var(--muted);
+}
+.scenario.active .scenario-roles {
+  color: inherit;
+}
+.mission {
+  background: var(--note);
+  border: var(--edge);
+  border-radius: 16px;
+  box-shadow: var(--pop-sm);
+  padding: 10px 14px;
+  margin: 0 0 12px;
+}
+.mission-roles {
+  margin: 0 0 6px;
+}
+.mission-goals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.mission-goals li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mission-goals li.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.goal-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 800;
+}
+.done .goal-mark {
+  background: var(--mint);
+  color: var(--on-accent);
+}
+.mission .muted {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.mission-done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+}
+
 /* ----- chips & counters ----- */
 .chips {
   display: flex;
