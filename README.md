@@ -45,15 +45,16 @@ Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. 
 
 | Tab | Mô tả |
 |---|---|
-| **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. Nút **Review** cho tổng kết cuộc trò chuyện: số câu, số từ, điểm trung bình, điểm làm tốt, lỗi cần sửa, âm cần luyện, cụm từ nên dùng lần sau và một bước luyện tiếp theo. |
+| **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. Mục **Role-play** có 8 tình huống nhập vai (gọi đồ ở quán cà phê, nhận phòng khách sạn, khám bệnh, hỏi đường, đổi trả hàng, phỏng vấn xin việc, làm thủ tục sân bay, đặt bàn qua điện thoại): Sao đóng một vai, bạn có 3 mục tiêu và mỗi mục được đánh dấu khi bạn hoàn thành. Nút **Review** cho tổng kết cuộc trò chuyện: số câu, số từ, điểm trung bình, điểm làm tốt, lỗi cần sửa, âm cần luyện, cụm từ nên dùng lần sau và một bước luyện tiếp theo. |
+| **Kiểm tra trình độ** | Bài nói khoảng 3 phút (mở ở History hoặc Practice): đọc to 4 câu từ A1 đến B2, rồi trả lời 3 câu hỏi mở. Kết quả gồm trình độ CEFR (A1–C1), điểm phát âm, ngữ pháp, từ vựng, độ trôi chảy, điểm mạnh và việc nên luyện. Practice mặc định chọn độ khó hợp trình độ, và Sao nói ở mức bạn theo kịp. |
 | **Practice** | Đọc câu mẫu, app so khớp từng từ với những gì micro nghe được. Câu đọc đúng 100% được đánh dấu *Mastered* và đồng bộ theo tài khoản, nên mọi thiết bị (web và app) đều thấy. |
 | **Fix mistakes** | Luyện lại các câu bạn đã nói sai và các cặp âm hay phát âm nhầm. |
 | **Notebook** | Sổ từ vựng: bấm **＋ Save** cạnh một lỗi đã sửa, một từ cần luyện phát âm hay một cụm từ (trong Chat, bản tổng kết, Fix mistakes), hoặc tự thêm. Mỗi mục có giải thích bằng tiếng Việt do AI viết. Mục **ôn tập ngắt quãng** đưa ra các thẻ đến hạn: bạn nói câu trả lời, Sao chấm và gợi ý mức nhớ (Again / Hard / Good / Easy), rồi hẹn lần ôn tiếp theo (10 phút, 1 ngày, 3 ngày, 8 ngày…). Tab hiện số thẻ cần ôn. |
-| **History** | Xem lại các cuộc trò chuyện có lượt nói, nghe lại file ghi âm và xem tổng kết của từng cuộc. |
+| **History** | Trình độ hiện tại của bạn, rồi các cuộc trò chuyện có lượt nói: nghe lại file ghi âm và xem tổng kết của từng cuộc. |
 
 *Settings → Explanations* chọn **tiếng Việt** để Sao giải thích lỗi, mẹo phát âm và bản tổng kết bằng tiếng Việt (cuộc trò chuyện vẫn bằng tiếng Anh). App mobile cũng có lựa chọn này cho phần Chat.
 
-Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi. Không có nhận giọng nói trên server; phần tổng kết chỉ có các con số và một lời khuyên chung; sổ từ vẫn dùng được nhưng không có giải thích tiếng Việt.
+Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi. Không có nhận giọng nói trên server; phần tổng kết chỉ có các con số và một lời khuyên chung; sổ từ vẫn dùng được nhưng không có giải thích tiếng Việt. Role-play đi theo lời thoại có sẵn và mục tiêu chỉ để tham khảo; bài kiểm tra trình độ cho mức ước lượng từ phần đọc và độ dài câu trả lời.
 
 ## Công nghệ
 
@@ -245,9 +246,11 @@ eng-voice/
 │   │   ├── stt.py             # gửi file ghi âm tới /audio/transcriptions
 │   │   ├── review.py          # tổng kết một cuộc trò chuyện (đếm từ dữ liệu + lời nhận xét của AI)
 │   │   ├── vocab.py           # sổ từ: các loại mục, giới hạn, khoá chống trùng
+│   │   ├── placement.py       # bài kiểm tra trình độ: nội dung, chấm phần đọc, mức ước lượng khi không có AI
+│   │   ├── scenarios.json     # 8 tình huống nhập vai: vai của Sao, của bạn, mục tiêu, lời thoại offline
 │   │   ├── srs.py             # ôn tập ngắt quãng (biến thể SM-2), hạn ôn tính từ nửa đêm giờ địa phương
 │   │   ├── db.py              # kết nối PostgreSQL, tạo bảng khi khởi động
-│   │   ├── models.py          # User, Session, Message, MasteredSentence, VocabItem
+│   │   ├── models.py          # User, Session, Message, MasteredSentence, VocabItem, PlacementResult
 │   │   ├── storage.py         # MinIO: lưu và đọc file ghi âm
 │   │   └── topics.json        # 29 chủ đề (SINH TỰ ĐỘNG, đừng sửa tay)
 │   ├── samples_src.py         # NGUỒN câu luyện, câu mở đầu, ghi chú phát âm
@@ -262,7 +265,7 @@ eng-voice/
 │   │   ├── serverSpeech.js    # ghi âm tới khi im lặng rồi gửi lên /api/transcribe
 │   │   ├── useMastered.js     # câu đã Mastered, đồng bộ với tài khoản
 │   │   ├── vocab.js           # sổ từ dùng chung cho mọi màn hình (context React)
-│   │   └── components/        # ChatView, PracticeView, DrillView, VocabView, NotebookReview, HistoryView, Mascot…
+│   │   └── components/        # ChatView, MissionCard, PracticeView, PlacementTest, DrillView, VocabView, HistoryView…
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
@@ -275,6 +278,7 @@ eng-voice/
 │   ├── voiceInput.js          # chọn nhận giọng nói bằng trình duyệt hay server
 │   ├── mastered.js            # giữ bản sao câu Mastered trên thiết bị khớp với server
 │   ├── vocab.js               # sổ từ: thẻ nào đến hạn, gợi ý mức nhớ, nhãn thời gian
+│   ├── placement.js           # bài kiểm tra trình độ: các bước, tên trình độ, điểm thành phần
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
@@ -323,6 +327,10 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
 | `POST` | `/api/vocab/{id}/explain` | Viết lại giải thích tiếng Việt (khi lúc lưu AI bị lỗi). Trả 503 khi server không có API key |
 | `DELETE` | `/api/vocab/{id}` | Xoá một mục khỏi sổ từ |
 | `GET` | `/api/topics` | Danh sách chủ đề |
+| `GET` | `/api/scenarios` | 8 tình huống nhập vai (vai, mục tiêu, từ gợi ý). Tạo hội thoại nhập vai bằng `POST /api/sessions` với `{"scenario_id": ...}`; mỗi lượt nói trả thêm `goals_done` |
+| `GET` | `/api/placement/test` | Nội dung bài kiểm tra: 4 câu đọc (A1–B2) và 3 câu hỏi |
+| `POST` | `/api/placement` | Chấm bài (JSON `{"answers": {"r1": "...", "q1": "..."}, "lang": "en"\|"vi"}`), lưu và trả trình độ, điểm thành phần, nhận xét, `practice_level` |
+| `GET` | `/api/placement` | Kết quả gần nhất (`latest`, `null` nếu chưa làm) và 10 lần gần nhất (`history`) |
 | `GET` | `/api/drills` | Câu đã sửa và từ cần luyện phát âm, lấy từ các lượt nói trước của người dùng |
 | `GET` | `/api/progress?tz=<phút>` | Chuỗi ngày luyện, số câu theo ngày (14 ngày) và điểm trung bình 7 ngày. `tz` là `Date.getTimezoneOffset()` của trình duyệt |
 | `GET` | `/api/sessions` | Danh sách cuộc trò chuyện, kèm điểm trung bình (`avg_score`) |
@@ -387,6 +395,8 @@ curl http://localhost:8080/api/health    # {"ok":true}
 - [ ] Bấm *＋ Save* cạnh một lỗi, mở Notebook, bấm *Start review*, nói câu trả lời rồi chọn mức nhớ
 - [ ] Chọn *Settings → Explanations → Tiếng Việt*, gửi một câu sai: lời giải thích bằng tiếng Việt
 - [ ] Mở History và nghe lại file ghi âm
+- [ ] Chat → *Role-play* → *Order at a café*: gọi đồ, hỏi đồ ăn, trả tiền, cả 3 mục tiêu được đánh dấu
+- [ ] History → *Find my level*: làm hết bài, xem trình độ; Practice chuyển sang độ khó tương ứng
 
 ## Xử lý sự cố
 
