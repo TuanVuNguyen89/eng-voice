@@ -1021,6 +1021,213 @@ button.save-word:hover:not(:disabled) {
   justify-content: flex-end;
 }
 
+/* ----- notebook tab ----- */
+.tab {
+  position: relative;
+}
+.tab-badge {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  background: var(--bubblegum);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+.notebook-due {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--note);
+  border: var(--edge);
+  border-radius: 18px;
+  box-shadow: var(--pop-sm);
+}
+.notebook-due p {
+  margin: 0;
+}
+.due-count {
+  font-size: 22px;
+  font-weight: 700;
+}
+.notebook-add {
+  margin-bottom: 16px;
+}
+.notebook-add h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.notebook-add-fields {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.notebook-add-fields button {
+  white-space: nowrap;
+}
+.notebook-search {
+  margin: 0 0 10px;
+}
+.notebook-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.notebook-item {
+  position: relative;
+  padding: 10px 52px 10px 14px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.notebook-item p {
+  margin: 4px 0 0;
+}
+.notebook-item-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.notebook-text {
+  font-family: var(--display);
+  font-size: 18px;
+}
+.kind,
+.due {
+  padding: 1px 8px;
+  border: 2px solid var(--divider);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.kind-fix {
+  border-color: var(--bubblegum);
+}
+.kind-word {
+  border-color: var(--sky);
+}
+.kind-phrase {
+  border-color: var(--mint);
+}
+.due.now {
+  background: var(--sun);
+  border-color: var(--line);
+  color: var(--on-accent);
+}
+.say.delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.vi {
+  color: var(--ink);
+  font-size: 14px;
+}
+.vi-missing .save-word {
+  margin-left: 0;
+}
+
+/* ----- notebook review ----- */
+.notebook-review .drill-meta {
+  align-items: center;
+}
+button.small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.card-ask {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 13px;
+}
+.card-answer {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--divider);
+}
+.card-answer:focus {
+  outline: none;
+}
+.card-answer p {
+  margin: 4px 0;
+}
+.prompt.answer {
+  color: var(--ok);
+}
+.grades {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.grades-title {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.grade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  background: var(--surface);
+  border: var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--pop-sm);
+  font-family: var(--display);
+  color: var(--ink);
+}
+.grade-label {
+  font-weight: 700;
+  font-size: 16px;
+}
+.grade-next {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.grade-again {
+  border-color: var(--bad);
+}
+.grade.suggested {
+  background: var(--mint);
+  color: var(--on-accent);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shade);
+}
+.grade.suggested .grade-next {
+  color: var(--on-accent);
+}
+.notebook-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.notebook-done h3 {
+  margin: 0;
+  font-size: 26px;
+}
+
 .chart {
   margin-top: 16px;
 }
@@ -1561,7 +1768,7 @@ button.save-word:hover:not(:disabled) {
     bottom: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 4px;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     background: var(--surface);
@@ -1801,4 +2008,29 @@ button.save-word:hover:not(:disabled) {
   color: var(--muted);
   font-size: 14px;
   text-align: center;
+}
+
+/* ----- notebook on phones ----- */
+@media (max-width: 860px) {
+  .tab-badge {
+    position: absolute;
+    top: 0;
+    right: 50%;
+    margin: 0 -26px 0 0;
+    min-width: 18px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .notebook-add-fields {
+    grid-template-columns: 1fr;
+  }
+  .notebook-due button {
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .grades {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
