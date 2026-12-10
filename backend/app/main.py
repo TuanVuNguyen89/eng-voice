@@ -3,7 +3,7 @@ import json
 import random
 import uuid
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import StreamingResponse
@@ -44,6 +44,9 @@ class Credentials(BaseModel):
 class CreateSession(BaseModel):
     topic_id: str
 
+
+# Language of the coach's explanations (Settings -> Explanations); the conversation stays English.
+Lang = Literal["en", "vi"]
 
 SentenceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
@@ -376,6 +379,7 @@ def add_turn(
     session_id: uuid.UUID,
     text: str = Form(...),
     audio: UploadFile | None = File(None),
+    lang: Lang = Form("en"),
     user: User = Depends(current_user),
     db: DBSession = Depends(get_db),
 ):
@@ -407,7 +411,7 @@ def add_turn(
     try:
         if settings.openai_api_key:
             opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
-            out = chat(history, topic["name"], opening_line)
+            out = chat(history, topic["name"], opening_line, lang)
         else:
             turn_index = sum(1 for m in s.messages if m.role == "assistant")
             out = {"reply": offline_reply(topic, turn_index), "feedback": None}
