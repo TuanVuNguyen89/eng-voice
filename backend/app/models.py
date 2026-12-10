@@ -36,6 +36,9 @@ class Session(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # The last review (GET /api/sessions/{id}/review), reused while no turn has been added since.
     review: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Role-play conversations (scenarios.json): the scenario, and the goals the learner has completed.
+    scenario_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    goals_done: Mapped[list | None] = mapped_column(JSONB, nullable=True)
 
     messages: Mapped[list["Message"]] = relationship(
         back_populates="session",
@@ -88,4 +91,16 @@ class VocabItem(Base):
     lapses: Mapped[int] = mapped_column(Integer, default=0)
     due_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PlacementResult(Base):
+    """One placement test: the estimated CEFR level and the rating behind it (see placement.py)."""
+
+    __tablename__ = "placement_results"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    level: Mapped[str] = mapped_column(String(4))
+    result: Mapped[dict] = mapped_column(JSONB)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

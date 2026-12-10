@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groupOf, groupSessions, topicsUsed, whenLabel } from '../history.js';
+import { filterKey, groupOf, groupSessions, topicsUsed, whenLabel } from '../history.js';
 
 const now = new Date(2026, 11, 10, 15, 0); // Thu 10 Dec 2026, 15:00 local time
 const at = (day, hour = 9) => new Date(2026, 11, day, hour, 30).toISOString();
@@ -51,4 +51,33 @@ test('topic filter lists each topic once, by name', () => {
     ['travel', 'Travel'],
     ['work', 'Work'],
   ]);
+});
+
+test('role-plays are filtered apart from free talk on the same topic', () => {
+  const list = [
+    {
+      id: '1',
+      topic_id: 'restaurant',
+      topic_name: 'Restaurant',
+      title: 'a',
+      created_at: '2026-01-01T10:00:00Z',
+    },
+    {
+      id: '2',
+      topic_id: 'restaurant',
+      topic_name: 'Order at a café',
+      title: 'b',
+      created_at: '2026-01-01T09:00:00Z',
+      scenario: { id: 'cafe' },
+    },
+  ];
+  assert.equal(filterKey(list[0]), 'restaurant');
+  assert.equal(filterKey(list[1]), 'roleplay:cafe');
+  assert.deepEqual(topicsUsed(list), [
+    ['roleplay:cafe', 'Order at a café'],
+    ['restaurant', 'Restaurant'],
+  ]);
+  const only = (key) => groupSessions(list, { topicId: key }).flatMap((g) => g.items.map((s) => s.id));
+  assert.deepEqual(only('roleplay:cafe'), ['2']);
+  assert.deepEqual(only('restaurant'), ['1']);
 });

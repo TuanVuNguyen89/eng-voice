@@ -104,3 +104,56 @@ def test_explain_vi_without_an_explanation_is_an_error(ai):
         llm.explain_vi("word", "three")
     ai.handler = lambda r: completion({"vi": "x" * 900})
     assert len(llm.explain_vi("word", "three")) == 500
+
+
+def test_chat_adapts_to_the_learners_level_when_known(ai):
+    ai.handler = lambda r: completion({"reply": "ok"})
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi", level="A2")
+    plain, leveled = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert "CEFR" not in plain
+    assert "about A2 (CEFR)" in leveled
+
+
+SCENARIO = {
+    "sao_role": "the barista",
+    "learner_role": "a customer",
+    "setting": "a café",
+    "opening": "Hi, what can I get you?",
+    "goals": ["Order a drink", "Ask for food", "Pay"],
+}
+
+
+def test_roleplay_stays_in_character_and_reports_goals(ai):
+    ai.handler = lambda r: completion(
+        {"reply": "One latte, coming up!", "goals_done": [1, "2", 7, -1, "x", 2.0], "score": 90}
+    )
+    out = llm.roleplay([{"role": "user", "content": "A latte please"}], SCENARIO, lang="vi", level="B1")
+    assert out["reply"] == "One latte, coming up!"
+    assert out["goals_done"] == [0, 1]  # 1-based from the AI, 0-based here; unknown numbers dropped
+    assert out["feedback"]["score"] == 90
+    system = json.loads(ai.requests[0].read())["messages"][0]["content"]
+    assert "playing the barista" in system and "plays a customer" in system
+    assert "1. Order a drink\n2. Ask for food\n3. Pay" in system
+    assert "in Vietnamese" in system and "about B1" in system
+
+
+def test_roleplay_without_goals_done(ai):
+    ai.handler = lambda r: completion({"reply": "Sure.", "goals_done": "all"})
+    assert llm.roleplay([{"role": "user", "content": "hi"}], SCENARIO)["goals_done"] == []
+
+
+def test_placement_sends_both_parts(ai):
+    ai.handler = lambda r: completion({"level": "B1"})
+    out = llm.placement(
+        [{"text": "My name is Lan.", "said": "my name is lan", "score": 100}],
+        [{"question": "Tell me about you.", "said": "I am a student"}, {"question": "Why?", "said": ""}],
+        lang="vi",
+    )
+    assert out == {"level": "B1"}
+    body = json.loads(ai.requests[0].read())
+    assert "CEFR" in body["messages"][0]["content"] and "tiếng Việt" in body["messages"][0]["content"]
+    assert body["messages"][1]["content"] == (
+        'Part 1\n- target: "My name is Lan." | heard: "my name is lan" | score: 100\n'
+        "Part 2\n- Q: Tell me about you.\n  A: I am a student\n- Q: Why?\n  A: (no answer)"
+    )

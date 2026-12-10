@@ -6,7 +6,11 @@ export function formatDate(iso: string): string;
 export function formatTime(iso: string): string;
 export function groupOf(iso: string, now?: Date): Group;
 export function whenLabel(iso: string, group: Group): string;
-export function groupSessions<
-  T extends Pick<SessionListItem, 'topic_id' | 'topic_name' | 'title' | 'created_at'>,
->(sessions: T[], options?: { query?: string; topicId?: string; now?: Date }): { name: Group; items: T[] }[];
-export function topicsUsed(sessions: Pick<SessionListItem, 'topic_id' | 'topic_name'>[]): [string, string][];
+type Keyed = Pick<SessionListItem, 'topic_id'> & { scenario?: { id: string } | null };
+
+export function filterKey(s: Keyed): string;
+export function groupSessions<T extends Keyed & Pick<SessionListItem, 'topic_name' | 'title' | 'created_at'>>(
+  sessions: T[],
+  options?: { query?: string; topicId?: string; now?: Date },
+): { name: Group; items: T[] }[];
+export function topicsUsed(sessions: (Keyed & Pick<SessionListItem, 'topic_name'>)[]): [string, string][];

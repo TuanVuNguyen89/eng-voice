@@ -24,14 +24,21 @@ export const whenLabel = (iso, group) =>
   group === 'Older' || group === 'Earlier this week' ? formatDate(iso) : formatTime(iso);
 
 /**
- * Filters conversations by search text (title or topic) and topic id, then groups them under
+ * What the topic filter groups a conversation by: its topic, or its role-play
+ * (a role-play has its scenario's name, so it is not mixed with free talk on the same topic).
+ */
+export const filterKey = (s) => (s.scenario?.id ? `roleplay:${s.scenario.id}` : s.topic_id);
+
+/**
+ * Filters conversations by search text (title or topic) and filterKey(), then groups them under
  * headings, keeping the server's newest-first order.
  */
 export function groupSessions(sessions, { query = '', topicId = '', now = new Date() } = {}) {
   const q = query.trim().toLowerCase();
   const shown = sessions.filter(
     (s) =>
-      (!topicId || s.topic_id === topicId) && (!q || `${s.title} ${s.topic_name}`.toLowerCase().includes(q)),
+      (!topicId || filterKey(s) === topicId) &&
+      (!q || `${s.title} ${s.topic_name}`.toLowerCase().includes(q)),
   );
   const out = [];
   shown.forEach((s) => {
@@ -43,9 +50,9 @@ export function groupSessions(sessions, { query = '', topicId = '', now = new Da
   return out;
 }
 
-/** The topics that appear in the list, as [id, name] sorted by name, for the topic filter. */
+/** The topics and role-plays in the list, as [filterKey, name] sorted by name, for the filter. */
 export function topicsUsed(sessions) {
   const seen = new Map();
-  sessions.forEach((s) => seen.set(s.topic_id, s.topic_name));
+  sessions.forEach((s) => seen.set(filterKey(s), s.topic_name));
   return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
 }
