@@ -333,6 +333,20 @@ def review_vocab(
     return vocab_out(v)
 
 
+@app.post("/api/vocab/{item_id}/explain")
+def explain_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Asks the AI again for the Vietnamese explanation (for items saved while it was unavailable)."""
+    v = load_owned_vocab(db, item_id, user)
+    if not settings.openai_api_key:
+        raise HTTPException(503, "Explanations are not set up on this server")
+    try:
+        v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
+    except LLMError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    db.commit()
+    return vocab_out(v)
+
+
 @app.delete("/api/vocab/{item_id}", status_code=204)
 def delete_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
     db.delete(load_owned_vocab(db, item_id, user))
