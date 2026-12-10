@@ -12,6 +12,7 @@ import { createServerTurnListener } from '../serverSpeech';
 import { useMicLevel } from '../micLevel';
 import AudioClip from './AudioClip';
 import Feedback from './Feedback';
+import MissionCard from './MissionCard';
 import Mascot from './Mascot';
 import MessageRow from './MessageRow';
 import Modal from './Modal';
@@ -28,6 +29,7 @@ const STATUS_TEXT = {
 
 // voiceInput: 'browser' (live words while speaking), 'server' (record, then transcribe) or null (type only).
 // lang: 'en' | 'vi', the language Sao explains corrections, tips and the review in.
+// aiEnabled: the server has AI feedback (a role-play's goals are only checked then).
 // onNewChat: starts a new conversation on the same topic (offered after the review).
 export default function ChatView({
   sessionId,
@@ -37,6 +39,7 @@ export default function ChatView({
   autoListen,
   voiceInput,
   lang,
+  aiEnabled,
   onHasTurns,
   onNewChat,
 }) {
@@ -46,6 +49,7 @@ export default function ChatView({
   const [error, setError] = useState('');
   const [typed, setTyped] = useState('');
   const [reviewing, setReviewing] = useState(false);
+  const [scenario, setScenario] = useState(null); // a role-play's scenario and goals, else null
 
   // Refs keep async callbacks reading the latest values.
   const alive = useRef(true);
@@ -87,6 +91,7 @@ export default function ChatView({
     if (!sessionId) return undefined;
     let cancelled = false;
     setMessages([]);
+    setScenario(null);
     setPhase('idle');
     setLive('');
     setError('');
@@ -95,6 +100,7 @@ export default function ChatView({
       .then((s) => {
         if (cancelled || !alive.current) return;
         setMessages(s.messages);
+        setScenario(s.scenario);
         const last = s.messages[s.messages.length - 1];
         // Speak the opening line once, only for a brand-new conversation.
         if (fresh && last && last.role === 'assistant') speakThenListen(last.text);
@@ -256,6 +262,7 @@ export default function ChatView({
       const out = await postTurn(sessionRef.current, text, blob, langRef.current);
       if (!alive.current) return;
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
+      if (out.goals_done) setScenario((sc) => sc && { ...sc, goals_done: out.goals_done });
       await speakThenListen(out.assistant_message.text);
     } catch (e) {
       if (!alive.current) return;
@@ -345,6 +352,9 @@ export default function ChatView({
           </button>
         )}
       </div>
+      {scenario && (
+        <MissionCard scenario={scenario} aiEnabled={aiEnabled} onReview={spoke ? openReview : null} />
+      )}
       <div className="sr-only" aria-live="polite">
         {lastReply ? `Sao says: ${lastReply.text}` : ''}
       </div>
