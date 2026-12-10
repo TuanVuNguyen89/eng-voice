@@ -50,6 +50,9 @@ def init_db(retries: int = 30, delay: float = 2.0) -> None:
                 conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sessions_user_id ON sessions (user_id)"))
                 # Conversation reviews (added later than the table).
                 conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS review jsonb"))
+                # Role-play conversations.
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS scenario_id varchar(64)"))
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS goals_done jsonb"))
             return
         except Exception as exc:  # noqa: BLE001
             if attempt == retries:
