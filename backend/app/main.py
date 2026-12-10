@@ -316,15 +316,19 @@ def session_has_turns(
 
 @app.get("/api/sessions/{session_id}/review")
 def session_review(
-    session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+    session_id: uuid.UUID,
+    lang: Lang = "en",
+    user: User = Depends(current_user),
+    db: DBSession = Depends(get_db),
 ):
     """What went well and what to practise, for the conversation so far."""
     s = load_owned_session(db, session_id, user)
     turns = [(m.text, m.feedback) for m in s.messages if m.role == "user"]
     if not turns:
         raise HTTPException(400, "Say at least one sentence first")
-    if isinstance(s.review, dict) and s.review.get("turns") == len(turns):
-        return s.review  # nothing new was said since the last review
+    cached = s.review if isinstance(s.review, dict) else {}
+    if cached.get("turns") == len(turns) and cached.get("lang", "en") == lang:
+        return cached  # nothing new was said since the last review
 
     stats = collect_review(turns)
     note, keep = None, True
@@ -332,11 +336,11 @@ def session_review(
         topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
         transcript = [{"role": m.role, "content": m.text} for m in s.messages]
         try:
-            note = normalize_note(review_note(transcript, topic["name"]))
+            note = normalize_note(review_note(transcript, topic["name"], lang))
         except LLMError as exc:
             print(f"[review] {exc}", flush=True)
             keep = False  # the counted part still helps; try the AI again next time
-    out = build_review(stats, note)
+    out = build_review(stats, note, lang)
     if keep:
         s.review = out
         db.commit()
