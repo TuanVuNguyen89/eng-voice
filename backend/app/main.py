@@ -13,12 +13,12 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import srs, storage, vocab
+from . import placement, srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
-from .llm import LLMError, chat, explain_vi, review_note, roleplay
-from .models import MasteredSentence, Message, Session, User, VocabItem
+from .llm import LLMError, chat, explain_vi, placement as rate_placement, review_note, roleplay
+from .models import MasteredSentence, Message, PlacementResult, Session, User, VocabItem
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
@@ -65,6 +65,15 @@ class VocabIn(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
     prompt: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+AnswerText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+
+
+class PlacementIn(BaseModel):
+    # What the learner said for each part of the test, by id (see placement.READS and QUESTIONS).
+    answers: dict[Annotated[str, StringConstraints(max_length=8)], AnswerText] = Field(max_length=20)
+    lang: Lang = "en"
 
 
 class VocabReview(BaseModel):
@@ -372,6 +381,62 @@ def explain_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DB
 def delete_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
     db.delete(load_owned_vocab(db, item_id, user))
     db.commit()
+
+
+def placement_out(r: PlacementResult) -> dict:
+    return {**r.result, "level": r.level, "created_at": r.created_at.isoformat()}
+
+
+@app.get("/api/placement/test")
+def placement_test(user: User = Depends(current_user)):
+    """The placement test: sentences to read aloud, then open questions to answer."""
+    return {
+        "reads": [{k: r[k] for k in ("id", "level", "text")} for r in placement.READS],
+        "questions": placement.QUESTIONS,
+    }
+
+
+@app.get("/api/placement")
+def get_placement(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The learner's latest placement result (null if they never took the test) and earlier levels."""
+    rows = db.scalars(
+        select(PlacementResult)
+        .where(PlacementResult.user_id == user.id)
+        .order_by(PlacementResult.created_at.desc())
+        .limit(10)
+    ).all()
+    return {
+        "latest": placement_out(rows[0]) if rows else None,
+        "history": [{"level": r.level, "created_at": r.created_at.isoformat()} for r in rows],
+    }
+
+
+@app.post("/api/placement", status_code=201)
+def take_placement(body: PlacementIn, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Rates a finished placement test and saves the result."""
+    known = {r["id"] for r in placement.READS} | {q["id"] for q in placement.QUESTIONS}
+    unknown = set(body.answers) - known
+    if unknown:
+        raise HTTPException(422, f"Unknown parts: {', '.join(sorted(unknown))}")
+    if not any(body.answers.values()):
+        raise HTTPException(400, "Say something first")
+    reads = placement.score_reads(body.answers)
+    answers = placement.collect_answers(body.answers)
+    rough = placement.fallback(reads, answers, body.lang)
+    rating, ai = rough, False
+    if settings.openai_api_key:
+        try:
+            rating, ai = placement.normalize(rate_placement(reads, answers, body.lang), rough), True
+        except LLMError as exc:
+            print(f"[placement] {exc}", flush=True)
+    out = {
+        **placement.build(rating, ai, body.lang),
+        "reads": [{"id": r["id"], "score": r["score"]} for r in reads],
+    }
+    row = PlacementResult(user_id=user.id, level=out["level"], result=out)
+    db.add(row)
+    db.commit()
+    return placement_out(row)
 
 
 @app.get("/api/topics")
