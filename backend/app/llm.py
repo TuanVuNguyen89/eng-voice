@@ -19,6 +19,16 @@ Review the learner's LAST message and return ONLY a JSON object with this shape:
  "pronunciation_tips": [{{"word": string, "tip": string}}]}}
 {explain} Use empty arrays if nothing needs fixing."""
 
+# The learner's level from the placement test (CEFR), so Sao speaks at a level they can follow.
+LEVEL_HINT = (
+    "\nThe learner's English is about {level} (CEFR): use words and sentence lengths that suit that level."
+)
+
+
+def level_hint(level: str | None) -> str:
+    return LEVEL_HINT.format(level=level) if level else ""
+
+
 # How the coach writes explanations: lang "en" (default) or "vi" (Settings -> Explanations).
 EXPLAIN = {
     "en": 'Write "why" and "tip" in English, short and simple.',
@@ -48,7 +58,10 @@ Explain the English {what} below in Vietnamese (tiếng Việt). Return ONLY a J
 
 EXPLAIN_VI_KIND = {
     "phrase": ("phrase", ""),
-    "fix": ("sentence (a corrected version of what the learner said)", ", and what was wrong before"),
+    "fix": (
+        "sentence (a corrected version of what the learner said)",
+        ", and what was wrong before",
+    ),
     "word": ("word", ", and how to say it clearly"),
 }
 
@@ -99,9 +112,20 @@ def _complete_json(messages: list[dict], temperature: float) -> dict:
     return data
 
 
-def chat(history: list[dict], topic_name: str, starter: str, lang: str = "en") -> dict:
-    """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message."""
-    system = SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter, explain=EXPLAIN[lang])
+def chat(
+    history: list[dict],
+    topic_name: str,
+    starter: str,
+    lang: str = "en",
+    level: str | None = None,
+) -> dict:
+    """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message.
+
+    level: the learner's CEFR level from the placement test, if they took it.
+    """
+    system = SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter, explain=EXPLAIN[lang]) + level_hint(
+        level
+    )
     messages = [
         {"role": "system", "content": system},
         *history[-12:],
@@ -118,7 +142,10 @@ def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> di
         f"{'Learner' if m['role'] == 'user' else 'Sao'}: {m['content']}" for m in transcript[-40:]
     )
     messages = [
-        {"role": "system", "content": REVIEW_TEMPLATE.format(topic=topic_name, explain=REVIEW_EXPLAIN[lang])},
+        {
+            "role": "system",
+            "content": REVIEW_TEMPLATE.format(topic=topic_name, explain=REVIEW_EXPLAIN[lang]),
+        },
         {"role": "user", "content": lines},
     ]
     return _complete_json(messages, temperature=0.4)
@@ -133,7 +160,10 @@ def explain_vi(kind: str, text: str, prompt: str = "", note: str = "") -> str:
     if note:
         lines.append(f"Note: {note}")
     messages = [
-        {"role": "system", "content": EXPLAIN_VI_TEMPLATE.format(what=what, extra=extra)},
+        {
+            "role": "system",
+            "content": EXPLAIN_VI_TEMPLATE.format(what=what, extra=extra),
+        },
         {"role": "user", "content": "\n".join(lines)},
     ]
     vi = str(_complete_json(messages, temperature=0.3).get("vi") or "").strip()
