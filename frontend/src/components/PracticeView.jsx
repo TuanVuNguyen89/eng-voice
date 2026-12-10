@@ -11,9 +11,24 @@ const LEVELS = [
 ];
 
 // mastered: sentences read at 100% (any device); onMastered(text) records a new one.
-export default function PracticeView({ topic, voiceName, rate, voiceInput, mastered, onMastered }) {
+// suggestedLevel: the difficulty that suits the learner (placement test), 0 if unknown;
+// onTakeTest: opens the placement test, offered while there is no suggestion.
+export default function PracticeView({
+  topic,
+  voiceName,
+  rate,
+  voiceInput,
+  mastered,
+  onMastered,
+  suggestedLevel = 0,
+  onTakeTest,
+}) {
   const samples = useMemo(() => (topic && topic.samples) || [], [topic]);
-  const [level, setLevel] = useState(0);
+  const [level, setLevel] = useState(suggestedLevel);
+  // A test taken while Practice is open picks the new level.
+  useEffect(() => {
+    if (suggestedLevel) setLevel(suggestedLevel);
+  }, [suggestedLevel]);
   const pool = useMemo(() => samples.filter((s) => !level || s.level === level), [samples, level]);
 
   const [index, setIndex] = useState(0);
@@ -81,10 +96,21 @@ export default function PracticeView({ topic, voiceName, rate, voiceInput, maste
               onClick={() => setLevel(l.value)}
             >
               {l.label}
+              {l.value && l.value === suggestedLevel ? <span className="sr-only"> (your level)</span> : null}
+              {l.value && l.value === suggestedLevel ? <span aria-hidden="true"> ★</span> : null}
             </button>
           ))}
         </div>
       </div>
+
+      {!suggestedLevel && onTakeTest && (
+        <p className="level-hint">
+          Not sure which level?{' '}
+          <button type="button" className="link" onClick={onTakeTest} aria-haspopup="dialog">
+            Take the 3-minute test
+          </button>
+        </p>
+      )}
 
       {!current && <p className="muted">No sentences at this level.</p>}
 
