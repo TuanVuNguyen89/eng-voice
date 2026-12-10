@@ -85,8 +85,17 @@ export function createApi({ origin = '', appendAudio }) {
       postJson(`/vocab/${id}/review`, { grade, tz: new Date().getTimezoneOffset() }),
     explainVocab: (id) => request(`/vocab/${id}/explain`, { method: 'POST' }),
 
+    // Placement test: its content, the latest result, and rating a finished test.
+    // answers: { [part id]: what the learner said }; lang: language of the written feedback.
+    getPlacementTest: () => request('/placement/test'),
+    getPlacement: () => request('/placement'),
+    submitPlacement: (answers, lang) => postJson('/placement', { answers, ...(lang ? { lang } : {}) }),
+
     listSessions: () => request('/sessions'),
     createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
+    // Role-plays: Sao plays a part and the learner has goals to reach (see backend/app/scenarios.json).
+    getScenarios: () => request('/scenarios'),
+    createRolePlay: (scenarioId) => postJson('/sessions', { scenario_id: scenarioId }),
     getSession: (id) => request(`/sessions/${id}`),
     deleteSession: (id) => request(`/sessions/${id}`, { method: 'DELETE' }),
     hasTurns: (id) => request(`/sessions/${id}/has-turns`),
