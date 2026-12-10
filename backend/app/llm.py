@@ -42,6 +42,17 @@ REVIEW_EXPLAIN = {
 }
 
 
+EXPLAIN_VI_TEMPLATE = """You help a Vietnamese learner of English (A2-B1 level).
+Explain the English {what} below in Vietnamese (tiếng Việt). Return ONLY a JSON object:
+{{"vi": string (1-2 short sentences in Vietnamese: what it means and when to use it{extra}; keep English words you mention in English, in quotes)}}"""
+
+EXPLAIN_VI_KIND = {
+    "phrase": ("phrase", ""),
+    "fix": ("sentence (a corrected version of what the learner said)", ", and what was wrong before"),
+    "word": ("word", ", and how to say it clearly"),
+}
+
+
 def _normalize(data: dict) -> dict:
     corrections = data.get("corrections") if isinstance(data.get("corrections"), list) else []
     tips = data.get("pronunciation_tips") if isinstance(data.get("pronunciation_tips"), list) else []
@@ -111,3 +122,21 @@ def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> di
         {"role": "user", "content": lines},
     ]
     return _complete_json(messages, temperature=0.4)
+
+
+def explain_vi(kind: str, text: str, prompt: str = "", note: str = "") -> str:
+    """A short Vietnamese explanation of a notebook item (see vocab.py for the kinds)."""
+    what, extra = EXPLAIN_VI_KIND.get(kind, EXPLAIN_VI_KIND["phrase"])
+    lines = [f"English: {text}"]
+    if prompt:
+        lines.append(f"{'The learner said' if kind == 'fix' else 'Hint'}: {prompt}")
+    if note:
+        lines.append(f"Note: {note}")
+    messages = [
+        {"role": "system", "content": EXPLAIN_VI_TEMPLATE.format(what=what, extra=extra)},
+        {"role": "user", "content": "\n".join(lines)},
+    ]
+    vi = str(_complete_json(messages, temperature=0.3).get("vi") or "").strip()
+    if not vi:
+        raise LLMError("The AI returned no explanation")
+    return vi[:500]
