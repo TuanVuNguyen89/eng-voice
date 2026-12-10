@@ -383,6 +383,16 @@ def delete_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DBS
     db.commit()
 
 
+def latest_level(db: DBSession, user: User) -> str | None:
+    """The level from the learner's last placement test, so Sao can speak at that level."""
+    return db.scalar(
+        select(PlacementResult.level)
+        .where(PlacementResult.user_id == user.id)
+        .order_by(PlacementResult.created_at.desc())
+        .limit(1)
+    )
+
+
 def placement_out(r: PlacementResult) -> dict:
     return {**r.result, "level": r.level, "created_at": r.created_at.isoformat()}
 
@@ -651,10 +661,10 @@ def add_turn(
 
     try:
         if settings.openai_api_key and scenario:
-            out = roleplay(history, scenario, lang)
+            out = roleplay(history, scenario, lang, latest_level(db, user))
         elif settings.openai_api_key:
             opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
-            out = chat(history, topic["name"], opening_line, lang)
+            out = chat(history, topic["name"], opening_line, lang, latest_level(db, user))
         else:
             turn_index = sum(1 for m in s.messages if m.role == "assistant")
             if scenario:  # its scripted lines, in order: the scene goes on without the AI
