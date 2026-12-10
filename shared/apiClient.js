@@ -76,6 +76,15 @@ export function createApi({ origin = '', appendAudio }) {
     getMastered: () => request('/mastered'),
     addMastered: (sentences) => postJson('/mastered', { sentences }),
 
+    // The vocabulary notebook and its spaced-repetition reviews.
+    listVocab: () => request('/vocab'),
+    addVocab: (item) => postJson('/vocab', item),
+    deleteVocab: (id) => request(`/vocab/${id}`, { method: 'DELETE' }),
+    // grade: 'again' | 'hard' | 'good' | 'easy'. The time zone puts later reviews at local midnight.
+    reviewVocab: (id, grade) =>
+      postJson(`/vocab/${id}/review`, { grade, tz: new Date().getTimezoneOffset() }),
+    explainVocab: (id) => request(`/vocab/${id}/explain`, { method: 'POST' }),
+
     listSessions: () => request('/sessions'),
     createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
     getSession: (id) => request(`/sessions/${id}`),
