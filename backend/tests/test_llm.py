@@ -104,3 +104,12 @@ def test_explain_vi_without_an_explanation_is_an_error(ai):
         llm.explain_vi("word", "three")
     ai.handler = lambda r: completion({"vi": "x" * 900})
     assert len(llm.explain_vi("word", "three")) == 500
+
+
+def test_chat_adapts_to_the_learners_level_when_known(ai):
+    ai.handler = lambda r: completion({"reply": "ok"})
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi")
+    llm.chat([{"role": "user", "content": "hi"}], "Food", "Hi", level="A2")
+    plain, leveled = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert "CEFR" not in plain
+    assert "about A2 (CEFR)" in leveled
