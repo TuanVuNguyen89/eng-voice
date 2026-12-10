@@ -141,3 +141,19 @@ def test_roleplay_stays_in_character_and_reports_goals(ai):
 def test_roleplay_without_goals_done(ai):
     ai.handler = lambda r: completion({"reply": "Sure.", "goals_done": "all"})
     assert llm.roleplay([{"role": "user", "content": "hi"}], SCENARIO)["goals_done"] == []
+
+
+def test_placement_sends_both_parts(ai):
+    ai.handler = lambda r: completion({"level": "B1"})
+    out = llm.placement(
+        [{"text": "My name is Lan.", "said": "my name is lan", "score": 100}],
+        [{"question": "Tell me about you.", "said": "I am a student"}, {"question": "Why?", "said": ""}],
+        lang="vi",
+    )
+    assert out == {"level": "B1"}
+    body = json.loads(ai.requests[0].read())
+    assert "CEFR" in body["messages"][0]["content"] and "tiếng Việt" in body["messages"][0]["content"]
+    assert body["messages"][1]["content"] == (
+        'Part 1\n- target: "My name is Lan." | heard: "my name is lan" | score: 100\n'
+        "Part 2\n- Q: Tell me about you.\n  A: I am a student\n- Q: Why?\n  A: (no answer)"
+    )
