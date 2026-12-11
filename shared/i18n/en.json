@@ -526,5 +526,9 @@
     "later": "Later",
     "note": "Sao reminds you at {{time}}, except on days you have already practised.",
     "channelHint": "A daily nudge to practise English with Sao"
+  },
+  "update": {
+    "title": "Time to update Sao",
+    "body": "This version ({{version}}) no longer works with the server. Please install version {{minimum}} or newer from {{store}}."
   }
 }

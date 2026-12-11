@@ -497,5 +497,9 @@
     "later": "Muộn hơn",
     "note": "Sao nhắc bạn lúc {{time}}, trừ những ngày bạn đã luyện tập.",
     "channelHint": "Lời nhắc mỗi ngày để luyện tiếng Anh với Sao"
+  },
+  "update": {
+    "title": "Đến lúc cập nhật Sao rồi",
+    "body": "Phiên bản này ({{version}}) không còn dùng được với máy chủ. Hãy cài phiên bản {{minimum}} trở lên từ {{store}}."
   }
 }
