@@ -4,34 +4,10 @@ import { dark as darkTokens, light as lightTokens, radius } from '@shared/tokens
 import { useColorScheme } from 'react-native';
 import { usePrefs } from '@/state/prefs';
 
-function palette(t: typeof lightTokens) {
-  return {
-    ...t,
-    // Names from the earlier comic look, kept until every screen uses the token names above.
-    paper: t.bg,
-    divider: t.line,
-    shade: t.overlay,
-    backdrop: t.overlay,
-    onAccent: t.btnInk,
-    muted: t.mute,
-    note: t.amberSoft,
-    soft: t.blueSoft,
-    sun: t.amberSoft,
-    sky: t.blueSoft,
-    bubblegum: t.redSoft,
-    mint: t.greenSoft,
-    bar: t.blue,
-    ok: t.green,
-    okBg: t.greenSoft,
-    bad: t.red,
-    badBg: t.redSoft,
-  };
-}
+export type Colors = typeof lightTokens;
 
-const light = palette(lightTokens);
-const dark = palette(darkTokens);
-
-export type Colors = typeof light;
+const light: Colors = lightTokens;
+const dark: Colors = darkTokens;
 
 // Font family names as loaded in src/app/_layout.tsx.
 export const fonts = {
