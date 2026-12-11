@@ -15,6 +15,7 @@ import { setLanguage } from '@/i18n';
 import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
+import { VocabProvider } from '@/state/vocab';
 import { WorkspaceProvider } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
@@ -27,7 +28,9 @@ export default function RootLayout() {
     <PrefsProvider>
       <AuthProvider>
         <WorkspaceProvider>
-          <App />
+          <VocabProvider>
+            <App />
+          </VocabProvider>
         </WorkspaceProvider>
       </AuthProvider>
     </PrefsProvider>
