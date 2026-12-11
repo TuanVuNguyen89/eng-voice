@@ -1,5 +1,6 @@
 // The signed-in app: four tabs like the web (Talk, Practice, Notebook, Progress) under the AppHeader.
 import { isOlderThan } from '@shared/version';
+import { dueItems } from '@shared/vocab';
 import Constants from 'expo-constants';
 import { Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -8,19 +9,22 @@ import { api } from '@/api';
 import AppHeader from '@/components/layout/AppHeader';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import UpdateRequired from '@/components/UpdateRequired';
+import { useVocab } from '@/state/vocab';
 import { fonts, useTheme } from '@/theme';
 
 const TABS: { name: string; label: string; icon: IconName }[] = [
   { name: 'index', label: 'nav.talk', icon: 'chat' },
   { name: 'practice', label: 'nav.practice', icon: 'mic' },
+  { name: 'notebook', label: 'nav.notebook', icon: 'book' },
   { name: 'progress', label: 'nav.progress', icon: 'chart' },
 ];
 
-// Screens still reachable by route but not shown as tabs.
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [minimum, setMinimum] = useState<string | null>(null);
+  const vocab = useVocab();
+  const dueCount = vocab?.items ? dueItems(vocab.items, vocab.now).length : 0;
 
   // Once per launch: is this app version still accepted? Offline, carry on.
   useEffect(() => {
@@ -41,6 +45,12 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1 },
         tabBarActiveTintColor: colors.inkStrong,
         tabBarInactiveTintColor: colors.faint,
+        tabBarBadgeStyle: {
+          backgroundColor: colors.blue,
+          color: '#fff',
+          fontFamily: fonts.semibold,
+          fontSize: 11,
+        },
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 15 }, // room for Vietnamese marks
         sceneStyle: { backgroundColor: colors.bg },
       }}
@@ -52,6 +62,8 @@ export default function TabsLayout() {
           options={{
             title: t(tab.label),
             tabBarIcon: ({ color }) => <Icon name={tab.icon} size="lg" color={String(color)} />,
+            // Cards to review, on the Notebook tab.
+            tabBarBadge: tab.name === 'notebook' && dueCount ? dueCount : undefined,
           }}
         />
       ))}
