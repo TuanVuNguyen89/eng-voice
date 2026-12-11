@@ -1,55 +1,70 @@
-// Chat: talk with Sao about the chosen topic.
+// Talk: the start screen until a conversation is open, then the conversation with Sao.
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import ChatSession from '@/components/ChatSession';
-import LoadError from '@/components/LoadError';
-import TopicBar from '@/components/TopicBar';
-import WordChips from '@/components/WordChips';
-import { Body, Button, ErrorText } from '@/components/ui';
+import Conversation from '@/components/talk/Conversation';
+import TalkHome from '@/components/talk/TalkHome';
+import { useAuth } from '@/state/auth';
+import { useProgress } from '@/state/progress';
 import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
-export default function ChatTab() {
+export default function TalkTab() {
+  const { t } = useTranslation();
+  const router = useRouter();
   const { colors } = useTheme();
-  const { topics, topicsError, reloadTopics, chat, chatError, chatTopic, newChat, setChatHasTurns } =
-    useWorkspace();
+  const { username } = useAuth();
+  const progress = useProgress();
+  const {
+    topic,
+    topicsError,
+    config,
+    chat,
+    chatError,
+    chatTopic,
+    chatScenario,
+    newChat,
+    restartChat,
+    leaveChat,
+    setChatHasTurns,
+  } = useWorkspace();
+  const [starting, setStarting] = useState(false);
+
+  const pickTopic = () => router.push({ pathname: '/topics', params: { for: 'chat' } });
+
+  async function start() {
+    if (!topic || starting) return;
+    setStarting(true);
+    await newChat(topic.id);
+    setStarting(false);
+  }
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.paper,
-        paddingHorizontal: 14,
-        paddingTop: 10,
-        paddingBottom: 8,
-      }}
-    >
-      {!!topicsError && <LoadError what="topics" message={topicsError} onRetry={reloadTopics} />}
-      {!topicsError && !topics.length && <Body tone="muted">Loading topics...</Body>}
-
-      {chatTopic && (
-        <View style={{ gap: 6 }}>
-          <TopicBar
-            topic={chatTopic}
-            target="chat"
-            onNewChat={chat.sessionId ? () => newChat(chatTopic.id) : undefined}
-          />
-          <WordChips words={chatTopic.words} />
-        </View>
-      )}
-
-      {!!chatError && (
-        <View>
-          <ErrorText>{chatError}</ErrorText>
-          {chatTopic && <Button label="Try again" onPress={() => newChat(chatTopic.id)} />}
-        </View>
-      )}
-
-      {chat.sessionId && (
-        <ChatSession
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {chat.sessionId ? (
+        <Conversation
           key={chat.sessionId}
           sessionId={chat.sessionId}
           fresh={chat.fresh}
-          onHasTurns={setChatHasTurns}
+          subject={chatScenario || chatTopic}
+          isRolePlay={!!chatScenario}
+          aiEnabled={!!config?.ai_enabled}
+          onSpoke={setChatHasTurns}
+          onRestart={restartChat}
+          onLeave={leaveChat}
+          onPickTopic={pickTopic}
+        />
+      ) : (
+        <TalkHome
+          username={username ?? ''}
+          topic={topic}
+          todayTurns={progress.data?.today_turns}
+          dueCount={0}
+          error={(topicsError && t('talk.topicsFailed', { error: topicsError })) || chatError}
+          busy={starting}
+          onStart={start}
+          onPickTopic={pickTopic}
         />
       )}
     </View>
