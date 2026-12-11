@@ -1,71 +1,62 @@
-// Colors, fonts and shapes, taken from the web app's CSS variables (frontend/src/styles.css),
-// so both apps look like the same product. Components read them with useTheme().
+// Colors, fonts and shapes of the Meadow look, the same as the web app's (shared/tokens.js).
+// Components read them with useTheme().
+import { dark as darkTokens, light as lightTokens, radius } from '@shared/tokens';
 import { useColorScheme } from 'react-native';
 import { usePrefs } from '@/state/prefs';
 
-const light = {
-  ink: '#1f2140', // text
-  line: '#1f2140', // comic outlines
-  shade: '#1f2140', // hard drop shadows
-  onAccent: '#1f2140', // text on sun / mint / bubblegum / sky, in both themes
-  muted: '#5b6078',
-  paper: '#fff9ec', // screen background
-  surface: '#ffffff', // cards
-  surface2: '#fff9ec',
-  note: '#fff3b0',
-  soft: '#f3f0ff',
-  divider: 'rgba(31, 33, 64, 0.25)',
-  backdrop: 'rgba(31, 33, 64, 0.45)',
-  sun: '#ffd43b',
-  sky: '#6ec6ff',
-  bubblegum: '#ff7a9a',
-  mint: '#5ed6a4',
-  bar: '#3a9bdc',
-  ok: '#0f7a4a',
-  okBg: '#b9f5d0',
-  bad: '#b3263e',
-  badBg: '#ffd3dc',
-};
+function palette(t: typeof lightTokens) {
+  return {
+    ...t,
+    // Names from the earlier comic look, kept until every screen uses the token names above.
+    paper: t.bg,
+    divider: t.line,
+    shade: t.overlay,
+    backdrop: t.overlay,
+    onAccent: t.btnInk,
+    muted: t.mute,
+    note: t.amberSoft,
+    soft: t.blueSoft,
+    sun: t.amberSoft,
+    sky: t.blueSoft,
+    bubblegum: t.redSoft,
+    mint: t.greenSoft,
+    bar: t.blue,
+    ok: t.green,
+    okBg: t.greenSoft,
+    bad: t.red,
+    badBg: t.redSoft,
+  };
+}
+
+const light = palette(lightTokens);
+const dark = palette(darkTokens);
 
 export type Colors = typeof light;
 
-const dark: Colors = {
-  ...light,
-  ink: '#f2eee3',
-  line: '#d9d4c5',
-  shade: '#05060f',
-  muted: '#aeb2cc',
-  paper: '#15172c',
-  surface: '#23264a',
-  surface2: '#1b1e3a',
-  note: '#3d3820',
-  soft: '#2b2e55',
-  divider: 'rgba(255, 255, 255, 0.22)',
-  backdrop: 'rgba(0, 0, 0, 0.6)',
-  sky: '#4aa3e0',
-  bar: '#4aa3e0',
-  ok: '#6fe3a8',
-  okBg: '#133d2b',
-  bad: '#ff8fa3',
-  badBg: '#4a1a28',
-};
-
 // Font family names as loaded in src/app/_layout.tsx.
 export const fonts = {
-  display: 'Fredoka_600SemiBold', // headings and buttons, like the web's --display
-  displayBold: 'Fredoka_700Bold',
-  body: 'Nunito_500Medium',
-  bodyBold: 'Nunito_700Bold',
-  bodyHeavy: 'Nunito_800ExtraBold',
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  // earlier names
+  display: 'Inter_600SemiBold',
+  displayBold: 'Inter_700Bold',
+  body: 'Inter_400Regular',
+  bodyBold: 'Inter_600SemiBold',
+  bodyHeavy: 'Inter_700Bold',
 };
 
 export const shape = {
-  radius: 22,
-  radiusSm: 14,
-  edge: 3, // outline width
-  pop: 6, // drop-shadow offset
-  popSm: 3,
+  radiusSm: radius.sm, // buttons, inputs
+  radius: radius.md, // cards
+  radiusLg: radius.lg, // sheets
+  hairline: 1, // borders
   touch: 44, // smallest tap target
+  // earlier comic outlines and drop shadows, now flat
+  edge: 1,
+  pop: 0,
+  popSm: 0,
 };
 
 export interface Theme {
