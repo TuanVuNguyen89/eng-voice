@@ -55,6 +55,7 @@ export default function PracticeTab() {
             topic={topic}
             suggestedLevel={placement?.practice_level || 0}
             onPickTopic={() => router.push({ pathname: '/topics', params: { for: 'practice' } })}
+            onTakeTest={() => router.push('/placement')}
             onScore={onScore}
           />
         )}
