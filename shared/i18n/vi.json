@@ -416,7 +416,22 @@
     "deleteBody": "Thao tác này xoá {{username}}, mọi cuộc trò chuyện và mọi bản ghi âm. Không thể hoàn tác.",
     "deleteConfirm": "Xoá vĩnh viễn",
     "deleteCancel": "Giữ tài khoản",
-    "deleteFailed": "{{error}} Tài khoản chưa bị xoá."
+    "deleteFailed": "{{error}} Tài khoản chưa bị xoá.",
+    "phoneVoice": "Giọng mặc định của máy",
+    "change": "Đổi",
+    "changeVoice": "Đổi giọng",
+    "tryVoice": "Nghe thử",
+    "trySample": "How was your day today?",
+    "slower": "Chậm hơn",
+    "faster": "Nhanh hơn",
+    "version": "Phiên bản {{version}}",
+    "update": "bản cập nhật {{id}}",
+    "developer": "Nhà phát triển",
+    "voiceCheck": "Kiểm tra giọng nói",
+    "voicesHint": "Chạm vào một giọng để nghe thử. Bạn có thể tải thêm giọng trong Cài đặt của điện thoại.",
+    "voicesLoading": "Đang tải danh sách giọng…",
+    "voiceSample": "Hi, I'm Sao. Let's practise English together.",
+    "signedInAs": "Đang đăng nhập: {{username}}"
   },
   "time": {
     "due": {

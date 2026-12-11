@@ -436,7 +436,22 @@
     "deleteBody": "This deletes {{username}}, every conversation and every voice recording. It cannot be undone.",
     "deleteConfirm": "Delete forever",
     "deleteCancel": "Keep my account",
-    "deleteFailed": "{{error}} Your account was not deleted."
+    "deleteFailed": "{{error}} Your account was not deleted.",
+    "phoneVoice": "Phone's default voice",
+    "change": "Change",
+    "changeVoice": "Change voice",
+    "tryVoice": "Try",
+    "trySample": "How was your day today?",
+    "slower": "Slower",
+    "faster": "Faster",
+    "version": "Version {{version}}",
+    "update": "update {{id}}",
+    "developer": "Developer",
+    "voiceCheck": "Voice check",
+    "voicesHint": "Tap a voice to hear it. More voices can be downloaded in your phone’s settings.",
+    "voicesLoading": "Loading voices…",
+    "voiceSample": "Hi, I'm Sao. Let's practise English together.",
+    "signedInAs": "Signed in as {{username}}"
   },
   "time": {
     "due": {

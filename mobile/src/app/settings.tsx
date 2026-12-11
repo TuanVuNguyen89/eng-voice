@@ -1,225 +1,222 @@
-// Settings, opened from the gear in the tab header: Sao's voice and speed, hands-free listening,
-// the daily reminder (app only), theme, account and privacy, as on the web.
-import Constants from 'expo-constants';
-import { isEmbeddedLaunch, updateId } from 'expo-updates';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, View } from 'react-native';
+// Settings, opened from the header: Sao's voice and speed, hands-free listening, the language,
+// explanations, theme, the daily reminder (app only), the account and privacy, as on the web.
 import type { ExplainLang } from '@shared/apiClient';
+import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { isEmbeddedLaunch, updateId } from 'expo-updates';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, API_ORIGIN } from '@/api';
 import ReminderDebug from '@/components/ReminderDebug';
 import ReminderSettings from '@/components/settings/ReminderSettings';
-import Segments from '@/components/Segments';
+import SettingRow from '@/components/settings/SettingRow';
+import Button from '@/components/ui/Button';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import Panel from '@/components/ui/Panel';
+import Segmented from '@/components/ui/Segmented';
 import Stepper from '@/components/ui/Stepper';
-import { Body, Button, Card, Checkbox, ErrorText, Heading, Screen } from '@/components/ui';
+import { Title, Txt } from '@/components/ui/Text';
+import Toggle from '@/components/ui/Toggle';
 import { useSay } from '@/hooks/useSay';
+import { LANGUAGES, resolveLanguage } from '@/i18n';
 import { englishVoices, type Voice } from '@/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
-import { saveMasteredCache, type ThemePref } from '@/storage';
 import { useWorkspace } from '@/state/workspace';
+import { saveMasteredCache, type ThemePref, type UiLang } from '@/storage';
 import { useTheme } from '@/theme';
 
-const EXPLAIN_LANGS = [
-  { value: 'en', label: 'English' },
-  { value: 'vi', label: 'Tiếng Việt' },
-] as const satisfies readonly { value: ExplainLang; label: string }[];
+const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 
-const THEMES = [
-  { value: 'system', label: 'Auto' },
-  { value: 'light', label: '☀️ Light' },
-  { value: 'dark', label: '🌙 Dark' },
-] as const satisfies readonly { value: ThemePref; label: string }[];
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const { colors } = useTheme();
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View
-      style={{
-        paddingVertical: 14,
-        borderTopWidth: 2,
-        borderStyle: 'dashed',
-        borderColor: colors.divider,
-        gap: 10,
-      }}
-    >
-      <Heading size={17}>{title}</Heading>
-      {children}
+    <View style={{ gap: 8 }}>
+      <Txt size="small" weight="semibold" tone="mute" accessibilityRole="header">
+        {title}
+      </Txt>
+      <Panel style={{ paddingVertical: 0 }}>{children}</Panel>
     </View>
   );
 }
 
 export default function Settings() {
+  const { t } = useTranslation();
   const router = useRouter();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { username, signOut } = useAuth();
   const { prefs, update } = usePrefs();
   const { config } = useWorkspace();
   const say = useSay();
   const [voices, setVoices] = useState<Voice[]>([]);
-  const [deleting, setDeleting] = useState(false);
+  const [deleting, setDeleting] = useState<{ busy: boolean; error: string } | null>(null);
 
   useEffect(() => {
     englishVoices().then(setVoices);
   }, []);
   const voice = voices.find((v) => v.id === prefs.voiceName);
-  const [error, setError] = useState('');
-
-  function confirmDelete() {
-    Alert.alert(
-      'Delete your account?',
-      `This deletes ${username}, every conversation and every voice recording. It cannot be undone.`,
-      [
-        { text: 'Keep my account', style: 'cancel' },
-        { text: 'Delete forever', style: 'destructive', onPress: deleteAccount },
-      ],
-    );
-  }
+  const feedback =
+    config === null ? t('settings.checking') : config.ai_enabled ? t('settings.aiOn') : t('settings.aiOff');
 
   async function deleteAccount() {
-    setDeleting(true);
-    setError('');
+    setDeleting({ busy: true, error: '' });
     try {
       await api.deleteAccount();
       await saveMasteredCache(null); // this phone's copy belonged to the deleted account
       signOut();
     } catch (e) {
-      setError(`${(e as Error).message} Your account was not deleted.`);
-      setDeleting(false);
+      setDeleting({ busy: false, error: t('settings.deleteFailed', { error: (e as Error).message }) });
     }
   }
 
   return (
-    <Screen>
-      <Card>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 6,
-          }}
-        >
-          <Heading>Settings</Heading>
-          <Button label="Done" onPress={() => router.back()} />
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 18 }}
+      >
+        <View style={{ flex: 1 }}>
+          <Title size="md">{t('settings.title')}</Title>
         </View>
-
-        <Section title="Sao’s voice">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Body style={{ flex: 1 }}>
-              {voice ? `${voice.name} (${voice.lang})` : "Phone's default voice"}
-            </Body>
-            <Button label="Change" accessibilityLabel="Change voice" onPress={() => router.push('/voices')} />
-          </View>
-          <Body tone="muted" bold style={{ fontSize: 14 }}>
-            Speed
-          </Body>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Stepper
-              label="Speaking speed"
-              value={prefs.rate}
-              min={0.6}
-              max={1.3}
-              step={0.05}
-              format={(v) => `${v.toFixed(2)}×`}
-              onChange={(rate) => update({ rate })}
-              lessLabel="Slower"
-              moreLabel="Faster"
+        <Button variant="ghost" icon="x" iconOnly title={t('common.close')} onPress={() => router.back()} />
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 22, paddingBottom: insets.bottom + 32 }}>
+        <Group title={t('settings.voiceGroup')}>
+          <SettingRow
+            first
+            label={t('settings.voice')}
+            hint={voice ? `${voice.name} (${voice.lang})` : t('settings.phoneVoice')}
+          >
+            <Button
+              variant="ghost"
+              title={t('settings.change')}
+              accessibilityLabel={t('settings.changeVoice')}
+              onPress={() => router.push('/voices')}
             />
-            <Button label="🔊 Try" onPress={() => say('How was your day today?')} />
-          </View>
-          <Checkbox
-            label="Listen automatically after Sao speaks"
-            value={prefs.autoListen}
-            onChange={(autoListen) => update({ autoListen })}
-          />
-        </Section>
+          </SettingRow>
+          <SettingRow label={t('settings.speed')} stack>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Stepper
+                label={t('settings.speed')}
+                value={prefs.rate}
+                min={0.6}
+                max={1.3}
+                step={0.05}
+                format={(v) => `${v.toFixed(2)}×`}
+                onChange={(rate) => update({ rate })}
+                lessLabel={t('settings.slower')}
+                moreLabel={t('settings.faster')}
+              />
+              <Button
+                variant="text"
+                icon="volume"
+                title={t('settings.tryVoice')}
+                onPress={() => say(t('settings.trySample'))}
+              />
+            </View>
+          </SettingRow>
+          <SettingRow label={t('settings.handsFree')} hint={t('settings.handsFreeHint')}>
+            <Toggle
+              value={prefs.autoListen}
+              onChange={(autoListen) => update({ autoListen })}
+              label={t('settings.handsFree')}
+            />
+          </SettingRow>
+        </Group>
 
-        <Section title="Explanations">
-          <Segments
-            label="Explanation language"
-            options={EXPLAIN_LANGS}
-            value={prefs.explainLang}
-            onChange={(explainLang) => update({ explainLang })}
-          />
-          <Body tone="muted" style={{ fontSize: 14 }}>
-            {prefs.explainLang === 'vi'
-              ? 'Sao giải thích lỗi và mẹo phát âm bằng tiếng Việt. Cuộc trò chuyện vẫn bằng tiếng Anh.'
-              : 'The language of corrections and pronunciation tips. You still talk with Sao in English.'}
-          </Body>
-        </Section>
+        <Group title={t('settings.appGroup')}>
+          <SettingRow first label={t('settings.language')} stack>
+            <Segmented<UiLang>
+              label={t('settings.language')}
+              value={resolveLanguage(prefs.uiLang)}
+              onChange={(uiLang) => update({ uiLang })}
+              options={LANGUAGES}
+              stretch
+            />
+          </SettingRow>
+          <SettingRow label={t('settings.explain')} hint={t('settings.explainHint')} stack>
+            <Segmented<ExplainLang>
+              label={t('settings.explain')}
+              value={prefs.explainLang}
+              onChange={(explainLang) => update({ explainLang })}
+              options={LANGUAGES}
+              stretch
+            />
+          </SettingRow>
+          <SettingRow label={t('settings.theme')} stack>
+            <Segmented<ThemePref>
+              label={t('settings.theme')}
+              value={prefs.theme}
+              onChange={(theme) => update({ theme })}
+              options={THEMES.map((v) => ({ value: v, label: t(`settings.themes.${v}`) }))}
+              stretch
+            />
+          </SettingRow>
+          <SettingRow label={t('settings.feedback')} hint={feedback} />
+        </Group>
 
-        <Section title="Daily reminder">
+        <Group title={t('reminder.group')}>
           <ReminderSettings />
-        </Section>
-
-        <Section title="Appearance">
-          <Segments
-            label="Theme"
-            options={THEMES}
-            value={prefs.theme}
-            onChange={(theme) => update({ theme })}
-          />
-        </Section>
-
-        <Section title="Feedback">
-          <Body tone="muted">
-            {config === null
-              ? 'Checking...'
-              : config.ai_enabled
-                ? 'Sao checks your grammar and pronunciation.'
-                : 'Sao is using scripted questions, no grading yet.'}
-          </Body>
-        </Section>
+        </Group>
 
         {__DEV__ && (
-          <Section title="Developer">
-            <Button variant="ghost" label="Voice check" onPress={() => router.push('/voice-check')} />
-            <ReminderDebug />
-          </Section>
+          <Group title={t('settings.developer')}>
+            <SettingRow first label={t('settings.voiceCheck')}>
+              <Button
+                variant="ghost"
+                title={t('settings.voiceCheck')}
+                onPress={() => router.push('/voice-check')}
+              />
+            </SettingRow>
+            <View style={{ paddingBottom: 12 }}>
+              <ReminderDebug />
+            </View>
+          </Group>
         )}
 
-        <Section title="Account">
-          <Body>
-            Signed in as <Body bold>{username}</Body>
-          </Body>
-          <Button label="Log out" onPress={signOut} />
-        </Section>
+        <Group title={t('settings.accountGroup')}>
+          <SettingRow first label={t('settings.signedInAs', { username })}>
+            <Button variant="ghost" icon="logout" title={t('settings.logout')} onPress={signOut} />
+          </SettingRow>
+          <SettingRow label={t('settings.delete')} hint={t('settings.deleteHint')}>
+            <Button
+              variant="danger"
+              title={t('settings.delete')}
+              onPress={() => setDeleting({ busy: false, error: '' })}
+            />
+          </SettingRow>
+        </Group>
 
-        <Section title="Delete account">
-          <Body tone="muted">Delete your account, conversations and recordings.</Body>
-          {!!error && <ErrorText>{error}</ErrorText>}
-          <Button
-            variant="danger"
-            label={deleting ? 'Deleting...' : 'Delete account'}
-            busy={deleting}
-            onPress={confirmDelete}
-          />
-        </Section>
-
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginTop: 6,
-          }}
-        >
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable
             accessibilityRole="link"
             onPress={() => Linking.openURL(`${API_ORIGIN}/privacy`)}
             style={{ minHeight: 44, justifyContent: 'center' }}
           >
-            <Body tone="muted" style={{ textDecorationLine: 'underline' }}>
-              Privacy policy
-            </Body>
+            <Txt size="small" tone="blue">
+              {t('settings.privacy')}
+            </Txt>
           </Pressable>
-          <Body tone="muted">
-            Version {Constants.expoConfig?.version}
+          <Txt size="caption" tone="faint">
+            {t('settings.version', { version: Constants.expoConfig?.version })}
             {/* An over-the-air update is running: its short id tells which fix this phone has. */}
-            {!isEmbeddedLaunch && updateId ? ` · update ${updateId.slice(0, 8)}` : ''}
-          </Body>
+            {!isEmbeddedLaunch && updateId ? ` · ${t('settings.update', { id: updateId.slice(0, 8) })}` : ''}
+          </Txt>
         </View>
-      </Card>
-    </Screen>
+      </ScrollView>
+
+      <ConfirmDialog
+        open={!!deleting}
+        danger
+        busy={deleting?.busy}
+        title={t('settings.deleteTitle')}
+        message={deleting?.error || t('settings.deleteBody', { username })}
+        confirmLabel={deleting?.busy ? t('common.deleting') : t('settings.deleteConfirm')}
+        cancelLabel={t('settings.deleteCancel')}
+        onConfirm={deleteAccount}
+        onCancel={() => setDeleting(null)}
+      />
+    </View>
   );
 }
