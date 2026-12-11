@@ -296,6 +296,7 @@ eng-voice/
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
+│   ├── tokens.js              # màu sáng/tối và bo góc của giao diện Meadow (khớp với tokens.css của web, có test)
 │   ├── i18n/                  # chữ trên giao diện, tiếng Anh (en.json) và tiếng Việt (vi.json), cho cả web và app
 │   ├── scripts/check-i18n.mjs # code web hoặc app dùng key nào thì en và vi đều phải có
 │   ├── *.d.ts                 # kiểu TypeScript cho app mobile
