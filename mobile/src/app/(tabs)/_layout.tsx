@@ -5,6 +5,7 @@ import Constants from 'expo-constants';
 import { Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/api';
 import AppHeader from '@/components/layout/AppHeader';
 import Icon, { type IconName } from '@/components/ui/Icon';
@@ -22,6 +23,7 @@ const TABS: { name: string; label: string; icon: IconName }[] = [
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [minimum, setMinimum] = useState<string | null>(null);
   const vocab = useVocab();
   const dueCount = vocab?.items ? dueItems(vocab.items, vocab.now).length : 0;
@@ -42,7 +44,13 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         header: () => <AppHeader />,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1 },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.line,
+          borderTopWidth: 1,
+          height: 58 + insets.bottom, // a little taller than the default, for two-line Vietnamese marks
+          paddingTop: 4,
+        },
         tabBarActiveTintColor: colors.inkStrong,
         tabBarInactiveTintColor: colors.faint,
         tabBarBadgeStyle: {
