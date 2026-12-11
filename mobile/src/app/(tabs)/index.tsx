@@ -1,4 +1,5 @@
 // Talk: the start screen until a conversation is open, then the conversation with Sao.
+import { dueItems } from '@shared/vocab';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,7 @@ import Conversation from '@/components/talk/Conversation';
 import TalkHome from '@/components/talk/TalkHome';
 import { useAuth } from '@/state/auth';
 import { useProgress } from '@/state/progress';
+import { useVocab } from '@/state/vocab';
 import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
@@ -16,6 +18,8 @@ export default function TalkTab() {
   const { colors } = useTheme();
   const { username } = useAuth();
   const progress = useProgress();
+  const vocab = useVocab();
+  const dueCount = vocab?.items ? dueItems(vocab.items, vocab.now).length : 0;
   const {
     topic,
     topicsError,
@@ -60,11 +64,12 @@ export default function TalkTab() {
           username={username ?? ''}
           topic={topic}
           todayTurns={progress.data?.today_turns}
-          dueCount={0}
+          dueCount={dueCount}
           error={(topicsError && t('talk.topicsFailed', { error: topicsError })) || chatError}
           busy={starting}
           onStart={start}
           onPickTopic={pickTopic}
+          onReview={() => router.navigate('/notebook')}
         />
       )}
     </View>
