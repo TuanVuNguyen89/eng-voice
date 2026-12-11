@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { isEmbeddedLaunch, updateId } from 'expo-updates';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, API_ORIGIN } from '@/api';
 import ReminderDebug from '@/components/settings/ReminderDebug';
@@ -29,6 +29,8 @@ import { saveMasteredCache, type ThemePref, type UiLang } from '@/storage';
 import { useTheme } from '@/theme';
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark'];
+// Reminders are local notifications: the app has them, the web preview does not.
+const HAS_REMINDERS = Platform.OS !== 'web';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -156,9 +158,11 @@ export default function Settings() {
           <SettingRow label={t('settings.feedback')} hint={feedback} />
         </Group>
 
-        <Group title={t('reminder.group')}>
-          <ReminderSettings />
-        </Group>
+        {HAS_REMINDERS && (
+          <Group title={t('reminder.group')}>
+            <ReminderSettings />
+          </Group>
+        )}
 
         {__DEV__ && (
           <Group title={t('settings.developer')}>
@@ -169,9 +173,11 @@ export default function Settings() {
                 onPress={() => router.push('/voice-check')}
               />
             </SettingRow>
-            <View style={{ paddingBottom: 12 }}>
-              <ReminderDebug />
-            </View>
+            {HAS_REMINDERS && (
+              <View style={{ paddingBottom: 12 }}>
+                <ReminderDebug />
+              </View>
+            )}
           </Group>
         )}
 
