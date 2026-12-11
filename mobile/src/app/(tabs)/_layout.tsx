@@ -17,8 +17,6 @@ const TABS: { name: string; label: string; icon: IconName }[] = [
 ];
 
 // Screens still reachable by route but not shown as tabs.
-const HIDDEN = ['drill'];
-
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -56,9 +54,6 @@ export default function TabsLayout() {
             tabBarIcon: ({ color }) => <Icon name={tab.icon} size="lg" color={String(color)} />,
           }}
         />
-      ))}
-      {HIDDEN.map((name) => (
-        <Tabs.Screen key={name} name={name} options={{ href: null }} />
       ))}
     </Tabs>
   );
