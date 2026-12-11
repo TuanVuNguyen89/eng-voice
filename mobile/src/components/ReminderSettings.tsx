@@ -2,7 +2,7 @@
 // the learner turns it on; once refused, only the phone's settings can allow it again.
 import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
-import Stepper from '@/components/Stepper';
+import Stepper from '@/components/ui/Stepper';
 import { Body, Button, Checkbox } from '@/components/ui';
 import {
   allowReminders,

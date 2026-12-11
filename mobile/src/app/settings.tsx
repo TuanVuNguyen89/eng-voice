@@ -10,7 +10,7 @@ import { api, API_ORIGIN } from '@/api';
 import ReminderDebug from '@/components/ReminderDebug';
 import ReminderSettings from '@/components/ReminderSettings';
 import Segments from '@/components/Segments';
-import Stepper from '@/components/Stepper';
+import Stepper from '@/components/ui/Stepper';
 import { Body, Button, Card, Checkbox, ErrorText, Heading, Screen } from '@/components/ui';
 import { useSay } from '@/hooks/useSay';
 import { englishVoices, type Voice } from '@/speech';
