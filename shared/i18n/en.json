@@ -482,5 +482,33 @@
       "keeps-stopping": "The microphone keeps stopping on its own. Try again, or type instead.",
       "unavailable": "Speech recognition is not available on this phone. Type instead."
     }
+  },
+  "reminder": {
+    "streak_one": "🔥 {{count}} day in a row",
+    "streak_other": "🔥 {{count}} days in a row",
+    "streakBody": "Say a few sentences to Sao to keep it going!",
+    "nudge": {
+      "a": {
+        "title": "Time for English with Sao",
+        "body": "Say a few sentences to Sao. Two minutes is enough."
+      },
+      "b": {
+        "title": "Sao has a question for you",
+        "body": "Open the app and answer out loud. Practice makes it easier."
+      },
+      "c": {
+        "title": "A little English today?",
+        "body": "Read one sentence in Practice, or chat with Sao for a minute."
+      }
+    },
+    "channel": "Practice reminders",
+    "group": "Daily reminder",
+    "on": "Remind me to practise every day",
+    "blocked": "Notifications for Sao are turned off in your phone’s settings.",
+    "openSettings": "Open phone settings",
+    "time": "Reminder time",
+    "earlier": "Earlier",
+    "later": "Later",
+    "note": "Sao reminds you at {{time}}, except on days you have already practised."
   }
 }

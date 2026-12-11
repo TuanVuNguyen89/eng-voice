@@ -454,5 +454,32 @@
       "keeps-stopping": "Micro cứ tự dừng. Thử lại, hoặc gõ chữ thay vì nói.",
       "unavailable": "Máy này không có nhận dạng giọng nói. Hãy gõ chữ thay vì nói."
     }
+  },
+  "reminder": {
+    "streak_other": "🔥 {{count}} ngày liên tiếp",
+    "streakBody": "Nói vài câu với Sao để giữ chuỗi nhé!",
+    "nudge": {
+      "a": {
+        "title": "Đến giờ nói tiếng Anh với Sao",
+        "body": "Nói vài câu với Sao thôi. Hai phút là đủ."
+      },
+      "b": {
+        "title": "Sao có một câu hỏi cho bạn",
+        "body": "Mở app và trả lời thành tiếng. Luyện nhiều sẽ dễ dần."
+      },
+      "c": {
+        "title": "Hôm nay nói chút tiếng Anh nhé?",
+        "body": "Đọc một câu trong Luyện nói, hoặc trò chuyện với Sao một phút."
+      }
+    },
+    "channel": "Nhắc luyện tập",
+    "group": "Nhắc luyện tập hằng ngày",
+    "on": "Nhắc tôi luyện tập mỗi ngày",
+    "blocked": "Thông báo của Sao đang bị tắt trong Cài đặt của điện thoại.",
+    "openSettings": "Mở Cài đặt điện thoại",
+    "time": "Giờ nhắc",
+    "earlier": "Sớm hơn",
+    "later": "Muộn hơn",
+    "note": "Sao nhắc bạn lúc {{time}}, trừ những ngày bạn đã luyện tập."
   }
 }
