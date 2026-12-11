@@ -79,7 +79,7 @@ function App() {
           <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
           <Stack.Screen name="topics" options={{ presentation: 'modal' }} />
           <Stack.Screen name="voices" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="history/[id]" />
+          <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="voice-check" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

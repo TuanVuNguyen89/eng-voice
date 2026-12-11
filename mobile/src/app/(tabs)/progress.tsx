@@ -191,7 +191,7 @@ export default function History() {
               }}
             >
               <Pressable
-                onPress={() => router.push({ pathname: '/history/[id]', params: { id: s.id } })}
+                onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: s.id } })}
                 accessibilityRole="button"
                 accessibilityHint="Opens the conversation"
                 style={({ pressed }) => ({
