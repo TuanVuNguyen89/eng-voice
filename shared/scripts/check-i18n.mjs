@@ -1,12 +1,14 @@
-// Checks the interface translations: every key the code uses exists in English and Vietnamese,
-// and both files have the same keys (English also has a "_one" form where Vietnamese has none).
+// Checks the interface translations of the web app (frontend/src) and the mobile app (mobile/src):
+// every key the code uses exists in English and Vietnamese, and both files have the same keys
+// (English also has a "_one" form where Vietnamese has none).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = new URL('../src/', import.meta.url).pathname;
+const repo = new URL('../../', import.meta.url).pathname;
+const roots = ['frontend/src/', 'mobile/src/'];
 const langs = {
-  en: JSON.parse(readFileSync(new URL('../../shared/i18n/en.json', import.meta.url), 'utf8')),
-  vi: JSON.parse(readFileSync(new URL('../../shared/i18n/vi.json', import.meta.url), 'utf8')),
+  en: JSON.parse(readFileSync(new URL('../i18n/en.json', import.meta.url), 'utf8')),
+  vi: JSON.parse(readFileSync(new URL('../i18n/vi.json', import.meta.url), 'utf8')),
 };
 
 const flatten = (obj, prefix = '') =>
@@ -31,10 +33,10 @@ function files(dir) {
 const problems = [];
 const used = new Set();
 const CALL = /\bt\(\s*(['`])([^'`]+)\1/g;
-for (const file of files(root)) {
+for (const file of roots.flatMap((r) => files(join(repo, r)))) {
   const text = readFileSync(file, 'utf8');
   for (const [, , key] of text.matchAll(CALL)) {
-    const where = file.slice(root.length);
+    const where = file.slice(repo.length);
     if (key.includes('${')) {
       // A computed key: its fixed part must name a group of keys.
       const prefix = key.slice(0, key.indexOf('${'));

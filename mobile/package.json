@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./test/setup.mjs --test 'test/*.test.mjs'",
-    "doctor": "npx --yes expo-doctor"
+    "doctor": "npx --yes expo-doctor",
+    "check:i18n": "node ../shared/scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",

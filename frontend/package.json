@@ -13,7 +13,7 @@
     "format:check": "prettier --check . && prettier --config .prettierrc.json --check ../shared",
     "lint:shared": "cd ../shared && eslint -c ../frontend/eslint.config.js .",
     "test": "cd ../shared && node --test",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node ../shared/scripts/check-i18n.mjs"
   },
   "dependencies": {
     "i18next": "23.16.8",

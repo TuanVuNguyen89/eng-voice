@@ -4,6 +4,7 @@
   "description": "Plain JavaScript used by both the web app (frontend/) and the mobile app (mobile/). No DOM, no React Native.",
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "check:i18n": "node scripts/check-i18n.mjs"
   }
 }

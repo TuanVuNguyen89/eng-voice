@@ -166,7 +166,7 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y) cho `frontend/` và `shared/`; `:fix` tự sửa được phần nào thì sửa |
 | `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra (cả `shared/`) |
 | `npm test` | Unit test của `shared/` (`node --test`, không cần cài gì thêm) |
-| `npm run check:i18n` | Kiểm tra bản dịch: mọi key dùng trong code đều có trong `en.json` và `vi.json` |
+| `npm run check:i18n` | Kiểm tra bản dịch: mọi key dùng trong code web và app đều có trong `shared/i18n/en.json` và `vi.json` |
 
 ### App mobile (Expo)
 
@@ -280,7 +280,6 @@ eng-voice/
 │   │   ├── lib/               # api.js, speech.js, serverSpeech.js, recording.js, storage.js, theme.js
 │   │   ├── i18n/              # react-i18next: en.json, vi.json, format.js (ngày giờ, "sau 3 ngày"…)
 │   │   └── styles/            # tokens.css (màu sáng/tối, cỡ chữ), base.css, motion.css (hiệu ứng chuyển trang)
-│   ├── scripts/check-i18n.mjs # kiểm tra key dịch: code dùng key nào thì en và vi đều phải có
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
@@ -297,6 +296,8 @@ eng-voice/
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
+│   ├── i18n/                  # chữ trên giao diện, tiếng Anh (en.json) và tiếng Việt (vi.json), cho cả web và app
+│   ├── scripts/check-i18n.mjs # code web hoặc app dùng key nào thì en và vi đều phải có
 │   ├── *.d.ts                 # kiểu TypeScript cho app mobile
 │   └── test/                  # unit test (node --test)
 ├── mobile/                    # app iOS/Android (Expo)
