@@ -147,25 +147,14 @@ export default function Conversation({
         footer={
           <View style={{ gap: 8 }}>
             <Button title={t('review.done')} block onPress={onLeave} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Button
-                  variant="ghost"
-                  title={t('talk.keepTalking')}
-                  block
-                  onPress={() => setReviewing(false)}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button
-                  variant="ghost"
-                  icon="refresh"
-                  title={t('talk.newConversation')}
-                  block
-                  onPress={onRestart}
-                />
-              </View>
-            </View>
+            <Button
+              variant="ghost"
+              icon="refresh"
+              title={t('talk.newConversation')}
+              block
+              onPress={onRestart}
+            />
+            <Button variant="text" title={t('talk.keepTalking')} block onPress={() => setReviewing(false)} />
           </View>
         }
       >
