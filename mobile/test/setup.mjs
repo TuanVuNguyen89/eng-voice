@@ -8,6 +8,7 @@ const FAKES = {
   'expo-audio': new URL('fakes/expo-audio.mjs', here).href,
   'expo-speech': new URL('fakes/expo-speech.mjs', here).href,
   'react-native': new URL('fakes/react-native.mjs', here).href,
+  '@/i18n': new URL('fakes/i18n.mjs', here).href,
 };
 
 registerHooks({
