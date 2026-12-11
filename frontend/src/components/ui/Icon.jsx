@@ -1,4 +1,4 @@
-import { ICONS } from './icons';
+import { ICONS } from '@shared/icons';
 
 /**
  * A line icon from icons.js. Decorative by default (aria-hidden): give the button around it a label.

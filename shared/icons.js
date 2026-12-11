@@ -1,4 +1,5 @@
-// Line icons (24×24, stroked), in the style of Lucide. Each entry is SVG markup drawn by <Icon>.
+// Line icons (24×24, stroked), in the style of Lucide, for the web and mobile apps. Each entry is
+// the inner SVG markup; the apps' <Icon> wraps it with the viewBox, stroke and size.
 export const ICONS = {
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
