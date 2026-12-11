@@ -8,7 +8,7 @@ import { Alert, Linking, Pressable, View } from 'react-native';
 import type { ExplainLang } from '@shared/apiClient';
 import { api, API_ORIGIN } from '@/api';
 import ReminderDebug from '@/components/ReminderDebug';
-import ReminderSettings from '@/components/ReminderSettings';
+import ReminderSettings from '@/components/settings/ReminderSettings';
 import Segments from '@/components/Segments';
 import Stepper from '@/components/ui/Stepper';
 import { Body, Button, Card, Checkbox, ErrorText, Heading, Screen } from '@/components/ui';
