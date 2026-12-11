@@ -61,6 +61,7 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run check:i18n
       # Library versions that don't match the Expo SDK break native builds on EAS.
       - run: npm run doctor
       # Bundles the JS for both platforms: catches broken imports (including ../shared) and
