@@ -46,7 +46,7 @@ function Counter({ children, done }: { children: string; done?: boolean }) {
 export default function Practice() {
   const { colors, dark } = useTheme();
   const say = useSay();
-  const { topicsError, reloadTopics, practiceTopic: topic } = useWorkspace();
+  const { topicsError, reloadTopics, topic } = useWorkspace();
   const { mastered, mark } = useMastered();
   const { listening, listen } = useListenOnce();
 

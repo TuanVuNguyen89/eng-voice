@@ -41,7 +41,8 @@ interface WorkspaceState {
   chatError: string;
   chatTopic: Topic | null;
   chatScenario: Scenario | null;
-  practiceTopic: Topic | null;
+  /** The chosen topic, for Practice and the next conversation. */
+  topic: Topic | null;
   newChat: (topicId: string) => Promise<void>;
   startRolePlay: (scenarioId: string) => Promise<void>;
   /** The same topic or role-play again, as a new conversation. */
@@ -267,7 +268,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       chatError: chatMine ? chatState.error : '',
       chatTopic: find(chat.topicId),
       chatScenario: scenarios.find((s) => s.id === chat.scenarioId) || null,
-      practiceTopic: find(prefs.topicId),
+      topic: find(prefs.topicId),
       newChat,
       startRolePlay,
       restartChat,

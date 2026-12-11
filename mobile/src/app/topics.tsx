@@ -13,8 +13,8 @@ export default function Topics() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ for?: string }>();
   const target: TopicTarget = params.for === 'practice' ? 'practice' : 'chat';
-  const { topics, topicsError, reloadTopics, chatTopic, practiceTopic, pickTopic } = useWorkspace();
-  const activeId = (target === 'chat' ? chatTopic : practiceTopic)?.id;
+  const { topics, topicsError, reloadTopics, chatTopic, topic, pickTopic } = useWorkspace();
+  const activeId = (target === 'chat' ? chatTopic : topic)?.id;
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = q ? topics.filter((t) => t.name.toLowerCase().includes(q)) : topics;
