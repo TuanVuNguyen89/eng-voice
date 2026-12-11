@@ -15,12 +15,6 @@ export const fonts = {
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
-  // earlier names
-  display: 'Inter_600SemiBold',
-  displayBold: 'Inter_700Bold',
-  body: 'Inter_400Regular',
-  bodyBold: 'Inter_600SemiBold',
-  bodyHeavy: 'Inter_700Bold',
 };
 
 export const shape = {
@@ -29,10 +23,6 @@ export const shape = {
   radiusLg: radius.lg, // sheets
   hairline: 1, // borders
   touch: 44, // smallest tap target
-  // earlier comic outlines and drop shadows, now flat
-  edge: 1,
-  pop: 0,
-  popSm: 0,
 };
 
 export interface Theme {
