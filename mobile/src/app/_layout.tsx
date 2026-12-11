@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { useReminders } from '@/hooks/useReminders';
+import { setLanguage } from '@/i18n';
 import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
@@ -44,6 +45,10 @@ function App() {
   const ready = (fontsLoaded || !!fontError) && prefsLoaded && status !== 'checking';
   const signedIn = status === 'signedIn';
   useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes });
+
+  useEffect(() => {
+    if (prefsLoaded) setLanguage(prefs.uiLang);
+  }, [prefsLoaded, prefs.uiLang]);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.paper); // behind screens during transitions
