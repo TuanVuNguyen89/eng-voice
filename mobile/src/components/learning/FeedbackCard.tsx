@@ -3,30 +3,16 @@
 import type { Feedback } from '@shared/apiClient';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import Icon from '@/components/ui/Icon';
 import Panel from '@/components/ui/Panel';
 import ScorePill from '@/components/ui/ScorePill';
 import { Txt } from '@/components/ui/Text';
 import { useTheme } from '@/theme';
-import ListenButton from './ListenButton';
-import SaveButton from './SaveButton';
+import { CorrectionRow, WordRow } from './FixRows';
 
 const toScore = (raw: unknown) =>
   raw !== null && raw !== undefined && Number.isFinite(Number(raw)) ? Math.round(Number(raw)) : null;
-
-function Row({ bar, children, why }: { bar: string; children: React.ReactNode; why?: string }) {
-  return (
-    <View style={{ borderLeftWidth: 2, borderLeftColor: bar, paddingLeft: 10, gap: 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>{children}</View>
-      {why ? (
-        <Txt size="small" tone="mute">
-          {why}
-        </Txt>
-      ) : null}
-    </View>
-  );
-}
 
 export default function FeedbackCard({
   feedback,
@@ -97,27 +83,10 @@ export default function FeedbackCard({
       </Pressable>
 
       {corrections.map((c, i) => (
-        <Row key={`c${i}`} bar={colors.red} why={c.why}>
-          <Txt tone="red" style={{ textDecorationLine: 'line-through' }}>
-            {c.said}
-          </Txt>
-          <Icon name="arrow" size="sm" color={colors.faint} />
-          <Txt weight="semibold" tone="green">
-            {c.better}
-          </Txt>
-          <ListenButton text={c.better} />
-          <SaveButton kind="fix" text={c.better} prompt={c.said} note={c.why} />
-        </Row>
+        <CorrectionRow key={`c${i}`} said={c.said} better={c.better} why={c.why} />
       ))}
-
       {tips.map((tip, i) => (
-        <Row key={`t${i}`} bar={colors.amber} why={tip.tip}>
-          <Txt weight="semibold" tone="inkStrong">
-            {tip.word}
-          </Txt>
-          <ListenButton text={tip.word} />
-          <SaveButton kind="word" text={tip.word} prompt={tip.tip} />
-        </Row>
+        <WordRow key={`t${i}`} word={tip.word} tip={tip.tip} />
       ))}
 
       {clean ? <Txt tone="mute">{t('feedback.cleanBody')}</Txt> : null}
