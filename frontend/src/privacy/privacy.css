@@ -35,6 +35,16 @@ body {
   width: 26px;
   height: 26px;
 }
+/* the page carries both languages; only the one on <html lang> shows */
+html:not([lang='vi']) [data-lang='vi'],
+html[lang='vi'] [data-lang='en'] {
+  display: none;
+}
+.pp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .pp-top .btn-ghost:hover {
   text-decoration: none;
 }
