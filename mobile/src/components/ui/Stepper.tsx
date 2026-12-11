@@ -1,7 +1,8 @@
-// A number picked with − and + buttons (the web uses a range slider), e.g. Sao's speaking speed.
+// A number picked with − and + buttons, e.g. Sao's speaking speed or the reminder time.
 // Screen readers treat it as one adjustable control: swipe up or down to change it.
 import { View } from 'react-native';
-import { Body, Button } from '@/components/ui';
+import Button from './Button';
+import { Txt } from './Text';
 
 export default function Stepper({
   label,
@@ -11,8 +12,8 @@ export default function Stepper({
   step,
   format,
   onChange,
-  lessLabel = 'Less',
-  moreLabel = 'More',
+  lessLabel,
+  moreLabel,
 }: {
   label: string;
   value: number;
@@ -21,8 +22,8 @@ export default function Stepper({
   step: number;
   format: (v: number) => string;
   onChange: (v: number) => void;
-  lessLabel?: string; // what − and + say to screen readers
-  moreLabel?: string;
+  lessLabel: string; // what − and + say to screen readers
+  moreLabel: string;
 }) {
   // Rounded to the step, so 0.95 + 0.05 is exactly 1.
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step));
@@ -35,18 +36,27 @@ export default function Stepper({
       accessibilityValue={{ text: format(value) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => change(e.nativeEvent.actionName === 'increment' ? step : -step)}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
     >
       <Button
-        label="−"
-        accessibilityLabel={lessLabel}
+        variant="ghost"
+        icon="left"
+        iconOnly
+        title={lessLabel}
         onPress={() => change(-step)}
         disabled={value <= min}
       />
-      <Body bold style={{ minWidth: 64, textAlign: 'center' }}>
+      <Txt weight="semibold" tone="inkStrong" style={{ minWidth: 64, textAlign: 'center' }}>
         {format(value)}
-      </Body>
-      <Button label="+" accessibilityLabel={moreLabel} onPress={() => change(step)} disabled={value >= max} />
+      </Txt>
+      <Button
+        variant="ghost"
+        icon="right"
+        iconOnly
+        title={moreLabel}
+        onPress={() => change(step)}
+        disabled={value >= max}
+      />
     </View>
   );
 }
