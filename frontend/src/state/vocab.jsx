@@ -1,5 +1,5 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { addVocab, deleteVocab, explainVocab, listVocab, reviewVocab } from './api';
+import { addVocab, deleteVocab, explainVocab, listVocab, reviewVocab } from '../lib/api';
 import { vocabKey } from '@shared/vocab';
 
 const VocabContext = createContext(null);

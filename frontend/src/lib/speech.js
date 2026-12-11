@@ -2,7 +2,7 @@
 import { silenceBeforeSend } from '@shared/turnLogic';
 import { chooseVoiceInput } from '@shared/voiceInput';
 import { canRecord } from './recording';
-import { recordOnce } from './serverSpeech';
+import { recordOnce, VoiceError } from './serverSpeech';
 
 export function englishVoices() {
   if (!('speechSynthesis' in window)) return [];
@@ -54,7 +54,7 @@ export function hasRecognition() {
  * finish() sends immediately. stop() discards without sending.
  */
 export function createTurnListener({ silenceMs, pauseMs, onPartial, onFinal, onError }) {
-  if (!SpeechRecognition) throw new Error(NOT_SUPPORTED);
+  if (!SpeechRecognition) throw new VoiceError('not-supported', NOT_SUPPORTED);
 
   let rec = null;
   let running = false;
@@ -177,17 +177,17 @@ export async function listenOnceWith(mode) {
     try {
       return await recordOnce();
     } catch (e) {
-      throw new Error(voiceErrorText(e));
+      throw new VoiceError(e?.code || 'transcribe', voiceErrorText(e));
     }
   }
   if (mode === 'browser') return listenOnce();
-  throw new Error(NO_VOICE_INPUT);
+  throw new VoiceError('no-voice-input', NO_VOICE_INPUT);
 }
 
-// One-shot recognition for the practice tab.
+// One-shot recognition for Practice. Errors are VoiceErrors: their `code` lets the UI translate them.
 export function listenOnce() {
   return new Promise((resolve, reject) => {
-    if (!SpeechRecognition) return reject(new Error(NOT_SUPPORTED));
+    if (!SpeechRecognition) return reject(new VoiceError('not-supported', NOT_SUPPORTED));
     const r = new SpeechRecognition();
     r.lang = 'en-US';
     r.interimResults = false;
@@ -197,9 +197,10 @@ export function listenOnce() {
       got = true;
       resolve(e.results[0][0].transcript);
     };
-    r.onerror = (e) => reject(new Error(e.error === 'no-speech' ? NOTHING_HEARD : micErrorMessage(e.error)));
+    r.onerror = (e) =>
+      reject(new VoiceError(e.error, e.error === 'no-speech' ? NOTHING_HEARD : micErrorMessage(e.error)));
     r.onend = () => {
-      if (!got) reject(new Error(NOTHING_HEARD));
+      if (!got) reject(new VoiceError('no-speech', NOTHING_HEARD));
     };
     try {
       r.start();

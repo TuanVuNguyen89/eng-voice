@@ -7,7 +7,7 @@ function paint() {
   const dark = current === 'dark' || (current === 'system' && media && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#4aa3e0' : '#6ec6ff');
+  if (meta) meta.setAttribute('content', dark ? '#0f1322' : '#f6f6f7');
 }
 
 if (media) media.addEventListener('change', () => current === 'system' && paint());

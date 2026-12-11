@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { addMastered, getMastered } from './api';
+import { addMastered, getMastered } from '../lib/api';
 import { addLocal, applyServer, cacheFor, nextUpload } from '@shared/mastered';
-import { loadMasteredCache, saveMasteredCache } from './storage';
+import { loadMasteredCache, saveMasteredCache } from '../lib/storage';
 
 /**
  * The signed-in learner's mastered practice sentences, shared by all their devices.
