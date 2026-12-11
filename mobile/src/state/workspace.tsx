@@ -51,6 +51,7 @@ interface WorkspaceState {
   openSession: (id: string, topicId: string, scenarioId?: string | null) => void;
   setChatHasTurns: (has: boolean) => void;
   pickTopic: (topicId: string, target: TopicTarget) => void;
+  pickScenario: (scenarioId: string) => void;
 }
 
 const NO_CHAT: Chat = { sessionId: null, topicId: null, scenarioId: null, hasTurns: false, fresh: false };
@@ -205,16 +206,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setChatState({ owner, ...NO_CHAT, topicId: current.topicId, error: '' });
   }, []);
 
-  // First load: start a conversation on the remembered topic (or the first one), once per learner.
-  const startedFor = useRef<string | null>(null);
-  useEffect(() => {
-    if (!username || !topics.length || chatMine || startedFor.current === username) return;
-    startedFor.current = username;
-    const topicId = topics.some((t) => t.id === prefs.topicId) ? prefs.topicId! : topics[0].id;
-    if (topicId !== prefs.topicId) update({ topicId });
-    newChat(topicId);
-  }, [username, topics, chatMine, prefs.topicId, update, newChat]);
-
   const openSession = useCallback(
     (id: string, topicId: string, scenarioId: string | null = null) => {
       const { username: owner, chat: previous } = latest.current;
@@ -230,25 +221,38 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // In Chat, a new topic means a new conversation: ask first if the learner has already spoken.
-  // In Practice, it only changes the practice sentences.
+  // Changing what to talk about mid-conversation starts a new one: ask first if the learner spoke.
+  const switchTo = useCallback((name: string, start: () => void) => {
+    if (!latest.current.chat.hasTurns) return start();
+    Alert.alert(i18n.t('talk.switchTitle', { name }), i18n.t('talk.switchBody'), [
+      { text: i18n.t('talk.keepTalking'), style: 'cancel' },
+      { text: i18n.t('talk.switchConfirm'), onPress: start },
+    ]);
+  }, []);
+
+  // A topic is remembered for Practice and the next conversation. In Talk, with a conversation
+  // open on something else, it also starts a new one.
   const pickTopic = useCallback(
     (topicId: string, target: TopicTarget) => {
-      if (target === 'practice') return update({ topicId });
+      update({ topicId });
       const current = latest.current.chat;
-      if (topicId === current.topicId && current.sessionId && !current.scenarioId) return;
-      const switchTopic = () => {
-        update({ topicId });
-        newChat(topicId);
-      };
-      if (!current.hasTurns) return switchTopic();
-      const name = topics.find((t) => t.id === topicId)?.name ?? '';
-      Alert.alert(i18n.t('talk.switchTitle', { name }), i18n.t('talk.switchBody'), [
-        { text: i18n.t('talk.keepTalking'), style: 'cancel' },
-        { text: i18n.t('talk.switchConfirm'), onPress: switchTopic },
-      ]);
+      if (target === 'practice' || !current.sessionId) return;
+      if (topicId === current.topicId && !current.scenarioId) return;
+      switchTo(topics.find((t) => t.id === topicId)?.name ?? '', () => newChat(topicId));
     },
-    [topics, update, newChat],
+    [topics, update, newChat, switchTo],
+  );
+
+  // A role-play starts at once, from the start screen or instead of the open conversation.
+  const pickScenario = useCallback(
+    (scenarioId: string) => {
+      const current = latest.current.chat;
+      if (scenarioId === current.scenarioId && current.sessionId) return;
+      const start = () => startRolePlay(scenarioId);
+      if (!current.sessionId) return start();
+      switchTo(scenarios.find((x) => x.id === scenarioId)?.name ?? '', start);
+    },
+    [scenarios, startRolePlay, switchTo],
   );
 
   const value = useMemo(() => {
@@ -271,6 +275,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       openSession,
       setChatHasTurns,
       pickTopic,
+      pickScenario,
     };
   }, [
     topics,
@@ -290,6 +295,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     openSession,
     setChatHasTurns,
     pickTopic,
+    pickScenario,
   ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
