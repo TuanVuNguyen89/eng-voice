@@ -18,9 +18,7 @@
     "check:i18n": "node ../shared/scripts/check-i18n.mjs"
   },
   "dependencies": {
-    "@expo-google-fonts/fredoka": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.3",
-    "@expo-google-fonts/nunito": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.2",
     "expo-asset": "~58.0.21",
