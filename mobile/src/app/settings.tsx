@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, API_ORIGIN } from '@/api';
-import ReminderDebug from '@/components/ReminderDebug';
+import ReminderDebug from '@/components/settings/ReminderDebug';
 import ReminderSettings from '@/components/settings/ReminderSettings';
 import SettingRow from '@/components/settings/SettingRow';
 import Button from '@/components/ui/Button';

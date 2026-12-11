@@ -1,6 +1,8 @@
 // Settings → Developer (development builds only): what is scheduled, and a reminder in 10 s.
 import { useCallback, useEffect, useState } from 'react';
-import { Body, Button } from '@/components/ui';
+import { View } from 'react-native';
+import Button from '@/components/ui/Button';
+import { Txt } from '@/components/ui/Text';
 import { scheduledSummary, testReminder } from '@/notifications';
 import { usePrefs } from '@/state/prefs';
 
@@ -32,12 +34,16 @@ export default function ReminderDebug() {
   }
 
   return (
-    <>
-      <Body tone="muted" style={{ fontSize: 14 }}>
+    <View style={{ gap: 8, alignItems: 'flex-start' }}>
+      <Txt size="small" tone="mute">
         {summary}
-      </Body>
-      <Button variant="ghost" label="Test reminder in 10 s" onPress={test} />
-      {!!note && <Body tone="muted">{note}</Body>}
-    </>
+      </Txt>
+      <Button variant="ghost" title="Test reminder in 10 s" onPress={test} />
+      {!!note && (
+        <Txt size="small" tone="mute">
+          {note}
+        </Txt>
+      )}
+    </View>
   );
 }
