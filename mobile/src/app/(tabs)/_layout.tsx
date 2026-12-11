@@ -12,7 +12,7 @@ const TABS = [
   { name: 'index', title: 'Chat', icon: '💬' },
   { name: 'practice', title: 'Practice', icon: '🎯' },
   { name: 'drill', title: 'Fix mistakes', icon: '🛠️' },
-  { name: 'history', title: 'History', icon: '📜' },
+  { name: 'progress', title: 'History', icon: '📜' },
 ] as const;
 
 export default function TabsLayout() {
