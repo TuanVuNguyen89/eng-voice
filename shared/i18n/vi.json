@@ -108,7 +108,15 @@
     "switchBody": "Một cuộc trò chuyện mới sẽ bắt đầu. Cuộc hiện tại đã được lưu ở Tiến độ, bạn có thể nói tiếp sau.",
     "switchConfirm": "Bắt đầu cuộc mới",
     "topicsFailed": "Không tải được chủ đề: {{error}}",
-    "startFailed": "Không bắt đầu được cuộc trò chuyện: {{error}}"
+    "startFailed": "Không bắt đầu được cuộc trò chuyện: {{error}}",
+    "recording": {
+      "yours": "Bản ghi của bạn",
+      "play": "Nghe lại",
+      "pause": "Tạm dừng",
+      "failed": "Không phát được bản ghi này.",
+      "loadFailed": "Không tải được bản ghi: {{error}}",
+      "webOnly": "Bản ghi trên website ở định dạng iPhone không phát được."
+    }
   },
   "feedback": {
     "title": "Nhận xét của AI",

@@ -112,7 +112,15 @@
     "switchBody": "This starts a new conversation. The current one is saved in Progress, so you can continue it later.",
     "switchConfirm": "Start new conversation",
     "topicsFailed": "Could not load topics: {{error}}",
-    "startFailed": "Could not start a conversation: {{error}}"
+    "startFailed": "Could not start a conversation: {{error}}",
+    "recording": {
+      "yours": "Your recording",
+      "play": "Play again",
+      "pause": "Pause",
+      "failed": "This recording could not be played.",
+      "loadFailed": "Could not load the recording: {{error}}",
+      "webOnly": "Recorded on the website in a format iPhones cannot play."
+    }
   },
   "feedback": {
     "title": "AI feedback",
