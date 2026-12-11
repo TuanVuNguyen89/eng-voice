@@ -80,7 +80,7 @@ export default function NotebookTab() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        <View style={{ padding: 20, gap: 16, flexGrow: 1 }}>
+        <View style={{ padding: 20, paddingBottom: 44, gap: 16, flexGrow: 1 }}>
           <Title
             size="md"
             accent={items ? t('notebook.count', { count: items.length }) : t('notebook.loading')}
