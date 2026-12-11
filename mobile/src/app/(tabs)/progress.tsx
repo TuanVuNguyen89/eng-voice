@@ -1,235 +1,224 @@
-// History: progress, then past conversations grouped by day. Tap one to read it again or
-// continue it; Delete removes it with its recordings. Ported from the web's HistoryView.
-import type { SessionListItem } from '@shared/apiClient';
-import { groupSessions, topicsUsed, whenLabel } from '@shared/history';
+// Progress: the learner's level, a note from Sao, their numbers, the last 14 days, and every
+// saved conversation (which opens on its own screen, and can be continued in Talk).
+import type { Progress, SessionListItem } from '@shared/apiClient';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { api } from '@/api';
-import LoadError from '@/components/LoadError';
 import Mascot from '@/components/brand/Mascot';
-import ProgressCard from '@/components/ProgressCard';
-import { Body, Button, Card, ErrorText, Heading, TabScreen, TextField } from '@/components/ui';
+import Scene from '@/components/brand/Scene';
+import ActivityChart from '@/components/progress/ActivityChart';
+import ConversationList from '@/components/progress/ConversationList';
+import LevelResult from '@/components/progress/LevelResult';
+import Button from '@/components/ui/Button';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import LoadError from '@/components/ui/LoadError';
+import Panel from '@/components/ui/Panel';
+import Stat from '@/components/ui/Stat';
+import { Title, Txt } from '@/components/ui/Text';
+import { dateText } from '@/format';
+import { useProgress } from '@/state/progress';
 import { useWorkspace } from '@/state/workspace';
-import { fonts, shape, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
-function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  const { colors } = useTheme();
+/** A short note from Sao about the learner's practice, from their own numbers. */
+function SaoNote({ data, focus }: { data: Progress; focus?: string }) {
+  const { t } = useTranslation();
+  let note;
+  if (data.total_turns === 0) note = t('progress.note.new');
+  else if (data.today_turns > 0) note = t('progress.note.today', { count: data.today_turns });
+  else if (data.streak > 0) note = t('progress.note.keep', { count: data.streak });
+  else note = t('progress.note.back');
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: on }}
-      style={{
-        minHeight: shape.touch - 8,
-        paddingHorizontal: 12,
-        justifyContent: 'center',
-        borderRadius: 999,
-        borderWidth: 2,
-        borderColor: colors.line,
-        backgroundColor: on ? colors.sun : colors.surface,
-      }}
-    >
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? colors.onAccent : colors.ink }}>
-        {label}
-      </Text>
-    </Pressable>
+    <Panel style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+      <Mascot size={32} decorative />
+      <Txt style={{ flex: 1 }}>
+        <Txt weight="semibold" tone="inkStrong">
+          {t('progress.note.from')}
+        </Txt>
+        {` ${note}`}
+        {focus ? ` ${t('progress.note.focus', { focus })}` : ''}
+      </Txt>
+    </Panel>
   );
 }
 
-export default function History() {
+export default function ProgressTab() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const { chat, chatTopic, newChat } = useWorkspace();
-  const [sessions, setSessions] = useState<SessionListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const progress = useProgress();
+  const { chat, leaveChat } = useWorkspace();
+  const [sessions, setSessions] = useState<SessionListItem[] | null>(null);
+  const [listError, setListError] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [pending, setPending] = useState<SessionListItem | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadError, setLoadError] = useState(''); // the list itself could not be loaded
-  const [error, setError] = useState(''); // a failed delete
-  const [query, setQuery] = useState('');
-  const [topicFilter, setTopicFilter] = useState('');
-  const [progressKey, setProgressKey] = useState(0); // reloads the progress card
+  const [showLevel, setShowLevel] = useState(false);
+  const latest = progress.placement;
+  const data = progress.data;
 
-  const refresh = useCallback(
+  const refreshList = useCallback(
     () =>
       api
         .listSessions()
         .then((list) => {
           setSessions(list);
-          setLoadError('');
+          setListError('');
         })
-        .catch((e: Error) => setLoadError(e.message))
-        .finally(() => setLoading(false)),
+        .catch((e: Error) => setListError(e.message)),
     [],
   );
 
-  // Every visit: the conversation just had in Chat should be here, and the progress up to date.
+  // Every visit: the conversation just had in Talk should be here, and the numbers up to date.
+  const { reload } = progress;
   useFocusEffect(
     useCallback(() => {
-      refresh();
-      setProgressKey((n) => n + 1);
-    }, [refresh]),
+      refreshList();
+      reload();
+    }, [refreshList, reload]),
   );
 
   async function pullToRefresh() {
     setRefreshing(true);
-    setProgressKey((n) => n + 1);
-    await refresh();
+    reload();
+    await refreshList();
     setRefreshing(false);
   }
 
-  const topics = useMemo(() => topicsUsed(sessions), [sessions]);
-  const groups = useMemo(
-    () => groupSessions(sessions, { query, topicId: topicFilter }),
-    [sessions, query, topicFilter],
-  );
-
-  function confirmRemove(s: SessionListItem) {
-    Alert.alert(
-      'Delete this conversation?',
-      'All messages, feedback and recordings in this conversation will be deleted. This cannot be undone.',
-      [
-        { text: 'Keep it', style: 'cancel' },
-        { text: 'Delete forever', style: 'destructive', onPress: () => remove(s.id) },
-      ],
-    );
-  }
-
-  async function remove(id: string) {
-    setError('');
+  async function confirmDelete() {
+    const s = pending;
+    setPending(null);
+    if (!s) return;
+    setDeleteError('');
     try {
-      await api.deleteSession(id);
-      setSessions((list) => list.filter((s) => s.id !== id));
-      setProgressKey((n) => n + 1);
-      // The conversation open in Chat is gone: start a fresh one there.
-      if (id === chat.sessionId && chatTopic) newChat(chatTopic.id);
+      await api.deleteSession(s.id);
+      setSessions((list) => (list ? list.filter((x) => x.id !== s.id) : list));
+      reload();
+      if (s.id === chat.sessionId) leaveChat(); // it was open in Talk
     } catch (e) {
-      setError((e as Error).message);
+      setDeleteError((e as Error).message);
     }
   }
 
-  const filtering = !!query.trim() || !!topicFilter;
-
   return (
-    <TabScreen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} />}>
-      <ProgressCard refreshKey={progressKey} />
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} />}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={{ padding: 20, paddingBottom: 44, gap: 16, flexGrow: 1 }}>
+          <Title
+            size="md"
+            accent={
+              latest
+                ? t('progress.level', { level: latest.level, name: t(`level.name.${latest.level}`) })
+                : t('progress.noLevel')
+            }
+          >
+            {t('progress.title')}
+          </Title>
+          <View style={{ alignItems: 'flex-start' }}>
+            <Button
+              variant={latest ? 'ghost' : 'primary'}
+              title={latest ? t('progress.retake') : t('progress.findLevel')}
+              onPress={() => router.push('/placement')}
+            />
+          </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Heading size={22}>Conversations</Heading>
-        {!loadError && !loading && (
-          <Body tone="muted">
-            {sessions.length} {sessions.length === 1 ? 'conversation' : 'conversations'}
-          </Body>
-        )}
-      </View>
+          {data && <SaoNote data={data} focus={latest?.focus?.[0]} />}
+          {!!progress.error && (
+            <LoadError what={t('progress.what')} message={progress.error} onRetry={reload} />
+          )}
 
-      {sessions.length > 0 && (
-        <View>
-          <TextField
-            label="Search conversations"
-            value={query}
-            onChangeText={setQuery}
-            placeholder="A word from the title or topic"
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-          />
-          {topics.length > 1 && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Filter by topic"
-              contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
+          {data && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Stat tone="flame" value={data.streak} label={t('progress.streak', { count: data.streak })} />
+              <Stat value={data.today_turns} label={t('progress.todayTurns')} />
+              <Stat tone="blue" value={data.avg_score_7d ?? '—'} label={t('progress.avg7')} />
+              <Stat value={data.total_turns} label={t('progress.total')} />
+            </View>
+          )}
+          {data && <ActivityChart days={data.days} />}
+
+          {latest && (
+            <Panel style={{ gap: 14 }}>
+              <Pressable
+                onPress={() => setShowLevel((v) => !v)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showLevel }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+              >
+                <View
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 12,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: colors.blueSoft,
+                  }}
+                >
+                  <Txt weight="bold" tone="blue">
+                    {latest.level}
+                  </Txt>
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt weight="semibold" tone="inkStrong">
+                    {t('progress.levelDetails')}
+                  </Txt>
+                  <Txt size="small" tone="mute">
+                    {`${t('progress.tested', { date: dateText(latest.created_at) })} · ${t(
+                      'progress.practiceAt',
+                      {
+                        level: t(`level.practice.${latest.practice_level}`),
+                      },
+                    )}`}
+                  </Txt>
+                </View>
+                <Txt size="small" tone="blue" weight="medium">
+                  {showLevel ? t('common.hide') : t('common.show')}
+                </Txt>
+              </Pressable>
+              {showLevel && <LevelResult result={latest} />}
+            </Panel>
+          )}
+
+          {!!deleteError && (
+            <View
+              accessibilityRole="alert"
+              style={{ padding: 10, borderRadius: 10, backgroundColor: colors.redSoft }}
             >
-              <FilterChip label="All topics" on={!topicFilter} onPress={() => setTopicFilter('')} />
-              {topics.map(([id, name]) => (
-                <FilterChip
-                  key={id}
-                  label={name}
-                  on={topicFilter === id}
-                  onPress={() => setTopicFilter(id)}
-                />
-              ))}
-            </ScrollView>
+              <Txt size="small" tone="red">
+                {deleteError}
+              </Txt>
+            </View>
+          )}
+          {!!listError && !sessions ? (
+            <LoadError what={t('progress.conversationsWhat')} message={listError} onRetry={refreshList} />
+          ) : (
+            <ConversationList
+              sessions={sessions}
+              onOpen={(s) => router.push({ pathname: '/conversation/[id]', params: { id: s.id } })}
+              onDelete={setPending}
+            />
           )}
         </View>
-      )}
+        <Scene height="footer" />
+      </ScrollView>
 
-      {!!error && <ErrorText>{error}</ErrorText>}
-      {!!loadError && <LoadError what="your conversations" message={loadError} onRetry={refresh} />}
-      {loading && <Body tone="muted">Loading...</Body>}
-      {!loading && !loadError && sessions.length === 0 && (
-        <Card style={{ alignItems: 'center', gap: 8 }}>
-          <Mascot mood="idle" size={72} />
-          <Heading size={20}>No conversations yet.</Heading>
-          <Body tone="muted" style={{ textAlign: 'center' }}>
-            Say at least one sentence to Sao and the conversation will be saved here.
-          </Body>
-        </Card>
-      )}
-      {!loading && sessions.length > 0 && groups.length === 0 && filtering && (
-        <Body tone="muted">No conversation matches your search.</Body>
-      )}
-
-      {groups.map((g) => (
-        <View key={g.name} style={{ gap: 10 }}>
-          <Heading size={17} style={{ color: colors.muted }}>
-            {g.name}
-          </Heading>
-          {g.items.map((s) => (
-            <View
-              key={s.id}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'stretch',
-                borderWidth: shape.edge,
-                borderColor: colors.line,
-                borderRadius: 18,
-                backgroundColor: colors.surface,
-                boxShadow: `${shape.popSm}px ${shape.popSm}px 0 ${colors.shade}`,
-                overflow: 'hidden',
-              }}
-            >
-              <Pressable
-                onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: s.id } })}
-                accessibilityRole="button"
-                accessibilityHint="Opens the conversation"
-                style={({ pressed }) => ({
-                  flex: 1,
-                  padding: 12,
-                  gap: 4,
-                  backgroundColor: pressed ? colors.note : 'transparent',
-                })}
-              >
-                <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-                  <Body bold style={{ fontSize: 13 }}>
-                    {s.topic_name}
-                  </Body>
-                  {s.avg_score != null && (
-                    <Body tone="muted" bold style={{ fontSize: 13 }}>
-                      · avg {s.avg_score}
-                    </Body>
-                  )}
-                </View>
-                <Body bold numberOfLines={2}>
-                  {s.title || 'No messages yet'}
-                </Body>
-                <Body tone="muted" style={{ fontSize: 13 }}>
-                  {whenLabel(s.created_at, g.name)} · {s.message_count} messages
-                </Body>
-              </Pressable>
-              <View style={{ justifyContent: 'center', paddingRight: 10 }}>
-                <Button
-                  variant="danger"
-                  label="Delete"
-                  accessibilityLabel={`Delete conversation: ${s.title || s.topic_name}`}
-                  onPress={() => confirmRemove(s)}
-                />
-              </View>
-            </View>
-          ))}
-        </View>
-      ))}
-    </TabScreen>
+      <ConfirmDialog
+        open={!!pending}
+        danger
+        title={t('progress.deleteTitle')}
+        message={t('progress.deleteBody')}
+        confirmLabel={t('progress.deleteConfirm')}
+        cancelLabel={t('common.keepIt')}
+        onConfirm={confirmDelete}
+        onCancel={() => setPending(null)}
+      />
+    </View>
   );
 }
