@@ -1,0 +1,65 @@
+/* Sao's moods: listening (star twinkles), thinking (eyes look around), speaking (mouth and arm
+   move), happy (a hop and a wide smile). */
+.mascot {
+  display: block;
+  overflow: visible;
+}
+.mascot .mouth,
+.mascot .star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot .arm-l {
+  transform-origin: 30px 70px;
+}
+.mascot .arm-r {
+  transform-origin: 90px 70px;
+}
+
+.mood-listening .star {
+  animation: sao-twinkle 0.9s ease-in-out infinite;
+}
+.mood-listening .mouth {
+  d: path('M54 83 Q60 81 66 83');
+}
+.mood-thinking .eye {
+  animation: sao-look 1.6s ease-in-out infinite;
+}
+.mood-speaking .mouth {
+  animation: sao-talk 0.28s ease-in-out infinite alternate;
+}
+.mood-speaking .arm-r {
+  animation: sao-wave 1s ease-in-out infinite;
+}
+.mood-happy {
+  animation: sao-hop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 1;
+}
+.mood-happy .mouth {
+  d: path('M48 82 Q60 94 72 82');
+}
+
+@keyframes sao-talk {
+  to {
+    transform: scaleY(1.9);
+  }
+}
+@keyframes sao-look {
+  50% {
+    transform: translateX(3px);
+  }
+}
+@keyframes sao-hop {
+  40% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes sao-twinkle {
+  50% {
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+@keyframes sao-wave {
+  50% {
+    transform: rotate(-22deg);
+  }
+}

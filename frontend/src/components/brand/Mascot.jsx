@@ -1,17 +1,23 @@
+import { useTranslation } from 'react-i18next';
+import './mascot.css';
+
 // Sao, the tutor: a round red sticker with a gold star, wearing a conical straw hat.
 // Its mood follows the app state: idle, listening, thinking, speaking, happy.
+// decorative: hidden from screen readers (when text next to it already says who it is).
 const STAR =
   '60.0,85.5 62.5,91.6 69.0,92.1 64.0,96.3 65.6,102.7 60.0,99.2 54.4,102.7 56.0,96.3 51.0,92.1 57.5,91.6';
 
-export default function Mascot({ mood = 'idle', size = 96 }) {
+export default function Mascot({ mood = 'idle', size = 96, decorative = false }) {
+  const { t } = useTranslation();
   return (
     <svg
       className={`mascot mood-${mood}`}
       width={size}
       height={size}
       viewBox="0 0 120 120"
-      role="img"
-      aria-label={`Sao is ${MOOD_LABEL[mood] || 'resting'}`}
+      {...(decorative
+        ? { 'aria-hidden': true, focusable: 'false' }
+        : { role: 'img', 'aria-label': t(`mascot.${MOODS.includes(mood) ? mood : 'idle'}`) })}
     >
       <ellipse className="feet" cx="46" cy="104" rx="8" ry="5" fill="#1F2140" />
       <ellipse className="feet" cx="74" cy="104" rx="8" ry="5" fill="#1F2140" />
@@ -64,10 +70,4 @@ export default function Mascot({ mood = 'idle', size = 96 }) {
   );
 }
 
-const MOOD_LABEL = {
-  idle: 'waiting for you',
-  listening: 'listening',
-  thinking: 'thinking',
-  speaking: 'speaking',
-  happy: 'happy',
-};
+const MOODS = ['idle', 'listening', 'thinking', 'speaking', 'happy'];
