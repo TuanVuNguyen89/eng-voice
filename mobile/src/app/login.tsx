@@ -136,6 +136,7 @@ export default function Login() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 flexWrap: 'wrap',
+                gap: 4,
               }}
             >
               <Txt size="small" tone="mute">
@@ -150,16 +151,16 @@ export default function Login() {
                 }}
               />
             </View>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => Linking.openURL(`${API_ORIGIN}/privacy`)}
+              style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'center' }}
+            >
+              <Txt size="small" tone="mute" style={{ textDecorationLine: 'underline' }}>
+                {t('settings.privacy')}
+              </Txt>
+            </Pressable>
           </Panel>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => Linking.openURL(`${API_ORIGIN}/privacy`)}
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <Txt size="small" tone="mute" style={{ textDecorationLine: 'underline' }}>
-              {t('settings.privacy')}
-            </Txt>
-          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
