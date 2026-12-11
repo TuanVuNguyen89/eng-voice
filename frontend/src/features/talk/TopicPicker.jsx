@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { scenarioStyle, TOPIC_GROUPS, topicStyle } from '../../components/learning/topicStyle';
+import { scenarioStyle, TOPIC_GROUPS, topicStyle } from '@shared/topicStyle';
 import Icon from '../../components/ui/Icon';
 import Modal from '../../components/ui/Modal';
 import SearchField from '../../components/ui/SearchField';

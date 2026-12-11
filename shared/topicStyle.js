@@ -1,4 +1,5 @@
-// How each topic and role-play looks: a line icon and its colour, and the group it is listed in.
+// How each topic and role-play looks in the web and mobile apps: a line icon (shared/icons), its
+// colour, and the group it is listed in.
 // Ids come from backend/app/topics.json and scenarios.json; a new id falls back to a neutral style.
 const TOPICS = {
   daily: ['sun', '#d97706', 'everyday'],
