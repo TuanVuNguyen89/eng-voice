@@ -160,7 +160,8 @@
     },
     "roleplays": "Nhập vai",
     "roleplaysHint": "Sao đóng một vai, bạn hoàn thành nhiệm vụ",
-    "none": "Không có chủ đề nào khớp “{{query}}”."
+    "none": "Không có chủ đề nào khớp “{{query}}”.",
+    "what": "danh sách chủ đề"
   },
   "practice": {
     "kind": "Kiểu luyện",

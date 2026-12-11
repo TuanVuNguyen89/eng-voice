@@ -168,7 +168,8 @@
     },
     "roleplays": "Role-plays",
     "roleplaysHint": "Sao plays a part, you complete a mission",
-    "none": "No topic matches “{{query}}”."
+    "none": "No topic matches “{{query}}”.",
+    "what": "the topics"
   },
   "practice": {
     "kind": "Kind of practice",
