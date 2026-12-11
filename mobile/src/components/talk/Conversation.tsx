@@ -72,7 +72,8 @@ export default function Conversation({
 
   return (
     <View ref={frameRef} style={{ flex: 1, paddingBottom: inset }}>
-      <Scene height="tall" sao={{ x: 6, y: 9, size: 76 }} mood={phase} />
+      {/* Sao is on the badge and beside each reply here; the hill stays clear for the mic dock. */}
+      <Scene height="tall" />
 
       <View style={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
