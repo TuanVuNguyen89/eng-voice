@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '@/api';
-import AudioClip from '@/components/AudioClip';
+import AudioClip from '@/components/learning/AudioClip';
 import Feedback from '@/components/Feedback';
 import LoadError from '@/components/LoadError';
 import MessageRow, { BubbleText } from '@/components/MessageRow';

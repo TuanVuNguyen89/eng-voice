@@ -6,7 +6,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, AppState, ScrollView, TextInput, View } from 'react-native';
 import { api } from '@/api';
-import AudioClip from '@/components/AudioClip';
+import AudioClip from '@/components/learning/AudioClip';
 import Feedback from '@/components/Feedback';
 import Mascot from '@/components/brand/Mascot';
 import MessageRow, { BubbleText } from '@/components/MessageRow';
