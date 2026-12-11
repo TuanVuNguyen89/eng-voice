@@ -1,84 +1,118 @@
-// One past conversation: the transcript with feedback and recordings, and Continue to pick it
-// up again in Chat.
+// One saved conversation: its messages with Sao's feedback, its review, and Continue to pick it
+// up again in Talk.
 import type { Session } from '@shared/apiClient';
-import { formatDate } from '@shared/history';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/api';
-import AudioClip from '@/components/learning/AudioClip';
-import Feedback from '@/components/Feedback';
-import LoadError from '@/components/LoadError';
-import MessageRow, { BubbleText } from '@/components/MessageRow';
-import { Body, Button, Heading } from '@/components/ui';
+import ConversationReview from '@/components/talk/ConversationReview';
+import MessageBubble from '@/components/talk/MessageBubble';
+import Button from '@/components/ui/Button';
+import LoadError from '@/components/ui/LoadError';
+import Panel from '@/components/ui/Panel';
+import { Title, Txt } from '@/components/ui/Text';
+import { dateText } from '@/format';
+import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
-export default function Conversation() {
+export default function ConversationScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { openSession } = useWorkspace();
-  const [detail, setDetail] = useState<Session | null>(null);
-  const [error, setError] = useState('');
-
-  const load = useCallback(() => {
-    setError('');
-    api
-      .getSession(id)
-      .then(setDetail)
-      .catch((e: Error) => setError(e.message));
-  }, [id]);
+  const { prefs } = usePrefs();
+  const [state, setState] = useState<{ key: string; detail: Session | null; error: string }>({
+    key: '',
+    detail: null,
+    error: '',
+  });
+  const [attempt, setAttempt] = useState(0);
+  const [showReview, setShowReview] = useState(false);
+  const key = `${id}:${attempt}`;
 
   useEffect(() => {
     let cancelled = false;
     api
       .getSession(id)
-      .then((s) => !cancelled && setDetail(s))
-      .catch((e: Error) => !cancelled && setError(e.message));
+      .then((detail) => !cancelled && setState({ key, detail, error: '' }))
+      .catch((e: Error) => !cancelled && setState({ key, detail: null, error: e.message }));
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, key]);
 
+  const detail = state.detail?.id === id ? state.detail : null;
+  const error = state.key === key ? state.error : '';
   const turns = detail ? detail.messages.filter((m) => m.role === 'user').length : 0;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top', 'left', 'right']}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 14, gap: 10 }}>
-        <Button label="← All conversations" onPress={() => router.back()} />
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 16, gap: 10 }}>
+        <Button
+          variant="ghost"
+          icon="left"
+          title={t('progress.allConversations')}
+          onPress={() => router.back()}
+        />
         {detail && (
           <Button
-            variant="primary"
-            label="Continue"
-            onPress={() => openSession(detail.id, detail.topic_id)}
+            icon="chat"
+            title={t('progress.continue')}
+            onPress={() => openSession(detail.id, detail.topic_id, detail.scenario?.id ?? null)}
           />
         )}
       </View>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 30, gap: 6 }}>
-        {!!error && <LoadError what="this conversation" message={error} onRetry={load} />}
-        {!detail && !error && <Body tone="muted">Loading...</Body>}
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 14 }}
+      >
+        {!!error && (
+          <LoadError
+            what={t('progress.conversationWhat')}
+            message={error}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        )}
+        {!detail && !error && <Txt tone="mute">{t('common.loading')}</Txt>}
         {detail && (
           <>
-            <Body bold>{detail.topic_name}</Body>
-            <Heading size={22}>{detail.title || 'No messages yet'}</Heading>
-            <Body tone="muted" style={{ marginBottom: 8 }}>
-              {formatDate(detail.created_at)} · {turns} {turns === 1 ? 'turn' : 'turns'}
-            </Body>
-            {detail.messages.map((m) => (
-              <MessageRow
-                key={m.id}
-                sender={m.role}
-                after={m.role === 'user' && m.feedback && <Feedback feedback={m.feedback} />}
-              >
-                <BubbleText sender={m.role}>{m.text}</BubbleText>
-                {!!m.audio_url && <AudioClip url={m.audio_url} />}
-              </MessageRow>
-            ))}
+            <View style={{ gap: 6 }}>
+              <Title size="md" accent={detail.topic_name}>
+                {detail.title || t('progress.untitled')}
+              </Title>
+              <Txt size="small" tone="mute">
+                {`${dateText(detail.created_at)} · ${t('progress.turns', { count: turns })}`}
+              </Txt>
+            </View>
+
+            {turns > 0 && (
+              <View style={{ gap: 10, alignItems: 'flex-start' }}>
+                <Button
+                  variant="ghost"
+                  icon="sparkle"
+                  title={showReview ? t('progress.hideReview') : t('progress.showReview')}
+                  onPress={() => setShowReview((v) => !v)}
+                />
+                {showReview && (
+                  <Panel style={{ alignSelf: 'stretch' }}>
+                    <ConversationReview sessionId={detail.id} lang={prefs.explainLang} />
+                  </Panel>
+                )}
+              </View>
+            )}
+
+            <View style={{ gap: 12 }}>
+              {detail.messages.map((m) => (
+                <MessageBubble key={m.id} message={m} />
+              ))}
+            </View>
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
