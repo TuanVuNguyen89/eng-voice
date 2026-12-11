@@ -53,11 +53,11 @@ function App() {
   // A font error falls back to system fonts rather than blocking the app.
   const ready = (fontsLoaded || !!fontError) && prefsLoaded && status !== 'checking';
   const signedIn = status === 'signedIn';
-  useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes });
-
+  // The language first: the reminders are written in it.
   useEffect(() => {
     if (prefsLoaded) setLanguage(prefs.uiLang);
   }, [prefsLoaded, prefs.uiLang]);
+  useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes, lang: prefs.uiLang });
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.paper); // behind screens during transitions
