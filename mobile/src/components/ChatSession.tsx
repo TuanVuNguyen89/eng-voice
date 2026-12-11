@@ -8,7 +8,7 @@ import { Animated, AppState, ScrollView, TextInput, View } from 'react-native';
 import { api } from '@/api';
 import AudioClip from '@/components/AudioClip';
 import Feedback from '@/components/Feedback';
-import Mascot from '@/components/Mascot';
+import Mascot from '@/components/brand/Mascot';
 import MessageRow, { BubbleText } from '@/components/MessageRow';
 import MicButton from '@/components/MicButton';
 import SayButton from '@/components/SayButton';

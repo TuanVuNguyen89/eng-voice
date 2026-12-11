@@ -2,7 +2,7 @@
 // `children` goes inside the bubble, `after` under it (the feedback card).
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import Mascot, { type Mood } from '@/components/Mascot';
+import Mascot, { type Mood } from '@/components/brand/Mascot';
 import { Body } from '@/components/ui';
 import { shape, useTheme } from '@/theme';
 

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, View } from 'react-native';
 import { API_ORIGIN } from '@/api';
-import Mascot from '@/components/Mascot';
+import Mascot from '@/components/brand/Mascot';
 import { Body, Button, Card, Checkbox, ErrorText, Heading, Screen, TextField } from '@/components/ui';
 import { useAuth } from '@/state/auth';
 import { loadRemember } from '@/storage';

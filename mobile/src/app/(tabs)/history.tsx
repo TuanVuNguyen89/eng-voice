@@ -7,7 +7,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { api } from '@/api';
 import LoadError from '@/components/LoadError';
-import Mascot from '@/components/Mascot';
+import Mascot from '@/components/brand/Mascot';
 import ProgressCard from '@/components/ProgressCard';
 import { Body, Button, Card, ErrorText, Heading, TabScreen, TextField } from '@/components/ui';
 import { useWorkspace } from '@/state/workspace';

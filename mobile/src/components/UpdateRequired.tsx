@@ -1,7 +1,7 @@
 // Shown instead of the app when the server says this version is too old (min_app_version).
 import Constants from 'expo-constants';
 import { Platform, View } from 'react-native';
-import Mascot from '@/components/Mascot';
+import Mascot from '@/components/brand/Mascot';
 import { Body, Heading, Screen } from '@/components/ui';
 
 export default function UpdateRequired({ minimum }: { minimum: string }) {

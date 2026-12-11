@@ -8,7 +8,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { api } from '@/api';
 import LoadError from '@/components/LoadError';
-import Mascot from '@/components/Mascot';
+import Mascot from '@/components/brand/Mascot';
 import ScoredWords from '@/components/ScoredWords';
 import Segments from '@/components/Segments';
 import { Body, Button, Card, ErrorText, Heading, TabScreen } from '@/components/ui';

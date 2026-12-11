@@ -4,7 +4,7 @@ import { nativeScene } from '@shared/nativeScene';
 import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
-import Mascot, { type Mood } from '@/components/Mascot';
+import Mascot, { type Mood } from '@/components/brand/Mascot';
 import { Txt } from '@/components/ui/Text';
 import { useTheme } from '@/theme';
 
