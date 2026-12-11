@@ -6,6 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import { api } from '@/api';
+import i18n from '@/i18n';
 import { planReminders } from '@/reminderPlan';
 
 const CHANNEL = 'practice-reminders';
@@ -49,8 +50,8 @@ async function apply() {
   if (!on || (await reminderPermission()) !== 'granted') return;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, {
-      name: 'Practice reminders',
-      description: 'A daily nudge to practise English with Sao',
+      name: i18n.t('reminder.channel'),
+      description: i18n.t('reminder.channelHint'),
       importance: AndroidImportance.DEFAULT,
     });
   }
@@ -100,8 +101,8 @@ export async function testReminder() {
   if ((await allowReminders()) !== 'granted') return false;
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: '🔥 3 days in a row',
-      body: 'Say a few sentences to Sao to keep it going!',
+      title: i18n.t('reminder.streak', { count: 3 }),
+      body: i18n.t('reminder.streakBody'),
       data: { url: '/' },
     },
     trigger: {

@@ -480,6 +480,7 @@
     "time": "Giờ nhắc",
     "earlier": "Sớm hơn",
     "later": "Muộn hơn",
-    "note": "Sao nhắc bạn lúc {{time}}, trừ những ngày bạn đã luyện tập."
+    "note": "Sao nhắc bạn lúc {{time}}, trừ những ngày bạn đã luyện tập.",
+    "channelHint": "Lời nhắc mỗi ngày để luyện tiếng Anh với Sao"
   }
 }

@@ -509,6 +509,7 @@
     "time": "Reminder time",
     "earlier": "Earlier",
     "later": "Later",
-    "note": "Sao reminds you at {{time}}, except on days you have already practised."
+    "note": "Sao reminds you at {{time}}, except on days you have already practised.",
+    "channelHint": "A daily nudge to practise English with Sao"
   }
 }
