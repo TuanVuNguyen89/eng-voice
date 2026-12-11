@@ -1,8 +1,9 @@
-// What the signed-in tabs share (the mobile twin of the web's Workspace.jsx): the topics, the
-// server config, and the conversation open in Chat. Practice uses the topic saved in prefs.
+// What the signed-in tabs share (the mobile twin of the web's Workspace.jsx): the topics and
+// role-plays, the server config, and the conversation open in Talk. Practice uses the topic saved
+// in prefs.
 // Everything is tagged with the learner it was loaded for, so signing in as someone else never
 // shows the previous learner's data, without remounting the screens.
-import type { Config, Topic } from '@shared/apiClient';
+import type { Config, Scenario, Session, Topic } from '@shared/apiClient';
 import { useRouter } from 'expo-router';
 import {
   createContext,
@@ -16,6 +17,7 @@ import {
 } from 'react';
 import { Alert } from 'react-native';
 import { api } from '@/api';
+import i18n from '@/i18n';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 
@@ -24,26 +26,34 @@ export type TopicTarget = 'chat' | 'practice';
 export interface Chat {
   sessionId: string | null;
   topicId: string | null;
+  scenarioId: string | null; // a role-play: Sao plays a part and the learner has goals
   hasTurns: boolean; // the learner has said something: switching topic asks first
   fresh: boolean; // brand new: Sao says the opening line out loud
 }
 
 interface WorkspaceState {
   topics: Topic[];
+  scenarios: Scenario[];
   topicsError: string;
   reloadTopics: () => void;
   config: Config | null;
   chat: Chat;
   chatError: string;
   chatTopic: Topic | null;
+  chatScenario: Scenario | null;
   practiceTopic: Topic | null;
   newChat: (topicId: string) => Promise<void>;
-  openSession: (id: string, topicId: string) => void;
+  startRolePlay: (scenarioId: string) => Promise<void>;
+  /** The same topic or role-play again, as a new conversation. */
+  restartChat: () => Promise<void>;
+  /** Back to Talk's start screen; an empty conversation is dropped. */
+  leaveChat: () => void;
+  openSession: (id: string, topicId: string, scenarioId?: string | null) => void;
   setChatHasTurns: (has: boolean) => void;
   pickTopic: (topicId: string, target: TopicTarget) => void;
 }
 
-const NO_CHAT: Chat = { sessionId: null, topicId: null, hasTurns: false, fresh: false };
+const NO_CHAT: Chat = { sessionId: null, topicId: null, scenarioId: null, hasTurns: false, fresh: false };
 
 type Owned<T> = T & { owner: string | null };
 
@@ -66,10 +76,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { prefs, update } = usePrefs();
 
   const [loaded, setLoaded] = useState<
-    Owned<{ topics: Topic[]; topicsError: string; config: Config | null }>
+    Owned<{ topics: Topic[]; scenarios: Scenario[]; topicsError: string; config: Config | null }>
   >({
     owner: null,
     topics: [],
+    scenarios: [],
     topicsError: '',
     config: null,
   });
@@ -82,6 +93,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // This learner's view of the state; anything loaded for someone else counts as not loaded.
   const mine = loaded.owner === username;
   const topics = useMemo(() => (mine ? loaded.topics : []), [mine, loaded.topics]);
+  const scenarios = useMemo(() => (mine ? loaded.scenarios : []), [mine, loaded.scenarios]);
   const chatMine = chatState.owner === username;
   const chat = useMemo<Chat>(
     () =>
@@ -89,11 +101,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         ? {
             sessionId: chatState.sessionId,
             topicId: chatState.topicId,
+            scenarioId: chatState.scenarioId,
             hasTurns: chatState.hasTurns,
             fresh: chatState.fresh,
           }
         : NO_CHAT,
-    [chatMine, chatState.sessionId, chatState.topicId, chatState.hasTurns, chatState.fresh],
+    [
+      chatMine,
+      chatState.sessionId,
+      chatState.topicId,
+      chatState.scenarioId,
+      chatState.hasTurns,
+      chatState.fresh,
+    ],
   );
 
   // Callbacks read these without being re-created on every change.
@@ -119,6 +139,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       .then((list) => setLoaded((l) => ({ ...l, owner: username, topics: list, topicsError: '' })))
       .catch((e: Error) => setLoaded((l) => ({ ...l, owner: username, topics: [], topicsError: e.message })));
     api
+      .getScenarios()
+      .then((list) => setLoaded((l) => ({ ...l, scenarios: list })))
+      .catch(() => setLoaded((l) => ({ ...l, scenarios: [] }))); // role-plays are optional
+    api
       .getConfig()
       .then((config) => setLoaded((l) => ({ ...l, config })))
       .catch(() =>
@@ -129,21 +153,56 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       );
   }, [username]);
 
-  const newChat = useCallback(async (topicId: string) => {
-    const { username: owner, chat: previous } = latest.current;
-    setChatState((c) => ({ ...c, error: '' }));
-    discardIfEmpty(previous.sessionId);
-    try {
-      const s = await api.createSession(topicId);
-      setChatState({ owner, sessionId: s.id, topicId, hasTurns: false, fresh: true, error: '' });
-    } catch (e) {
-      setChatState({
-        owner,
-        ...NO_CHAT,
-        topicId,
-        error: `Could not start a conversation: ${(e as Error).message}`,
-      });
-    }
+  // Starts a conversation made by `create`; the previous one is dropped if the learner never spoke.
+  const begin = useCallback(
+    async (create: () => Promise<Session>, topicId: string | null, scenarioId: string | null) => {
+      const { username: owner, chat: previous } = latest.current;
+      setChatState((c) => ({ ...c, error: '' }));
+      discardIfEmpty(previous.sessionId);
+      try {
+        const s = await create();
+        setChatState({
+          owner,
+          sessionId: s.id,
+          topicId: s.topic_id,
+          scenarioId,
+          hasTurns: false,
+          fresh: true,
+          error: '',
+        });
+      } catch (e) {
+        setChatState({
+          owner,
+          ...NO_CHAT,
+          topicId,
+          scenarioId,
+          error: i18n.t('talk.startFailed', { error: (e as Error).message }),
+        });
+      }
+    },
+    [],
+  );
+
+  const newChat = useCallback(
+    (topicId: string) => begin(() => api.createSession(topicId), topicId, null),
+    [begin],
+  );
+
+  const startRolePlay = useCallback(
+    (scenarioId: string) => begin(() => api.createRolePlay(scenarioId), null, scenarioId),
+    [begin],
+  );
+
+  const restartChat = useCallback(async () => {
+    const { chat: current } = latest.current;
+    if (current.scenarioId) await startRolePlay(current.scenarioId);
+    else if (current.topicId) await newChat(current.topicId);
+  }, [newChat, startRolePlay]);
+
+  const leaveChat = useCallback(() => {
+    const { username: owner, chat: current } = latest.current;
+    discardIfEmpty(current.sessionId);
+    setChatState({ owner, ...NO_CHAT, topicId: current.topicId, error: '' });
   }, []);
 
   // First load: start a conversation on the remembered topic (or the first one), once per learner.
@@ -157,10 +216,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [username, topics, chatMine, prefs.topicId, update, newChat]);
 
   const openSession = useCallback(
-    (id: string, topicId: string) => {
+    (id: string, topicId: string, scenarioId: string | null = null) => {
       const { username: owner, chat: previous } = latest.current;
       if (id !== previous.sessionId) discardIfEmpty(previous.sessionId);
-      setChatState({ owner, sessionId: id, topicId, hasTurns: true, fresh: false, error: '' });
+      setChatState({ owner, sessionId: id, topicId, scenarioId, hasTurns: true, fresh: false, error: '' });
       router.navigate('/');
     },
     [router],
@@ -177,21 +236,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     (topicId: string, target: TopicTarget) => {
       if (target === 'practice') return update({ topicId });
       const current = latest.current.chat;
-      if (topicId === current.topicId && current.sessionId) return;
+      if (topicId === current.topicId && current.sessionId && !current.scenarioId) return;
       const switchTopic = () => {
         update({ topicId });
         newChat(topicId);
       };
       if (!current.hasTurns) return switchTopic();
-      const name = topics.find((t) => t.id === topicId)?.name ?? 'this topic';
-      Alert.alert(
-        `Switch to ${name}?`,
-        'This starts a new conversation. The current one is saved in History, so you can continue it later.',
-        [
-          { text: 'Keep talking', style: 'cancel' },
-          { text: 'Start new conversation', onPress: switchTopic },
-        ],
-      );
+      const name = topics.find((t) => t.id === topicId)?.name ?? '';
+      Alert.alert(i18n.t('talk.switchTitle', { name }), i18n.t('talk.switchBody'), [
+        { text: i18n.t('talk.keepTalking'), style: 'cancel' },
+        { text: i18n.t('talk.switchConfirm'), onPress: switchTopic },
+      ]);
     },
     [topics, update, newChat],
   );
@@ -200,20 +255,26 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const find = (id: string | null) => topics.find((t) => t.id === id) || topics[0] || null;
     return {
       topics,
+      scenarios,
       topicsError: mine ? loaded.topicsError : '',
       reloadTopics,
       config: mine ? loaded.config : null,
       chat,
       chatError: chatMine ? chatState.error : '',
       chatTopic: find(chat.topicId),
+      chatScenario: scenarios.find((s) => s.id === chat.scenarioId) || null,
       practiceTopic: find(prefs.topicId),
       newChat,
+      startRolePlay,
+      restartChat,
+      leaveChat,
       openSession,
       setChatHasTurns,
       pickTopic,
     };
   }, [
     topics,
+    scenarios,
     mine,
     loaded.topicsError,
     loaded.config,
@@ -223,6 +284,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     chatState.error,
     prefs.topicId,
     newChat,
+    startRolePlay,
+    restartChat,
+    leaveChat,
     openSession,
     setChatHasTurns,
     pickTopic,
