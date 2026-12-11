@@ -1,3 +1,5 @@
+// Used by the web and mobile apps to underline what Sao corrected in a learner's message.
+
 /**
  * Splits a learner's sentence into parts, marking the phrases Sao corrected (`said` of each
  * correction) so they can be underlined. Matching ignores case; overlapping phrases keep the first.
