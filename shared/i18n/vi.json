@@ -442,6 +442,16 @@
     "audio-capture": "Không tìm thấy micro. Cắm micro hoặc kiểm tra cài đặt âm thanh của máy.",
     "network": "Nhận giọng nói cần mạng. Kiểm tra kết nối rồi thử lại.",
     "language-not-supported": "Trình duyệt này không nhận được tiếng Anh. Thử Chrome hoặc Edge.",
-    "unknown": "Micro gặp lỗi ({{code}}). Thử lại, hoặc gõ chữ."
+    "unknown": "Micro gặp lỗi ({{code}}). Thử lại, hoặc gõ chữ.",
+    "phone": {
+      "not-allowed": "Sao chưa được dùng micro. Mở Cài đặt, cho phép Sao dùng micro và nhận dạng giọng nói, rồi thử lại.",
+      "service-not-allowed": "Nhận dạng giọng nói đang tắt trên máy. Bật nó trong Cài đặt, hoặc gõ chữ thay vì nói.",
+      "audio-capture": "Micro đang bận hoặc không có. Đóng các ứng dụng khác đang dùng micro rồi thử lại.",
+      "language-not-supported": "Máy này không nhận dạng được tiếng Anh. Hãy gõ chữ thay vì nói.",
+      "interrupted": "Đã dừng nghe vì một ứng dụng khác dùng micro. Thử lại nhé.",
+      "busy": "Micro vẫn đang bận. Đợi một giây rồi thử lại.",
+      "keeps-stopping": "Micro cứ tự dừng. Thử lại, hoặc gõ chữ thay vì nói.",
+      "unavailable": "Máy này không có nhận dạng giọng nói. Hãy gõ chữ thay vì nói."
+    }
   }
 }

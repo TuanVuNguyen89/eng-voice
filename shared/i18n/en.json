@@ -470,6 +470,16 @@
     "audio-capture": "No microphone found. Plug one in or check your system sound settings.",
     "network": "Voice input needs an internet connection. Check your connection and try again.",
     "language-not-supported": "This browser cannot recognise English speech. Try Chrome or Edge.",
-    "unknown": "Microphone problem ({{code}}). Try again, or type instead."
+    "unknown": "Microphone problem ({{code}}). Try again, or type instead.",
+    "phone": {
+      "not-allowed": "Sao cannot use your microphone. Open Settings, allow the microphone and speech recognition for Sao, then try again.",
+      "service-not-allowed": "Speech recognition is turned off on this phone. Turn it on in Settings, or type instead.",
+      "audio-capture": "The microphone is busy or missing. Close other apps using it, then try again.",
+      "language-not-supported": "This phone cannot recognise English speech. Type instead.",
+      "interrupted": "Listening stopped because another app took the microphone. Try again.",
+      "busy": "The microphone is still busy. Wait a second and try again.",
+      "keeps-stopping": "The microphone keeps stopping on its own. Try again, or type instead.",
+      "unavailable": "Speech recognition is not available on this phone. Type instead."
+    }
   }
 }
