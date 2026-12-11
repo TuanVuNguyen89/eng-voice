@@ -13,7 +13,7 @@ const EAS_PROJECT_ID = '';
 const config: ExpoConfig = {
   name: APP_NAME,
   slug: 'speak-english-with-sao',
-  version: '0.1.0',
+  version: '0.2.0',
   scheme: 'sao', // deep links: sao://
   orientation: 'portrait',
   icon: './assets/icon.png',
