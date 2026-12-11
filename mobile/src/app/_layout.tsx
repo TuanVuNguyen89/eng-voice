@@ -60,8 +60,8 @@ function App() {
   useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes, lang: prefs.uiLang });
 
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(colors.paper); // behind screens during transitions
-  }, [colors.paper]);
+    SystemUI.setBackgroundColorAsync(colors.bg); // behind screens during transitions
+  }, [colors.bg]);
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
@@ -72,7 +72,7 @@ function App() {
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         {/* Signed out, only the login screen exists; signed in, only the app. */}
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
