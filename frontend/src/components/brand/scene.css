@@ -34,7 +34,7 @@
   height: 100%;
 }
 
-/* the art's moving parts (class names inside sceneArt.js) */
+/* the art's moving parts (class names inside @shared/scene) */
 .sc-cloud {
   animation: drift 38s ease-in-out infinite alternate;
 }

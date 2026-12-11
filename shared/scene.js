@@ -1,7 +1,7 @@
-// The hand-painted meadow behind every screen, as SVG markup (static and trusted).
-// Colours come from CSS variables (styles/tokens.css), so the dark theme turns it into a night scene.
-// SCENE_DEFS holds the gradients and the painterly filters (wobbly ink edges, soft clouds, leafy
-// canopies, brushed grass); it is rendered once per page by <SceneDefs>.
+// The hand-painted meadow behind every screen, as SVG markup (static and trusted), for the web and
+// mobile apps. Colours are CSS variables (named like shared/tokens.js), so the dark theme turns it
+// into a night scene. SCENE_DEFS holds the gradients and the painterly filters (wobbly ink edges,
+// soft clouds, leafy canopies, brushed grass); the web renders it once per page with <SceneDefs>.
 
 export const SCENE_DEFS = `
 <defs>

@@ -1,5 +1,5 @@
 import Mascot from './Mascot';
-import { SCENE_ART, SCENE_DEFS } from './sceneArt';
+import { SCENE_ART, SCENE_DEFS } from '@shared/scene';
 import './scene.css';
 
 /** The scene's gradients and filters. Render once, near the root, before any <Scene>. */
