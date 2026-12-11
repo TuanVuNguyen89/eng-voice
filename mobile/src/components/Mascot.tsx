@@ -1,6 +1,7 @@
 // Sao, the tutor: a round red sticker with a gold star, wearing a conical straw hat.
-// Same drawing as frontend/src/components/Mascot.jsx. Its mood follows the app state.
+// Same drawing as frontend/src/components/brand/Mascot.jsx. Its mood follows the app state.
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Polygon } from 'react-native-svg';
 
@@ -17,22 +18,30 @@ const MOUTH: Record<Mood, string> = {
   happy: 'M48 82 Q60 94 72 82', // big smile
 };
 
-const LABEL: Record<Mood, string> = {
-  idle: 'waiting for you',
-  listening: 'listening',
-  thinking: 'thinking',
-  speaking: 'speaking',
-  happy: 'happy',
-};
-
 const INK = '#1F2140';
 const RED = '#E53935';
 
-export default function Mascot({ mood = 'idle', size = 96 }: { mood?: Mood; size?: number }) {
+/**
+ * decorative: hidden from screen readers (text next to it already says who it is).
+ * still: no bobbing, for small avatars.
+ */
+export default function Mascot({
+  mood = 'idle',
+  size = 96,
+  decorative = false,
+  still = false,
+}: {
+  mood?: Mood;
+  size?: number;
+  decorative?: boolean;
+  still?: boolean;
+}) {
+  const { t } = useTranslation();
   // A gentle bob, like the web; skipped when the phone asks for reduced motion.
   const [bob] = useState(() => new Animated.Value(0)); // created once, driven natively
   useEffect(() => {
     let loop: Animated.CompositeAnimation | null = null;
+    if (still) return undefined;
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (reduce) return;
       loop = Animated.loop(
@@ -54,16 +63,16 @@ export default function Mascot({ mood = 'idle', size = 96 }: { mood?: Mood; size
       loop.start();
     });
     return () => loop?.stop();
-  }, [bob]);
+  }, [bob, still]);
 
   const translateY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -4 * (size / 96)] });
 
   return (
     <Animated.View
       style={{ width: size, height: size, transform: [{ translateY }] }}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`Sao is ${LABEL[mood]}`}
+      {...(decorative
+        ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const }
+        : { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: t(`mascot.${mood}`) })}
     >
       <Svg width={size} height={size} viewBox="0 0 120 120">
         <Ellipse cx="46" cy="104" rx="8" ry="5" fill={INK} />
