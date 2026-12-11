@@ -28,11 +28,11 @@ const sessions = [
 test('groups in order under headings', () => {
   const groups = groupSessions(sessions, { now });
   assert.deepEqual(
-    groups.map((g) => [g.name, g.items.map((s) => s.id)]),
+    groups.map((g) => [g.key, g.name, g.items.map((s) => s.id)]),
     [
-      ['Today', ['a', 'b']],
-      ['Yesterday', ['c']],
-      ['Older', ['d']],
+      ['today', 'Today', ['a', 'b']],
+      ['yesterday', 'Yesterday', ['c']],
+      ['older', 'Older', ['d']],
     ],
   );
 });

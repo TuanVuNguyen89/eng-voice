@@ -1,0 +1,67 @@
+/* The login screen and the "checking sign-in" screen. */
+.login {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+  overflow: hidden;
+}
+.login-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-h);
+  padding: 0 40px;
+}
+.login-body {
+  position: relative;
+  z-index: 1;
+  gap: 16px;
+  padding: 24px 24px 200px;
+}
+.login-body .h1 {
+  font-size: clamp(36px, 4.2vw, 68px);
+}
+.login-form {
+  width: min(380px, 100%);
+  padding: 22px;
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  margin-top: 6px;
+}
+.login-form .btn {
+  width: 100%;
+  margin-top: 4px;
+}
+.login-foot {
+  font-size: 13px;
+  color: var(--mute);
+  text-align: center;
+}
+.login-foot button {
+  color: var(--blue);
+  font-weight: 500;
+}
+.login-foot button:hover {
+  text-decoration: underline;
+}
+
+.boot {
+  height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .login-top {
+    height: 56px;
+    padding: 0 16px;
+  }
+  .login-body {
+    padding-top: 12px;
+  }
+}

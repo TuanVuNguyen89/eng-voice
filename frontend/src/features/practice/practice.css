@@ -1,0 +1,24 @@
+/* Practice: the topic and level row, the sentence editor, minimal pairs. */
+.focus-panel {
+  width: 100%;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sentence-edit {
+  width: min(760px, 100%);
+  font-size: 20px;
+  text-align: center;
+}
+.pair-vs {
+  color: var(--faint);
+  font-weight: 500;
+}
+.level-hint {
+  font-size: 13.5px;
+  color: var(--mute);
+}

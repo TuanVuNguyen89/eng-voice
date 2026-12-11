@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dueItems, dueLabel, intervalLabel, isDue, nextDue, suggestGrade, vocabKey } from '../vocab.js';
+import {
+  dueIn,
+  dueItems,
+  dueLabel,
+  intervalIn,
+  intervalLabel,
+  isDue,
+  nextDue,
+  suggestGrade,
+  vocabKey,
+} from '../vocab.js';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const at = (minutes) => new Date(NOW + minutes * 60000).toISOString();
@@ -74,4 +84,20 @@ test('dueLabel counts calendar days in the device time zone', () => {
   assert.equal(dueLabel(local(11, 23), noon), 'tomorrow');
   assert.equal(dueLabel(local(13, 0), noon), 'in 3 days');
   assert.equal(dueLabel({ due_at: local(10, 12, 1).due_at, reviewed_at: null }, noon), 'now'); // new card
+});
+
+test('intervalIn and dueIn give a unit and a count for translated labels', () => {
+  assert.deepEqual(intervalIn(0), { unit: 'min', n: 10 });
+  assert.deepEqual(intervalIn(3), { unit: 'day', n: 3 });
+  assert.deepEqual(intervalIn(45), { unit: 'week', n: 6 });
+  assert.deepEqual(intervalIn(200), { unit: 'month', n: 7 });
+  const noon = new Date(2026, 11, 10, 12, 0).getTime();
+  const at = (day, hour) => ({
+    due_at: new Date(2026, 11, day, hour).toISOString(),
+    reviewed_at: new Date(2026, 11, 9).toISOString(),
+  });
+  assert.deepEqual(dueIn(at(10, 11), noon), { unit: 'now', n: 0 });
+  assert.deepEqual(dueIn(at(10, 17), noon), { unit: 'hour', n: 5 });
+  assert.deepEqual(dueIn(at(11, 9), noon), { unit: 'tomorrow', n: 1 });
+  assert.deepEqual(dueIn(at(14, 9), noon), { unit: 'day', n: 4 });
 });

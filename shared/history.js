@@ -6,18 +6,24 @@ export const formatDate = (iso) =>
 export const formatTime = (iso) =>
   new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-// Which list heading a conversation falls under, in the learner's local time.
-export function groupOf(iso, now = new Date()) {
+// Which list heading a conversation falls under, in the learner's local time:
+// 'today', 'yesterday', 'week' (earlier this week) or 'older'.
+export function groupKey(iso, now = new Date()) {
   const day = new Date(iso);
   day.setHours(0, 0, 0, 0);
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   const daysAgo = Math.round((today - day) / 86400000);
-  if (daysAgo <= 0) return 'Today';
-  if (daysAgo === 1) return 'Yesterday';
-  if (daysAgo < 7) return 'Earlier this week';
-  return 'Older';
+  if (daysAgo <= 0) return 'today';
+  if (daysAgo === 1) return 'yesterday';
+  if (daysAgo < 7) return 'week';
+  return 'older';
 }
+
+const GROUP_NAMES = { today: 'Today', yesterday: 'Yesterday', week: 'Earlier this week', older: 'Older' };
+
+// The English list heading for a conversation.
+export const groupOf = (iso, now = new Date()) => GROUP_NAMES[groupKey(iso, now)];
 
 // Today's and yesterday's conversations show only the time; older ones the full date.
 export const whenLabel = (iso, group) =>
@@ -42,10 +48,10 @@ export function groupSessions(sessions, { query = '', topicId = '', now = new Da
   );
   const out = [];
   shown.forEach((s) => {
-    const name = groupOf(s.created_at, now);
+    const key = groupKey(s.created_at, now);
     const last = out[out.length - 1];
-    if (last && last.name === name) last.items.push(s);
-    else out.push({ name, items: [s] });
+    if (last && last.key === key) last.items.push(s);
+    else out.push({ key, name: GROUP_NAMES[key], items: [s] });
   });
   return out;
 }

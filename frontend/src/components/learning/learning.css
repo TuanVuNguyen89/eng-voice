@@ -1,0 +1,136 @@
+/* ---------- a sentence scored word by word ---------- */
+.scored .miss {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--red);
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  border-radius: 4px;
+}
+.scored .miss:hover {
+  background: var(--red-soft);
+}
+
+/* ---------- save to notebook ---------- */
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.save-btn:hover:not(:disabled) {
+  background: var(--blue-soft);
+}
+.save-btn.saved {
+  color: var(--green);
+}
+.save-btn.failed {
+  color: var(--red);
+}
+
+/* ---------- AI feedback ---------- */
+.fb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.fb-pill > .icon:first-child {
+  color: var(--blue);
+}
+.fb-pill .score {
+  height: 20px;
+  min-width: 30px;
+  font-size: 12px;
+}
+.fb-card {
+  width: min(460px, 100%);
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  animation: pop 0.35s var(--ease) both;
+}
+.fb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  text-align: left;
+}
+.fb-head .score {
+  margin-left: auto;
+}
+.fix {
+  display: grid;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--red);
+}
+.fix.tip {
+  border-left-color: var(--amber);
+}
+.fix-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.fix-line s {
+  color: var(--red);
+  text-decoration-thickness: 1.5px;
+}
+.fix-line > .icon {
+  color: var(--faint);
+}
+.fix-ok {
+  color: var(--green);
+}
+.fix-tools {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.fix-tools .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+.fix-why {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* ---------- topic label, recordings ---------- */
+.topic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.topic-label .icon {
+  color: var(--c);
+}
+audio.rec {
+  height: 32px;
+  max-width: 100%;
+}

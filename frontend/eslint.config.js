@@ -12,7 +12,7 @@ export default [
   react.configs.flat['jsx-runtime'],
   jsxA11y.flatConfigs.recommended,
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -34,8 +34,8 @@ export default [
     },
   },
   {
-    // Build config and shared/'s unit tests (npm test) run in Node, not the browser.
-    files: ['vite.config.js', 'eslint.config.js', 'test/**/*.js'],
+    // Build config, scripts and shared/'s unit tests (npm test) run in Node, not the browser.
+    files: ['vite.config.js', 'eslint.config.js', 'scripts/**/*.mjs', 'test/**/*.js'],
     languageOptions: { globals: { ...globals.node } },
   },
 ];

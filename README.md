@@ -166,6 +166,7 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y) cho `frontend/` và `shared/`; `:fix` tự sửa được phần nào thì sửa |
 | `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra (cả `shared/`) |
 | `npm test` | Unit test của `shared/` (`node --test`, không cần cài gì thêm) |
+| `npm run check:i18n` | Kiểm tra bản dịch: mọi key dùng trong code đều có trong `en.json` và `vi.json` |
 
 ### App mobile (Expo)
 
@@ -259,13 +260,27 @@ eng-voice/
 │       └── build_topics.py    # sinh lại topics.json từ samples_src.py
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx            # khung app, tab, sidebar
-│   │   ├── api.js             # cấu hình createApi() cho web, tải file ghi âm
-│   │   ├── speech.js          # TTS, nhận giọng nói theo lượt, chọn trình duyệt hay server
-│   │   ├── serverSpeech.js    # ghi âm tới khi im lặng rồi gửi lên /api/transcribe
-│   │   ├── useMastered.js     # câu đã Mastered, đồng bộ với tài khoản
-│   │   ├── vocab.js           # sổ từ dùng chung cho mọi màn hình (context React)
-│   │   └── components/        # ChatView, MissionCard, PracticeView, PlacementTest, DrillView, VocabView, HistoryView…
+│   │   ├── main.jsx           # nạp CSS chung, giao diện sáng/tối, ngôn ngữ, rồi vẽ App
+│   │   ├── app/               # App (kiểm tra đăng nhập), Workspace (tab, chủ đề, hội thoại đang mở), tabs.js
+│   │   ├── features/          # mỗi màn hình một thư mục, kèm CSS riêng:
+│   │   │   ├── talk/          #   Trò chuyện: trang chủ, hội thoại, mic, nhiệm vụ nhập vai, nhận xét, chọn chủ đề
+│   │   │   ├── practice/      #   Luyện nói: câu mẫu, lỗi của tôi, cặp âm
+│   │   │   ├── notebook/      #   Sổ tay: danh sách, thêm, ôn thẻ
+│   │   │   ├── progress/      #   Tiến độ: số liệu, biểu đồ 14 ngày, trình độ, danh sách và chi tiết hội thoại
+│   │   │   ├── placement/     #   bài kiểm tra trình độ
+│   │   │   ├── settings/      #   ngăn Cài đặt
+│   │   │   └── auth/          #   đăng nhập / đăng ký
+│   │   ├── components/
+│   │   │   ├── ui/            # Button, Badge, Segmented, Modal, ConfirmDialog, Toggle, Icon… (ui.css)
+│   │   │   ├── layout/        # TopNav, BottomTabs, PageHeader (layout.css)
+│   │   │   ├── brand/         # Logo, Mascot (Sao), Scene (cảnh đồng cỏ sáng/đêm)
+│   │   │   └── learning/      # FeedbackCard, ScoredSentence, SaveButton, AudioClip, ListenButton, TopicLabel
+│   │   ├── state/             # VocabProvider (sổ tay), VoiceProvider (giọng đọc), useProgress
+│   │   ├── hooks/             # useMastered, useMicLevel, useFocusTrap
+│   │   ├── lib/               # api.js, speech.js, serverSpeech.js, recording.js, storage.js, theme.js
+│   │   ├── i18n/              # react-i18next: en.json, vi.json, format.js (ngày giờ, "sau 3 ngày"…)
+│   │   └── styles/            # tokens.css (màu sáng/tối, cỡ chữ), base.css, motion.css (hiệu ứng chuyển trang)
+│   ├── scripts/check-i18n.mjs # kiểm tra key dịch: code dùng key nào thì en và vi đều phải có
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
