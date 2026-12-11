@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 const root = new URL('../src/', import.meta.url).pathname;
 const langs = {
-  en: JSON.parse(readFileSync(join(root, 'i18n/en.json'), 'utf8')),
-  vi: JSON.parse(readFileSync(join(root, 'i18n/vi.json'), 'utf8')),
+  en: JSON.parse(readFileSync(new URL('../../shared/i18n/en.json', import.meta.url), 'utf8')),
+  vi: JSON.parse(readFileSync(new URL('../../shared/i18n/vi.json', import.meta.url), 'utf8')),
 };
 
 const flatten = (obj, prefix = '') =>
