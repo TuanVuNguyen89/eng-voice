@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api, API_ORIGIN } from '@/api';
+import { api, privacyUrl } from '@/api';
 import ReminderDebug from '@/components/settings/ReminderDebug';
 import ReminderSettings from '@/components/settings/ReminderSettings';
 import SettingRow from '@/components/settings/SettingRow';
@@ -44,7 +44,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function Settings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -201,7 +201,7 @@ export default function Settings() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable
             accessibilityRole="link"
-            onPress={() => Linking.openURL(`${API_ORIGIN}/privacy`)}
+            onPress={() => Linking.openURL(privacyUrl(i18n.language))}
             style={{ minHeight: 44, justifyContent: 'center' }}
           >
             <Txt size="small" tone="blue">

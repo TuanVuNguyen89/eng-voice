@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { API_ORIGIN } from '@/api';
+import { privacyUrl } from '@/api';
 import Logo from '@/components/brand/Logo';
 import Scene from '@/components/brand/Scene';
 import Badge from '@/components/ui/Badge';
@@ -22,7 +22,7 @@ import { useTheme } from '@/theme';
 const MIN_PASSWORD = 6; // same rule as backend/app/auth.py
 
 export default function Login() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { signIn } = useAuth();
   const { prefs, update } = usePrefs();
   const { colors } = useTheme();
@@ -153,7 +153,7 @@ export default function Login() {
             </View>
             <Pressable
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`${API_ORIGIN}/privacy`)}
+              onPress={() => Linking.openURL(privacyUrl(i18n.language))}
               style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'center' }}
             >
               <Txt size="small" tone="mute" style={{ textDecorationLine: 'underline' }}>
