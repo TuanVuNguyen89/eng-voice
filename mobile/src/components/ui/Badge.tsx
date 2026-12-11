@@ -43,7 +43,7 @@ export default function Badge({
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
         >
-          <Mascot size={17} />
+          <Mascot size={17} decorative still />
         </View>
       )}
       <Txt size="small" weight="medium" tone="inkStrong">
