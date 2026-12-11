@@ -12,7 +12,8 @@ const SIZES = {
 } as const;
 
 export type TxtSize = keyof typeof SIZES;
-export type Tone = 'ink' | 'inkStrong' | 'mute' | 'faint' | 'blue' | 'red' | 'green' | 'amber' | 'btnInk';
+export type Tone =
+  'ink' | 'inkStrong' | 'mute' | 'faint' | 'blue' | 'red' | 'green' | 'amber' | 'flame' | 'btnInk';
 export type Weight = keyof Pick<typeof fonts, 'regular' | 'medium' | 'semibold' | 'bold'>;
 
 export interface TxtProps extends TextProps {
