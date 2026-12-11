@@ -21,14 +21,22 @@
     <svg class="scene-defs" width="0" height="0" aria-hidden="true"></svg>
 
     <header class="pp-top">
-      <a class="pp-logo" href="/" aria-label="Sao, back to the app">
+      <a class="pp-logo" href="/" aria-label="Sao">
         <img src="/favicon.svg" alt="" />
         <span>Sao</span>
       </a>
-      <a class="btn btn-ghost" href="/">Back to Sao</a>
+      <div class="pp-actions">
+        <div class="seg seg-sm" role="group" aria-label="Language · Ngôn ngữ">
+          <button type="button" data-set-lang="en" lang="en">EN</button>
+          <button type="button" data-set-lang="vi" lang="vi">VI</button>
+        </div>
+        <a class="btn btn-ghost" href="/"
+          ><span data-lang="en">Back to Sao</span><span data-lang="vi">Về với Sao</span></a
+        >
+      </div>
     </header>
 
-    <main>
+    <main data-lang="en" lang="en">
       <div class="pp-hero center">
         <span class="badge">
           <span class="badge-face"><img src="/favicon.svg" alt="" /></span>
@@ -220,6 +228,210 @@
               If this policy changes, the date at the top will change too. Questions or requests: open an
               issue on
               <a href="https://github.com/TuanVuNguyen89/eng-voice/issues">the project’s GitHub page</a>.
+            </p>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <main data-lang="vi" lang="vi">
+      <div class="pp-hero center">
+        <span class="badge">
+          <span class="badge-face"><img src="/favicon.svg" alt="" /></span>
+          Chính sách quyền riêng tư
+        </span>
+        <h1 class="h1">Dữ liệu của bạn, <em>Nói thật dễ hiểu</em></h1>
+        <p class="lede">
+          Sao là app luyện nói tiếng Anh, trên web và trên điện thoại. Trang này cho bạn biết app lưu những gì
+          về bạn, ai khác thấy được, và cách xoá chúng.
+        </p>
+        <p class="pp-date">Cập nhật lần cuối ngày 11 tháng 12 năm 2026</p>
+      </div>
+
+      <ul class="pp-promises" aria-label="Tóm tắt">
+        <li class="pp-promise panel">
+          <span class="pp-promise-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+          </span>
+          <h2>Chỉ lưu những gì app cần</h2>
+          <p>Tài khoản, các cuộc trò chuyện và tiến độ của bạn, để Sao hoạt động được.</p>
+        </li>
+        <li class="pp-promise panel">
+          <span class="pp-promise-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M5.6 5.6l12.8 12.8" />
+            </svg>
+          </span>
+          <h2>Không bao giờ bán</h2>
+          <p>Không quảng cáo, không công cụ phân tích hay theo dõi. Không dùng cookie.</p>
+        </li>
+        <li class="pp-promise panel">
+          <span class="pp-promise-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              />
+            </svg>
+          </span>
+          <h2>Bạn tự xoá được</h2>
+          <p>Tự xoá một cuộc trò chuyện, một mục trong sổ tay hay cả tài khoản, bất cứ lúc nào.</p>
+        </li>
+      </ul>
+
+      <div class="pp-body">
+        <nav class="toc" aria-label="Trong trang này">
+          <p>Trong trang này</p>
+          <ol>
+            <li><a href="#vi-stored">Chúng tôi lưu gì</a></li>
+            <li><a href="#vi-device">Trên máy của bạn</a></li>
+            <li><a href="#vi-shared">Ai khác thấy được</a></li>
+            <li><a href="#vi-delete">Lưu bao lâu và cách xoá</a></li>
+            <li><a href="#vi-permissions">Quyền truy cập</a></li>
+            <li><a href="#vi-security">Bảo mật</a></li>
+            <li><a href="#vi-children">Trẻ em</a></li>
+            <li><a href="#vi-contact">Thay đổi và liên hệ</a></li>
+          </ol>
+        </nav>
+
+        <article class="policy panel">
+          <section id="vi-stored">
+            <h2><span>01</span>Những gì chúng tôi lưu trên máy chủ</h2>
+            <ul>
+              <li>
+                <b>Tài khoản:</b> tên đăng nhập và bản băm (có salt) của mật khẩu, không bao giờ lưu chính mật
+                khẩu.
+              </li>
+              <li>
+                <b>Các cuộc trò chuyện:</b> những câu bạn nói hoặc gõ cho Sao, câu trả lời của Sao, chủ đề, và
+                nhận xét về ngữ pháp, phát âm cho từng câu của bạn.
+              </li>
+              <li>
+                <b>File ghi âm giọng nói:</b> khi mic đang bật, mỗi câu bạn nói được ghi âm và lưu cùng cuộc
+                trò chuyện, để bạn nghe lại trong Tiến độ.
+              </li>
+              <li>
+                <b>Tiến độ:</b> chuỗi ngày, số câu mỗi ngày và điểm số được tính từ các cuộc trò chuyện; không
+                lưu thêm gì cho phần này.
+              </li>
+              <li>
+                <b>Luyện nói:</b> các câu mẫu bạn đã đọc đúng hoàn toàn (“đã thuộc”), để mọi thiết bị bạn đăng
+                nhập đều thấy.
+              </li>
+              <li>
+                <b>Tổng kết cuộc trò chuyện:</b> khi bạn xem tổng kết một cuộc trò chuyện, bản tổng kết được
+                lưu cùng cuộc đó để không phải viết lại.
+              </li>
+              <li>
+                <b>Sổ tay:</b> các từ, cụm từ và lỗi đã sửa mà bạn lưu, lời giải thích bằng tiếng Việt, cùng
+                lần ôn gần nhất và mức bạn nhớ, để lên lịch cho lần ôn tiếp theo.
+              </li>
+              <li>
+                <b>Bài kiểm tra trình độ:</b> trình độ, điểm số và nhận xét của mỗi lần làm bài, để Sao và
+                phần Luyện nói hợp với trình độ của bạn. Những gì bạn nói trong bài chỉ dùng để chấm điểm,
+                không được lưu lại.
+              </li>
+              <li>
+                <b>Nhập vai:</b> cuộc trò chuyện thuộc tình huống nhập vai nào và bạn đã đạt những mục tiêu
+                nào.
+              </li>
+            </ul>
+          </section>
+
+          <section id="vi-device">
+            <h2><span>02</span>Những gì nằm trên máy của bạn</h2>
+            <p>
+              Thông tin đăng nhập (nếu bạn chọn ghi nhớ), các cài đặt như ngôn ngữ của app, giọng và tốc độ
+              nói của Sao, giao diện, ngôn ngữ giải thích, bản sao các câu bạn đã thuộc, và trên app điện
+              thoại là giờ nhắc luyện tập. Chúng nằm trong bộ nhớ của trình duyệt hoặc của app.
+            </p>
+            <p class="note">
+              Chúng tôi không dùng cookie, không quảng cáo, không công cụ phân tích hay theo dõi.
+            </p>
+          </section>
+
+          <section id="vi-shared">
+            <h2><span>03</span>Ai khác thấy dữ liệu của bạn</h2>
+            <ul>
+              <li>
+                <b>Nhận dạng giọng nói.</b> Thường thì trình duyệt hoặc điện thoại của bạn chuyển giọng nói
+                thành chữ, không phải chúng tôi. Tuỳ thiết bị, dịch vụ đó có thể gửi âm thanh tới hãng làm ra
+                nó (ví dụ Google trên Chrome và Android, hoặc Apple trên iPhone) theo chính sách quyền riêng
+                tư của họ. Trên trình duyệt không làm được việc này (như Firefox), hoặc khi bạn chọn “Máy chủ
+                Sao” trong Cài đặt, bản ghi âm từng câu được gửi tới nhà cung cấp AI của chúng tôi, chỉ để
+                chuyển thành chữ.
+              </li>
+              <li>
+                <b>Câu trả lời, nhận xét và tổng kết của AI.</b> Khi bật nhận xét bằng AI, nội dung chữ của
+                cuộc trò chuyện được gửi tới một nhà cung cấp AI qua API của họ, để viết câu trả lời của Sao,
+                kiểm tra tiếng Anh của bạn, viết bản tổng kết, giải thích bằng tiếng Việt các mục bạn lưu vào
+                sổ tay, và chấm bài kiểm tra trình độ. Dữ liệu chỉ được dùng để trả lời đúng yêu cầu đó.
+              </li>
+              <li>
+                <b>Phông chữ.</b> Trang web và trang này tải phông chữ từ Google Fonts, nên Google thấy địa
+                chỉ IP của bạn khi trang được mở.
+              </li>
+            </ul>
+            <p class="note">Chúng tôi không bán, cho thuê hay chia sẻ dữ liệu của bạn với bất kỳ ai khác.</p>
+          </section>
+
+          <section id="vi-delete">
+            <h2><span>04</span>Lưu trong bao lâu, và cách xoá</h2>
+            <ul>
+              <li>Các cuộc trò chuyện và file ghi âm được giữ cho tới khi bạn xoá.</li>
+              <li>
+                <b>Xoá một cuộc trò chuyện:</b> xoá nó trong Tiến độ. Các tin nhắn và file ghi âm của cuộc đó
+                bị xoá khỏi máy chủ.
+              </li>
+              <li>
+                <b>Xoá một mục trong sổ tay:</b> trong Sổ tay, bấm biểu tượng thùng rác của mục đó. Mục đó bị
+                xoá khỏi máy chủ.
+              </li>
+              <li>
+                <b>Xoá tài khoản:</b> mở Cài đặt và chọn <i>Xoá tài khoản</i>. Tài khoản, mọi cuộc trò chuyện,
+                mọi file ghi âm và sổ tay của bạn bị xoá ngay lập tức. Không thể hoàn tác.
+              </li>
+            </ul>
+          </section>
+
+          <section id="vi-permissions">
+            <h2><span>05</span>Quyền truy cập app xin</h2>
+            <ul>
+              <li>
+                <b>Micro và nhận dạng giọng nói:</b> để nghe bạn nói với Sao. Bạn luôn có thể gõ chữ thay vì
+                nói.
+              </li>
+              <li><b>Thông báo (app điện thoại, tuỳ chọn):</b> chỉ khi bạn bật nhắc luyện tập hằng ngày.</li>
+            </ul>
+          </section>
+
+          <section id="vi-security">
+            <h2><span>06</span>Bảo mật</h2>
+            <p>
+              Mọi dữ liệu đi giữa app và máy chủ đều được mã hoá bằng HTTPS. File ghi âm chỉ phát được bởi
+              chính tài khoản đã ghi.
+            </p>
+          </section>
+
+          <section id="vi-children">
+            <h2><span>07</span>Trẻ em</h2>
+            <p>
+              Sao không dành cho trẻ em dưới 13 tuổi, và chúng tôi không cố ý thu thập dữ liệu của trẻ. Nếu
+              bạn nghĩ một em nhỏ đã tạo tài khoản, hãy xoá tài khoản đó trong Cài đặt hoặc liên hệ với chúng
+              tôi để chúng tôi xoá.
+            </p>
+          </section>
+
+          <section id="vi-contact">
+            <h2><span>08</span>Thay đổi và liên hệ</h2>
+            <p>
+              Nếu chính sách này thay đổi, ngày cập nhật ở đầu trang cũng sẽ đổi theo. Câu hỏi hoặc yêu cầu:
+              hãy mở một issue trên
+              <a href="https://github.com/TuanVuNguyen89/eng-voice/issues">trang GitHub của dự án</a>.
+            </p>
+            <p class="note">
+              Bản tiếng Việt được dịch từ bản tiếng Anh. Nếu hai bản có chỗ khác nhau, bản tiếng Anh là bản
+              chính.
             </p>
           </section>
         </article>
