@@ -7,6 +7,7 @@ import { ExpoSpeechRecognitionModule as Recognizer, type SetCategoryOptions } fr
 import { Platform } from 'react-native';
 
 import { silenceBeforeSend } from '@shared/turnLogic';
+import i18n from '@/i18n';
 
 // ---------------------------------------------------------------------------------------------
 // Audio session (iOS)
@@ -83,8 +84,6 @@ export function stopSpeaking() {
 // ---------------------------------------------------------------------------------------------
 // Speech to text
 
-const NOTHING_HEARD = "Didn't catch anything. Try again.";
-
 export function hasRecognition() {
   try {
     return Recognizer.isRecognitionAvailable();
@@ -101,22 +100,11 @@ export async function ensureMicPermission() {
   return (await Recognizer.requestPermissionsAsync()).granted;
 }
 
-const MIC_ERRORS: Record<string, string> = {
-  'not-allowed':
-    'Sao cannot use your microphone. Open Settings, allow the microphone and speech recognition for Sao, then try again.',
-  'service-not-allowed':
-    'Speech recognition is turned off on this phone. Turn it on in Settings, or type instead.',
-  'audio-capture': 'The microphone is busy or missing. Close other apps using it, then try again.',
-  network: 'Voice input needs an internet connection. Check your connection and try again.',
-  'language-not-supported': 'This phone cannot recognise English speech. Type instead.',
-  interrupted: 'Listening stopped because another app took the microphone. Try again.',
-  busy: 'The microphone is still busy. Wait a second and try again.',
-  'keeps-stopping': 'The microphone keeps stopping on its own. Try again, or type instead.',
-};
-
-/** Turns an error code into a sentence the learner can act on. */
+/** Turns an error code into a sentence the learner can act on, in the app's language. */
 export function micErrorMessage(code: string) {
-  return MIC_ERRORS[code] || `Microphone problem (${code}). Try again, or type instead.`;
+  if (i18n.exists(`voice.phone.${code}`)) return i18n.t(`voice.phone.${code}`);
+  if (i18n.exists(`voice.${code}`)) return i18n.t(`voice.${code}`);
+  return i18n.t('voice.unknown', { code });
 }
 
 // expo-speech-recognition reports loudness from -2 to 10; below 0 is silence.
@@ -380,7 +368,7 @@ export function listenOnce({ onLevel }: { onLevel?: (level: number) => void } = 
 
     const owner = {
       stop() {
-        settle(() => reject(new Error(NOTHING_HEARD)), true);
+        settle(() => reject(new Error(micErrorMessage('no-speech'))), true);
       },
     };
 
@@ -416,11 +404,11 @@ export function listenOnce({ onLevel }: { onLevel?: (level: number) => void } = 
         Recognizer.addListener('volumechange', (e) => onLevel?.(toLevel(e.value))),
         Recognizer.addListener('error', (e) => {
           if (e.error === 'aborted') return;
-          const message = HARMLESS.has(e.error) ? NOTHING_HEARD : micErrorMessage(e.error);
+          const message = micErrorMessage(HARMLESS.has(e.error) ? 'no-speech' : e.error);
           settle(() => reject(new Error(message)), false);
         }),
         Recognizer.addListener('end', () => {
-          settle(() => (heard ? resolve(heard) : reject(new Error(NOTHING_HEARD))), false);
+          settle(() => (heard ? resolve(heard) : reject(new Error(micErrorMessage('no-speech')))), false);
         }),
       ];
       try {

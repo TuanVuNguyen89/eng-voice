@@ -1,5 +1,5 @@
 import Icon from '../ui/Icon';
-import { scenarioStyle, topicStyle } from './topicStyle';
+import { scenarioStyle, topicStyle } from '@shared/topicStyle';
 
 /** A topic's (or role-play's) coloured icon and name. */
 export default function TopicLabel({ topic, scenario = false }) {

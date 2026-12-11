@@ -37,7 +37,7 @@
 
 ## Giới thiệu
 
-Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. Sao trả lời bằng giọng nói, chấm lỗi ngữ pháp trong câu bạn vừa nói và gợi ý cách phát âm. Toàn bộ giao diện và thông báo dùng tiếng Anh.
+Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. Sao trả lời bằng giọng nói, chấm lỗi ngữ pháp trong câu bạn vừa nói và gợi ý cách phát âm. Giao diện có tiếng Anh và tiếng Việt (chọn ở màn đăng nhập hoặc *Settings → Language*); cuộc trò chuyện với Sao luôn bằng tiếng Anh.
 
 Đọc câu trả lời (TTS) chạy ngay trong trình duyệt. Nhận giọng nói (STT) mặc định cũng chạy trong trình duyệt qua **Web Speech API** (Chrome, Edge, Safari), chữ hiện ngay khi bạn nói. Trình duyệt không có Web Speech API (Firefox, trình duyệt nhúng trong một số app) thì app tự chuyển sang **nhận giọng nói trên server**: ghi âm từng câu, tự nhận ra lúc bạn ngừng nói, rồi gửi lên backend để chuyển thành chữ (OpenAI `/audio/transcriptions`). Có thể chọn cách nhận giọng nói trong *Settings → Voice input*.
 
@@ -45,14 +45,13 @@ Bạn trò chuyện với **Sao**, một nhân vật robot-sao đội nón lá. 
 
 | Tab | Mô tả |
 |---|---|
-| **Chat** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. Mục **Role-play** có 8 tình huống nhập vai (gọi đồ ở quán cà phê, nhận phòng khách sạn, khám bệnh, hỏi đường, đổi trả hàng, phỏng vấn xin việc, làm thủ tục sân bay, đặt bàn qua điện thoại): Sao đóng một vai, bạn có 3 mục tiêu và mỗi mục được đánh dấu khi bạn hoàn thành. Nút **Review** cho tổng kết cuộc trò chuyện: số câu, số từ, điểm trung bình, điểm làm tốt, lỗi cần sửa, âm cần luyện, cụm từ nên dùng lần sau và một bước luyện tiếp theo. |
-| **Kiểm tra trình độ** | Bài nói khoảng 3 phút (mở ở History hoặc Practice): đọc to 4 câu từ A1 đến B2, rồi trả lời 3 câu hỏi mở. Kết quả gồm trình độ CEFR (A1–C1), điểm phát âm, ngữ pháp, từ vựng, độ trôi chảy, điểm mạnh và việc nên luyện. Practice mặc định chọn độ khó hợp trình độ, và Sao nói ở mức bạn theo kịp. |
-| **Practice** | Đọc câu mẫu, app so khớp từng từ với những gì micro nghe được. Câu đọc đúng 100% được đánh dấu *Mastered* và đồng bộ theo tài khoản, nên mọi thiết bị (web và app) đều thấy. |
-| **Fix mistakes** | Luyện lại các câu bạn đã nói sai và các cặp âm hay phát âm nhầm. |
-| **Notebook** | Sổ từ vựng: bấm **＋ Save** cạnh một lỗi đã sửa, một từ cần luyện phát âm hay một cụm từ (trong Chat, bản tổng kết, Fix mistakes), hoặc tự thêm. Mỗi mục có giải thích bằng tiếng Việt do AI viết. Mục **ôn tập ngắt quãng** đưa ra các thẻ đến hạn: bạn nói câu trả lời, Sao chấm và gợi ý mức nhớ (Again / Hard / Good / Easy), rồi hẹn lần ôn tiếp theo (10 phút, 1 ngày, 3 ngày, 8 ngày…). Tab hiện số thẻ cần ôn. |
-| **History** | Trình độ hiện tại của bạn, rồi các cuộc trò chuyện có lượt nói: nghe lại file ghi âm và xem tổng kết của từng cuộc. |
+| **Talk** | Nói hoặc gõ. Sao trò chuyện theo **29 chủ đề**, mỗi chủ đề có 4 câu mở đầu ngẫu nhiên. Mục **Role-play** có 8 tình huống nhập vai (gọi đồ ở quán cà phê, nhận phòng khách sạn, khám bệnh, hỏi đường, đổi trả hàng, phỏng vấn xin việc, làm thủ tục sân bay, đặt bàn qua điện thoại): Sao đóng một vai, bạn có 3 mục tiêu và mỗi mục được đánh dấu khi bạn hoàn thành. Nút **Review** cho tổng kết cuộc trò chuyện: số câu, số từ, điểm trung bình, điểm làm tốt, lỗi cần sửa, âm cần luyện, cụm từ nên dùng lần sau và một bước luyện tiếp theo. |
+| **Practice** | Ba kiểu luyện. *Sentences*: đọc câu mẫu, app so khớp từng từ với những gì micro nghe được; câu đọc đúng 100% được đánh dấu *Mastered* và đồng bộ theo tài khoản, nên mọi thiết bị (web và app) đều thấy. *My mistakes*: nói lại các câu bạn từng nói sai và các từ cần luyện phát âm. *Sound pairs*: các cặp âm hay nhầm. |
+| **Notebook** | Sổ từ vựng: bấm **＋ Save** cạnh một lỗi đã sửa, một từ cần luyện phát âm hay một cụm từ (trong Talk, bản tổng kết, My mistakes), hoặc tự thêm. Mỗi mục có giải thích bằng tiếng Việt do AI viết. Mục **ôn tập ngắt quãng** đưa ra các thẻ đến hạn: bạn nói câu trả lời, Sao chấm và gợi ý mức nhớ (Again / Hard / Good / Easy), rồi hẹn lần ôn tiếp theo (10 phút, 1 ngày, 3 ngày, 8 ngày…). Tab hiện số thẻ cần ôn. |
+| **Progress** | Streak, số câu đã nói, biểu đồ 14 ngày, trình độ hiện tại, rồi các cuộc trò chuyện có lượt nói: tìm kiếm, lọc theo chủ đề, nghe lại file ghi âm và xem tổng kết của từng cuộc. |
+| **Kiểm tra trình độ** | Bài nói khoảng 3 phút (mở ở Progress hoặc Practice): đọc to 4 câu từ A1 đến B2, rồi trả lời 3 câu hỏi mở. Kết quả gồm trình độ CEFR (A1–C1), điểm phát âm, ngữ pháp, từ vựng, độ trôi chảy, điểm mạnh và việc nên luyện. Practice mặc định chọn độ khó hợp trình độ, và Sao nói ở mức bạn theo kịp. |
 
-*Settings → Explanations* chọn **tiếng Việt** để Sao giải thích lỗi, mẹo phát âm và bản tổng kết bằng tiếng Việt (cuộc trò chuyện vẫn bằng tiếng Anh). App mobile cũng có lựa chọn này cho phần Chat.
+*Settings → Explanations* chọn **tiếng Việt** để Sao giải thích lỗi, mẹo phát âm và bản tổng kết bằng tiếng Việt (cuộc trò chuyện vẫn bằng tiếng Anh). Lựa chọn này độc lập với ngôn ngữ giao diện, và có ở cả web lẫn app.
 
 Chế độ **offline**: khi không đặt API key, app vẫn chạy. Sao hỏi theo kịch bản có sẵn và không chấm lỗi. Không có nhận giọng nói trên server; phần tổng kết chỉ có các con số và một lời khuyên chung; sổ từ vẫn dùng được nhưng không có giải thích tiếng Việt. Role-play đi theo lời thoại có sẵn và mục tiêu chỉ để tham khảo; bài kiểm tra trình độ cho mức ước lượng từ phần đọc và độ dài câu trả lời.
 
@@ -166,13 +165,13 @@ Mở **<http://localhost:5173>**. Vite tự proxy các request `/api` sang `http
 | `npm run lint` / `npm run lint:fix` | ESLint (React, hooks, a11y) cho `frontend/` và `shared/`; `:fix` tự sửa được phần nào thì sửa |
 | `npm run format` / `npm run format:check` | Prettier định dạng lại / chỉ kiểm tra (cả `shared/`) |
 | `npm test` | Unit test của `shared/` (`node --test`, không cần cài gì thêm) |
-| `npm run check:i18n` | Kiểm tra bản dịch: mọi key dùng trong code đều có trong `en.json` và `vi.json` |
+| `npm run check:i18n` | Kiểm tra bản dịch: mọi key dùng trong code web và app đều có trong `shared/i18n/en.json` và `vi.json` |
 
 ### App mobile (Expo)
 
-App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`. App đã có đủ các màn như web: đăng nhập, Chat với Sao (nói hoặc gõ, chế độ rảnh tay, feedback, nghe lại ghi âm), Practice, Fix mistakes, History (tiến độ 14 ngày, tìm kiếm, xoá, xem lại và tiếp tục hội thoại) và Settings (giọng đọc, tốc độ, tự động nghe, nhắc luyện tập hằng ngày, sáng/tối, xoá tài khoản).
+App iOS/Android nằm trong `mobile/`, dùng chung code với web qua `shared/`, cùng giao diện Meadow, cùng bản dịch tiếng Anh/tiếng Việt và cùng các tab: Talk (nói hoặc gõ, chế độ rảnh tay, feedback, role-play, tổng kết), Practice (câu mẫu, lỗi của tôi, cặp âm), Notebook (sổ từ, ôn tập), Progress (streak, biểu đồ 14 ngày, trình độ, kiểm tra trình độ, hội thoại cũ) và Settings (giọng đọc, tốc độ, rảnh tay, ngôn ngữ, lời giải thích, Tự động/Ngày/Đêm, nhắc luyện tập hằng ngày, xoá tài khoản).
 
-**Nhắc luyện tập hằng ngày** là thông báo cục bộ, không cần server push. App chỉ xin quyền thông báo khi người dùng bật nhắc trong Settings. App đặt sẵn lịch cho 14 ngày tới vào giờ đã chọn (mặc định 20:00), và đặt lại mỗi lần app được mở hoặc gửi xong một câu. Hôm nào đã luyện thì không nhắc; streak chỉ được nhắc tới khi vẫn còn giữ được. Bấm vào thông báo sẽ mở tab Chat. Trong bản development, *Settings → Developer* cho biết đang có bao nhiêu nhắc nhở và có nút gửi thử một nhắc nhở sau 10 giây.
+**Nhắc luyện tập hằng ngày** là thông báo cục bộ, không cần server push. App chỉ xin quyền thông báo khi người dùng bật nhắc trong Settings. App đặt sẵn lịch cho 14 ngày tới vào giờ đã chọn (mặc định 20:00), và đặt lại mỗi lần app được mở hoặc gửi xong một câu. Hôm nào đã luyện thì không nhắc; streak chỉ được nhắc tới khi vẫn còn giữ được. Lời nhắc viết bằng ngôn ngữ giao diện đang chọn. Bấm vào thông báo sẽ mở tab Talk. Trong bản development, *Settings → Developer* cho biết đang có bao nhiêu nhắc nhở và có nút gửi thử một nhắc nhở sau 10 giây.
 
 App dùng bộ nhận dạng giọng nói có sẵn của iOS/Android (`expo-speech-recognition`), nên **không chạy trong Expo Go**: cần một *development build*, tức là bản app riêng có kèm module native. Build ngay trên máy:
 
@@ -280,7 +279,6 @@ eng-voice/
 │   │   ├── lib/               # api.js, speech.js, serverSpeech.js, recording.js, storage.js, theme.js
 │   │   ├── i18n/              # react-i18next: en.json, vi.json, format.js (ngày giờ, "sau 3 ngày"…)
 │   │   └── styles/            # tokens.css (màu sáng/tối, cỡ chữ), base.css, motion.css (hiệu ứng chuyển trang)
-│   ├── scripts/check-i18n.mjs # kiểm tra key dịch: code dùng key nào thì en và vi đều phải có
 │   ├── scripts/make_og.py     # vẽ ảnh preview mạng xã hội (public/og-image.png)
 │   ├── public/privacy.html    # chính sách bảo mật, phục vụ ở /privacy (store yêu cầu)
 │   └── nginx.conf             # phục vụ SPA và proxy /api
@@ -297,15 +295,21 @@ eng-voice/
 │   ├── progress.js            # nhãn cho biểu đồ 14 ngày
 │   ├── history.js             # nhóm hội thoại theo ngày, tìm kiếm, lọc theo chủ đề
 │   ├── version.js             # so sánh phiên bản app với min_app_version
+│   ├── tokens.js              # màu sáng/tối và bo góc của giao diện Meadow (khớp với tokens.css của web, có test)
+│   ├── i18n/                  # chữ trên giao diện, tiếng Anh (en.json) và tiếng Việt (vi.json), cho cả web và app
+│   ├── scripts/check-i18n.mjs # code web hoặc app dùng key nào thì en và vi đều phải có
 │   ├── *.d.ts                 # kiểu TypeScript cho app mobile
 │   └── test/                  # unit test (node --test)
 ├── mobile/                    # app iOS/Android (Expo)
 │   ├── app.config.ts          # tên app, bundle id, plugin
 │   ├── eas.json               # profile build: development, preview, production
-│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/ (Chat, Practice, Fix mistakes, History),
-│   │                          #   history/[id], topics, voices, settings, voice-check (chỉ bản dev)
-│   ├── src/components/        # ChatSession, MessageRow, Feedback, AudioClip, ProgressCard, Mascot… theo style comic của web
-│   ├── src/hooks/             # useSay, useListenOnce, useMastered, useKeyboardInset
+│   ├── src/app/               # màn hình (Expo Router): login, (tabs)/ (Talk, Practice, Notebook, Progress),
+│   │                          #   conversation/[id], topics, placement, voices, settings, voice-check (chỉ bản dev)
+│   ├── src/components/        # ui/ (Button, Txt, Panel, Sheet, Segmented…), brand/ (Logo, Mascot, Scene), learning/,
+│   │                          #   talk/, practice/, notebook/, progress/, settings/: giống cách chia của frontend/
+│   ├── src/hooks/             # useVoiceTurns, useReadAloud, useSay, useMastered, useReminders, useKeyboardInset…
+│   ├── src/i18n.ts            # i18next với shared/i18n; ngôn ngữ theo lựa chọn hoặc theo máy
+│   ├── src/format.ts          # ngày giờ, "sau 3 ngày"… theo ngôn ngữ đang chọn
 │   ├── src/state/             # đăng nhập (auth.tsx), cài đặt (prefs.tsx), chủ đề và hội thoại đang mở (workspace.tsx)
 │   ├── src/api.ts             # createApi() trỏ tới server
 │   ├── src/speech.ts          # đọc (expo-speech), nghe theo lượt / một câu và ghi âm (expo-speech-recognition)
@@ -313,7 +317,7 @@ eng-voice/
 │   ├── src/notifications.ts   # nhắc luyện tập hằng ngày (expo-notifications); lịch tính ở reminderPlan.ts
 │   ├── src/haptics.ts         # rung nhẹ khi mở mic, gửi câu, đọc đúng 100%
 │   ├── src/storage.ts         # SecureStore (đăng nhập) + AsyncStorage (cài đặt)
-│   ├── src/theme.ts           # màu sáng/tối và font lấy từ web
+│   ├── src/theme.ts           # màu sáng/tối (shared/tokens.js) và font Inter, giống web
 │   └── test/                  # unit test (node --test) với module native giả
 ├── deploy/                    # agent chạy trên VPS và cấu hình nginx
 ├── .github/workflows/         # CI: lint/test, build image lên Docker Hub, build app mobile trên EAS
@@ -374,7 +378,7 @@ Mọi endpoint có tiền tố `/api`. Trừ `health` và `auth/register`, các 
   python backend/scripts/build_topics.py
   ```
   Không sửa `topics.json` bằng tay.
-- **Ngôn ngữ**: UI, thông báo lỗi và ghi chú phát âm bằng tiếng Anh. Comment trong code có thể dùng tiếng Việt hoặc tiếng Anh.
+- **Ngôn ngữ**: mọi chữ trên giao diện web và app nằm trong `shared/i18n/en.json` và `vi.json` (chạy `npm run check:i18n`). Comment trong code có thể dùng tiếng Việt hoặc tiếng Anh.
 - **Line endings**: repo dùng LF (đã cấu hình `.gitattributes`). `deploy/vps-agent.sh` bắt buộc là LF, vì bash trên VPS lỗi nếu có `\r`.
 - **Secret**: không commit `.env`, key hay token. Kiểm tra `git status` trước mỗi lần commit.
 - **Lint và định dạng**: trước khi commit, code phải qua lint (CI `lint.yml` chạy trên mỗi PR):
@@ -393,6 +397,7 @@ Test tự động (CI chạy cả ba trên mỗi PR):
 cd backend && python -m pytest       # backend: gọi AI, nhận giọng nói, tổng kết, lịch ôn tập (AI giả, không cần database)
 cd frontend && npm test              # shared/: chấm điểm, API client, nhận ra lúc ngừng nói, đồng bộ Mastered, sổ từ…
 cd mobile && npm test                # lớp speech, lịch nhắc của app mobile
+npm run check:i18n                   # (trong frontend/ hoặc mobile/) bản dịch en và vi đủ key
 ```
 
 Trước khi mở PR, kiểm tra thêm bằng tay:
@@ -402,16 +407,17 @@ curl http://localhost:8080/api/health    # {"ok":true}
 ```
 
 - [ ] Đăng ký tài khoản mới và đăng nhập
-- [ ] Chat một lượt bằng chữ và một lượt bằng giọng nói
+- [ ] Talk một lượt bằng chữ và một lượt bằng giọng nói
 - [ ] Đổi *Settings → Voice input* sang *Sao server* và nói một câu
-- [ ] Bấm *Review* trong Chat, rồi xem tổng kết ở History
+- [ ] Bấm *Review* trong Talk, rồi xem tổng kết ở Progress
 - [ ] Đọc đúng một câu ở Practice, tải lại trang: câu đó vẫn *Mastered*
-- [ ] Mở tab Fix mistakes
+- [ ] Practice → *My mistakes* và *Sound pairs*
 - [ ] Bấm *＋ Save* cạnh một lỗi, mở Notebook, bấm *Start review*, nói câu trả lời rồi chọn mức nhớ
 - [ ] Chọn *Settings → Explanations → Tiếng Việt*, gửi một câu sai: lời giải thích bằng tiếng Việt
-- [ ] Mở History và nghe lại file ghi âm
-- [ ] Chat → *Role-play* → *Order at a café*: gọi đồ, hỏi đồ ăn, trả tiền, cả 3 mục tiêu được đánh dấu
-- [ ] History → *Find my level*: làm hết bài, xem trình độ; Practice chuyển sang độ khó tương ứng
+- [ ] Mở Progress và nghe lại file ghi âm
+- [ ] Đổi *Settings → Language* sang Tiếng Việt: mọi màn đổi ngôn ngữ ngay
+- [ ] Talk → *Role-play* → *Order at a café*: gọi đồ, hỏi đồ ăn, trả tiền, cả 3 mục tiêu được đánh dấu
+- [ ] Progress → *Take the 3-minute test*: làm hết bài, xem trình độ; Practice chuyển sang độ khó tương ứng
 
 ## Xử lý sự cố
 

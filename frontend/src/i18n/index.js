@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import en from './en.json';
-import vi from './vi.json';
+import en from '@shared/i18n/en.json';
+import vi from '@shared/i18n/vi.json';
 
 // The app's interface language: English or Vietnamese. Learning content (Sao's replies, practice
 // sentences, notebook entries) stays as it is; only the interface around it is translated.

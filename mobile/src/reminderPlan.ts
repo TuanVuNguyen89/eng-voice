@@ -1,9 +1,11 @@
 // Which daily reminders to schedule, worked out from the time the learner picked and their
-// progress. Plain logic, no notifications here, so it can be tested.
+// progress, in the app's language. Plain logic, no notifications here, so it can be tested.
 //
 // One reminder per day for the next DAYS days, each scheduled on its own rather than as one
 // repeating reminder, so today's can be skipped once the learner has practised and the wording
 // can follow the streak. The app schedules them again whenever it is opened or a turn is sent.
+
+import i18n from '@/i18n';
 
 export const DAYS = 14;
 
@@ -19,16 +21,7 @@ export interface ReminderProgress {
 }
 
 // Plain nudges for days when there is no streak to keep, varied so they do not get stale.
-const NUDGES = [
-  { title: 'Time for English with Sao', body: 'Say a few sentences to Sao. Two minutes is enough.' },
-  {
-    title: 'Sao has a question for you',
-    body: 'Open the app and answer out loud. Practice makes it easier.',
-  },
-  { title: 'A little English today?', body: 'Read one sentence in Practice, or chat with Sao for a minute.' },
-];
-
-const plural = (n: number) => (n === 1 ? 'day' : 'days');
+const NUDGES = ['a', 'b', 'c'] as const;
 
 /** Minutes after midnight ⇄ "20:00". */
 export const formatTime = (minutes: number) =>
@@ -48,11 +41,16 @@ export function planReminders(now: Date, minutes: number, progress: ReminderProg
     if (alive) {
       out.push({
         at,
-        title: `🔥 ${streak} ${plural(streak)} in a row`,
-        body: 'Say a few sentences to Sao to keep it going!',
+        title: i18n.t('reminder.streak', { count: streak }),
+        body: i18n.t('reminder.streakBody'),
       });
     } else {
-      out.push({ at, ...NUDGES[day % NUDGES.length] });
+      const nudge = NUDGES[day % NUDGES.length];
+      out.push({
+        at,
+        title: i18n.t(`reminder.nudge.${nudge}.title`),
+        body: i18n.t(`reminder.nudge.${nudge}.body`),
+      });
     }
   }
   return out;

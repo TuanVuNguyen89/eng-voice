@@ -3,7 +3,7 @@ import Mascot from '../../components/brand/Mascot';
 import AudioClip from '../../components/learning/AudioClip';
 import FeedbackCard from '../../components/learning/FeedbackCard';
 import ListenButton from '../../components/learning/ListenButton';
-import { markMistakes } from './markMistakes';
+import { markMistakes } from '@shared/markMistakes';
 
 /**
  * One message in a conversation. Sao's are white with its face on the left; the learner's are

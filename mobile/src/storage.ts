@@ -14,6 +14,7 @@ const KEYS = {
 };
 
 export type ThemePref = 'system' | 'light' | 'dark';
+export type UiLang = 'en' | 'vi';
 
 export interface Prefs {
   topicId: string | null;
@@ -22,6 +23,7 @@ export interface Prefs {
   autoListen: boolean; // start listening after Sao speaks
   theme: ThemePref;
   explainLang: ExplainLang; // language of corrections and tips (the conversation stays English)
+  uiLang: UiLang | null; // language of the interface; null follows the phone
   reminder: boolean; // a daily practice reminder
   reminderMinutes: number; // its time, in minutes after midnight
 }
@@ -33,6 +35,7 @@ export const DEFAULT_PREFS: Prefs = {
   autoListen: true,
   theme: 'system',
   explainLang: 'en',
+  uiLang: null,
   reminder: false, // asked for in Settings; notification permission is requested only then
   reminderMinutes: 20 * 60,
 };

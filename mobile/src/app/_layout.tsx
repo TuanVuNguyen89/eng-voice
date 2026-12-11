@@ -1,5 +1,9 @@
-import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
-import { Nunito_500Medium, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,9 +11,12 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { useReminders } from '@/hooks/useReminders';
+import { setLanguage } from '@/i18n';
 import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
+import { ProgressProvider } from '@/state/progress';
+import { VocabProvider } from '@/state/vocab';
 import { WorkspaceProvider } from '@/state/workspace';
 import { useTheme } from '@/theme';
 
@@ -22,7 +29,11 @@ export default function RootLayout() {
     <PrefsProvider>
       <AuthProvider>
         <WorkspaceProvider>
-          <App />
+          <VocabProvider>
+            <ProgressProvider>
+              <App />
+            </ProgressProvider>
+          </VocabProvider>
         </WorkspaceProvider>
       </AuthProvider>
     </PrefsProvider>
@@ -31,11 +42,10 @@ export default function RootLayout() {
 
 function App() {
   const [fontsLoaded, fontError] = useFonts({
-    Fredoka_600SemiBold,
-    Fredoka_700Bold,
-    Nunito_500Medium,
-    Nunito_700Bold,
-    Nunito_800ExtraBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
   });
   const { prefs, loaded: prefsLoaded } = usePrefs();
   const { status } = useAuth();
@@ -43,11 +53,15 @@ function App() {
   // A font error falls back to system fonts rather than blocking the app.
   const ready = (fontsLoaded || !!fontError) && prefsLoaded && status !== 'checking';
   const signedIn = status === 'signedIn';
-  useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes });
+  // The language first: the reminders are written in it.
+  useEffect(() => {
+    if (prefsLoaded) setLanguage(prefs.uiLang);
+  }, [prefsLoaded, prefs.uiLang]);
+  useReminders({ ready, signedIn, on: prefs.reminder, minutes: prefs.reminderMinutes, lang: prefs.uiLang });
 
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(colors.paper); // behind screens during transitions
-  }, [colors.paper]);
+    SystemUI.setBackgroundColorAsync(colors.bg); // behind screens during transitions
+  }, [colors.bg]);
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
@@ -58,14 +72,15 @@ function App() {
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         {/* Signed out, only the login screen exists; signed in, only the app. */}
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
           <Stack.Screen name="topics" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="placement" options={{ presentation: 'modal' }} />
           <Stack.Screen name="voices" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="history/[id]" />
+          <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="voice-check" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

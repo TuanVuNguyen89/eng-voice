@@ -1,18 +1,22 @@
 // Choosing Sao's voice from the phone's English voices. Tapping one selects it and says a line.
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Body, Button, Heading } from '@/components/ui';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Button from '@/components/ui/Button';
+import Icon from '@/components/ui/Icon';
+import Panel from '@/components/ui/Panel';
+import { Title, Txt } from '@/components/ui/Text';
 import { englishVoices, speak, type Voice } from '@/speech';
 import { usePrefs } from '@/state/prefs';
-import { fonts, shape, useTheme } from '@/theme';
-
-const SAMPLE = "Hi, I'm Sao. Let's practise English together.";
+import { useTheme } from '@/theme';
 
 export default function Voices() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { prefs, update } = usePrefs();
   const [voices, setVoices] = useState<Voice[] | null>(null);
 
@@ -22,70 +26,60 @@ export default function Voices() {
 
   function choose(id: string) {
     update({ voiceName: id });
-    speak(SAMPLE, { voiceName: id, rate: prefs.rate });
+    speak(t('settings.voiceSample'), { voiceName: id, rate: prefs.rate });
   }
 
-  const options = [{ id: '', name: "Phone's default voice", lang: '' }, ...(voices ?? [])];
+  const options = [{ id: '', name: t('settings.phoneVoice'), lang: '' }, ...(voices ?? [])];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top', 'left', 'right']}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 18 }}
       >
-        <Heading>Sao’s voice</Heading>
-        <Button label="Done" onPress={() => router.back()} />
+        <View style={{ flex: 1 }}>
+          <Title size="md">{t('settings.voiceGroup')}</Title>
+        </View>
+        <Button variant="ghost" icon="x" iconOnly title={t('common.close')} onPress={() => router.back()} />
       </View>
-      <ScrollView
-        accessibilityRole="radiogroup"
-        accessibilityLabel="Sao's voice"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 30, gap: 8 }}
-      >
-        <Body tone="muted">
-          Tap a voice to hear it. More voices can be downloaded in your phone’s settings.
-        </Body>
-        {voices === null && <Body tone="muted">Loading voices...</Body>}
-        {options.map((v) => {
-          const on = prefs.voiceName === v.id;
-          return (
-            <Pressable
-              key={v.id || 'default'}
-              onPress={() => choose(v.id)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                minHeight: shape.touch + 4,
-                paddingHorizontal: 14,
-                borderRadius: 14,
-                borderWidth: 2.5,
-                borderColor: colors.line,
-                backgroundColor: on ? colors.mint : pressed ? colors.note : colors.surface,
-              })}
-            >
-              <Text
-                style={{
-                  flex: 1,
-                  fontFamily: fonts.bodyBold,
-                  fontSize: 16,
-                  color: on ? colors.onAccent : colors.ink,
-                }}
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: insets.bottom + 32 }}>
+        <Txt size="small" tone="mute">
+          {t('settings.voicesHint')}
+        </Txt>
+        {voices === null && <Txt tone="mute">{t('settings.voicesLoading')}</Txt>}
+        <Panel padded={false} accessibilityRole="radiogroup" accessibilityLabel={t('settings.voiceGroup')}>
+          {options.map((v, i) => {
+            const on = prefs.voiceName === v.id;
+            return (
+              <Pressable
+                key={v.id || 'default'}
+                onPress={() => choose(v.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  minHeight: 52,
+                  paddingHorizontal: 14,
+                  borderTopWidth: i ? 1 : 0,
+                  borderTopColor: colors.line,
+                  backgroundColor: pressed ? colors.surface2 : 'transparent',
+                })}
               >
-                {v.name}
-              </Text>
-              {!!v.lang && (
-                <Text
-                  style={{ fontFamily: fonts.body, fontSize: 14, color: on ? colors.onAccent : colors.muted }}
-                >
-                  {v.lang}
-                </Text>
-              )}
-              {on && <Text style={{ color: colors.onAccent }}>✓</Text>}
-            </Pressable>
-          );
-        })}
+                <Txt weight={on ? 'semibold' : 'regular'} tone="inkStrong" style={{ flex: 1 }}>
+                  {v.name}
+                </Txt>
+                {!!v.lang && (
+                  <Txt size="small" tone="mute">
+                    {v.lang}
+                  </Txt>
+                )}
+                <View style={{ width: 18 }}>{on && <Icon name="check" color={colors.blue} />}</View>
+              </Pressable>
+            );
+          })}
+        </Panel>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

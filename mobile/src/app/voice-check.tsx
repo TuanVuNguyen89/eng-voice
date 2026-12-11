@@ -1,10 +1,13 @@
 // Development-only test bench for the speech layer: try speaking, turn listening and one-shot
-// listening on a real phone before the Chat, Practice and Fix mistakes screens use them.
+// listening on a real phone before the Talk and Practice screens use them.
 // Reached from Settings in development builds; release builds send it back.
 import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import { Body, Button, Card, ErrorText, Heading, Screen } from '@/components/ui';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Button from '@/components/ui/Button';
+import Panel from '@/components/ui/Panel';
+import { Title, Txt } from '@/components/ui/Text';
 import {
   createTurnListener,
   englishVoices,
@@ -26,8 +29,8 @@ const LINE = "Hi! I'm Sao. Tell me about your day, and take your time.";
 function Meter({ level }: { level: number }) {
   const { colors } = useTheme();
   return (
-    <View style={{ height: 12, borderRadius: 6, backgroundColor: colors.divider, overflow: 'hidden' }}>
-      <View style={{ width: `${Math.round(level * 100)}%`, height: '100%', backgroundColor: colors.mint }} />
+    <View style={{ height: 12, borderRadius: 6, backgroundColor: colors.surface2, overflow: 'hidden' }}>
+      <View style={{ width: `${Math.round(level * 100)}%`, height: '100%', backgroundColor: colors.blue }} />
     </View>
   );
 }
@@ -39,6 +42,8 @@ export default function VoiceCheck() {
 
 function Bench() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { prefs } = usePrefs();
   const [voices, setVoices] = useState<Voice[] | null>(null);
   const [log, setLog] = useState<string[]>([]);
@@ -103,33 +108,42 @@ function Bench() {
   }
 
   return (
-    <Screen>
-      <Card>
+    <ScrollView
+      style={{ backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+    >
+      <Panel style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Heading>Voice check</Heading>
-          <Button label="Done" onPress={() => router.back()} />
+          <Title size="md">Voice check</Title>
+          <Button variant="ghost" title="Done" onPress={() => router.back()} />
         </View>
-        <Body tone="muted">
+        <Txt size="small" tone="mute">
           Recognition {hasRecognition() ? 'available' : 'NOT available'} · recording{' '}
           {supportsRecording() ? 'supported' : 'not supported'} · {voices ? voices.length : '...'} English
           voices
-        </Body>
+        </Txt>
 
-        <Heading size={17}>Speak</Heading>
+        <Txt weight="semibold" tone="inkStrong">
+          Speak
+        </Txt>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button label="🔊 Say a line" onPress={say} />
-          <Button variant="ghost" label="Stop" onPress={stopSpeaking} />
+          <Button icon="volume" title="Say a line" onPress={say} />
+          <Button variant="ghost" title="Stop" onPress={stopSpeaking} />
         </View>
 
-        <Heading size={17}>Turn listening (Chat)</Heading>
-        <Body tone="muted">Talk, then stay quiet: it sends after 2 s, or 4 s after “...because”.</Body>
+        <Txt weight="semibold" tone="inkStrong">
+          Turn listening (Talk)
+        </Txt>
+        <Txt size="small" tone="mute">
+          Talk, then stay quiet: it sends after 2 s, or 4 s after “...because”.
+        </Txt>
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           {listening ? (
             <>
-              <Button label="Send now" onPress={() => listenerRef.current?.finish()} />
+              <Button title="Send now" onPress={() => listenerRef.current?.finish()} />
               <Button
                 variant="ghost"
-                label="Cancel"
+                title="Cancel"
                 onPress={() => {
                   listenerRef.current?.stop();
                   setListening(false);
@@ -138,21 +152,23 @@ function Bench() {
               />
             </>
           ) : (
-            <Button label="🎤 Start" onPress={startTurn} />
+            <Button icon="mic" title="Start" onPress={startTurn} />
           )}
-          <Button variant="sun" label="Listen once (Practice)" onPress={once} />
+          <Button variant="ghost" title="Listen once (Practice)" onPress={once} />
         </View>
         <Meter level={level} />
-        {!!live && <Body>“{live}”</Body>}
-        {!!error && <ErrorText>{error}</ErrorText>}
+        {!!live && <Txt>“{live}”</Txt>}
+        {!!error && <Txt tone="red">{error}</Txt>}
 
-        <Heading size={17}>Log</Heading>
+        <Txt weight="semibold" tone="inkStrong">
+          Log
+        </Txt>
         {log.map((line, i) => (
-          <Body key={i} tone="muted" style={{ fontSize: 13 }}>
+          <Txt key={i} size="caption" tone="mute">
             {line}
-          </Body>
+          </Txt>
         ))}
-      </Card>
-    </Screen>
+      </Panel>
+    </ScrollView>
   );
 }
