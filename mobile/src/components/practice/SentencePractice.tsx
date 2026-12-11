@@ -4,6 +4,7 @@ import type { Topic } from '@shared/apiClient';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
+import BigSentence, { BIG_SENTENCE } from '@/components/learning/BigSentence';
 import ScoredSentence from '@/components/learning/ScoredSentence';
 import TopicLabel from '@/components/learning/TopicLabel';
 import Badge from '@/components/ui/Badge';
@@ -15,14 +16,12 @@ import { Txt } from '@/components/ui/Text';
 import { useMastered } from '@/hooks/useMastered';
 import { useReadAloud } from '@/hooks/useReadAloud';
 import { useSay } from '@/hooks/useSay';
-import { fonts, shape, useTheme } from '@/theme';
+import { shape, useTheme } from '@/theme';
 import ReadControls from './ReadControls';
 import Verdict from './Verdict';
 
 const LEVELS = ['0', '1', '2', '3'] as const; // 0: all levels
 type LevelKey = (typeof LEVELS)[number];
-
-export const SENTENCE = { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 32, letterSpacing: -0.65 };
 
 export default function SentencePractice({
   topic,
@@ -145,7 +144,7 @@ export default function SentencePractice({
               autoFocus
               keyboardAppearance={dark ? 'dark' : 'light'}
               style={[
-                SENTENCE,
+                BIG_SENTENCE,
                 {
                   alignSelf: 'stretch',
                   fontSize: 20,
@@ -164,7 +163,7 @@ export default function SentencePractice({
           ) : result ? (
             <ScoredSentence words={result.words} />
           ) : (
-            <Txt style={[SENTENCE, { color: colors.inkStrong, textAlign: 'center' }]}>{target}</Txt>
+            <BigSentence>{target}</BigSentence>
           )}
 
           {!!current.focus && !result && (

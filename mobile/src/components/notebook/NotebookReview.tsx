@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import Mascot from '@/components/brand/Mascot';
 import Scene from '@/components/brand/Scene';
+import BigSentence from '@/components/learning/BigSentence';
 import ListenButton from '@/components/learning/ListenButton';
 import ScoredSentence from '@/components/learning/ScoredSentence';
-import { SENTENCE } from '@/components/practice/SentencePractice';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import ScorePill from '@/components/ui/ScorePill';
@@ -139,11 +139,7 @@ export default function NotebookReview({
         )}
 
         {answerVisible &&
-          (result ? (
-            <ScoredSentence words={result.words} />
-          ) : (
-            <Txt style={[SENTENCE, { color: colors.inkStrong, textAlign: 'center' }]}>{item.text}</Txt>
-          ))}
+          (result ? <ScoredSentence words={result.words} /> : <BigSentence>{item.text}</BigSentence>)}
         {answerVisible && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <ListenButton text={item.text} />

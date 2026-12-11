@@ -4,14 +4,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import SaveButton from '@/components/learning/SaveButton';
+import BigSentence from '@/components/learning/BigSentence';
 import ScoredSentence from '@/components/learning/ScoredSentence';
 import Badge from '@/components/ui/Badge';
 import { Txt } from '@/components/ui/Text';
 import { useReadAloud } from '@/hooks/useReadAloud';
 import { useSay } from '@/hooks/useSay';
-import { useTheme } from '@/theme';
 import ReadControls from './ReadControls';
-import { SENTENCE } from './SentencePractice';
 import Verdict from './Verdict';
 
 export type DrillItem = {
@@ -30,7 +29,6 @@ export default function DrillDeck({
   onScore: (score: number) => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const say = useSay();
   const [index, setIndex] = useState(0);
   const [solved, setSolved] = useState(0);
@@ -70,10 +68,7 @@ export default function DrillDeck({
       {result ? (
         <ScoredSentence words={result.words} />
       ) : (
-        <Txt style={[SENTENCE, { color: colors.inkStrong, textAlign: 'center' }]}>
-          {item.target}
-          {item.kind === 'pair' && <Txt style={[SENTENCE, { color: colors.faint }]}>{` / ${item.pair}`}</Txt>}
-        </Txt>
+        <BigSentence after={item.kind === 'pair' ? ` / ${item.pair}` : undefined}>{item.target}</BigSentence>
       )}
       {!!item.hint && (
         <Txt size="small" tone="mute" center>
