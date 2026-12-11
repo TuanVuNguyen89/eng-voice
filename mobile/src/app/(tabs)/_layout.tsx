@@ -41,7 +41,7 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1 },
         tabBarActiveTintColor: colors.inkStrong,
         tabBarInactiveTintColor: colors.faint,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11.5 },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 15 }, // room for Vietnamese marks
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
