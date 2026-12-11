@@ -169,6 +169,8 @@ export default function Settings() {
             <SettingRow first label={t('settings.voiceCheck')}>
               <Button
                 variant="ghost"
+                icon="right"
+                iconOnly
                 title={t('settings.voiceCheck')}
                 onPress={() => router.push('/voice-check')}
               />
@@ -188,6 +190,8 @@ export default function Settings() {
           <SettingRow label={t('settings.delete')} hint={t('settings.deleteHint')}>
             <Button
               variant="danger"
+              icon="trash"
+              iconOnly
               title={t('settings.delete')}
               onPress={() => setDeleting({ busy: false, error: '' })}
             />
