@@ -1,0 +1,64 @@
+/* The level test dialog. */
+.pt-intro {
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+}
+.pt-intro ol {
+  list-style: decimal;
+  padding-left: 22px;
+  display: grid;
+  gap: 4px;
+}
+.pt-step {
+  display: grid;
+  gap: 14px;
+}
+.pt-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.pt-progress .track {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.pt-progress .track i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 4px;
+  transition: width 0.4s var(--ease);
+}
+.pt-read {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--ink-strong);
+  text-align: center;
+}
+.pt-question {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink-strong);
+  text-align: center;
+}
+.pt-level {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pt-level b {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.pt-step .card-ask {
+  text-align: center;
+}

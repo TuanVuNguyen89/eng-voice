@@ -1,0 +1,50 @@
+/* Settings drawer: grouped rows of label + control. */
+.set-group {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.set {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.set-stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+.set-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.set-text small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.set-select {
+  width: 190px;
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 13px;
+}
+.range {
+  width: 150px;
+  accent-color: var(--btn);
+}
+.danger-link {
+  justify-self: start;
+  color: var(--red);
+  font-weight: 500;
+}
+.danger-link:hover {
+  text-decoration: underline;
+}
