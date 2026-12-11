@@ -31,7 +31,7 @@ export default function PracticeTab() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Scene
         height="low"
-        sao={{ x: 72, y: 16, size: 72 }}
+        sao={{ x: 8, y: 14, size: 72 }}
         say={t('practice.yourTurn')}
         mood={cheer ? 'happy' : 'idle'}
       />
