@@ -149,6 +149,9 @@ export interface PlacementResult {
   lang: ExplainLang;
   reads: { id: string; score: number }[];
   created_at: string;
+  /** false: a rough estimate that was not saved, so the earlier AI-rated level (kept_level) stays */
+  saved?: false;
+  kept_level?: Level;
 }
 
 export interface Config {

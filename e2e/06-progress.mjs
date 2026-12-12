@@ -198,6 +198,27 @@ await dialog
   .catch(() => {});
 await wait(800);
 check('Progress shows level B1', await seen(page.getByRole('heading', { name: /Level B1/ })));
+
+// retake with the AI rating down: a rough estimate is shown, the B1 level stays
+await fake({ fail_placement: true });
+await page.getByRole('button', { name: /Retake|3-minute test|Find your level/ }).first().click();
+await dialog.getByRole('button', { name: 'Start the test' }).click();
+await dialog.getByRole('textbox').first().fill('My name is Lan.');
+for (let i = 0; i < 6; i++) {
+  await dialog.getByRole('button', { name: /^(Next|Skip)$/ }).click();
+  await wait(250);
+}
+await dialog.getByRole('button', { name: 'See my level' }).click();
+check('AI down: rough estimate explained', await seen(dialog.getByText(/the AI rating was unavailable/), 15000));
+check('AI down: says the level stays B1', await seen(dialog.getByText(/Your level stays B1/)));
+await shot('t5-kept');
+await fake({ fail_placement: false });
+await dialog.getByRole('button', { name: /Close|Done/ }).first().click();
+await wait(600);
+check('AI down: Progress still B1', await seen(page.getByRole('heading', { name: /Level B1/ })));
+const after = (await api(user, '/placement')).body;
+check('AI down: nothing saved', after.latest.level === 'B1' && after.history.length === 1, JSON.stringify(after.history));
+
 await page.getByRole('button', { name: 'Practice', exact: true }).click();
 await wait(1000);
 const pressed = await page

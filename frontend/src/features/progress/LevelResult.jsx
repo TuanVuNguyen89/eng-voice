@@ -12,6 +12,9 @@ export default function LevelResult({ result }) {
     <div className="level-result">
       {result.summary && <p>{result.summary}</p>}
       {!result.ai && <p className="muted">{t('level.rough')}</p>}
+      {result.kept_level && (
+        <p className="notice notice-info">{t('level.kept', { level: result.kept_level })}</p>
+      )}
       {rows.length > 0 && (
         <dl className="level-scores">
           {rows.map((r) => (

@@ -40,6 +40,7 @@ export default function LevelResult({ result }: { result: PlacementResult }) {
           {t('level.rough')}
         </Txt>
       )}
+      {!!result.kept_level && <Txt size="small">{t('level.kept', { level: result.kept_level })}</Txt>}
       {rows.length > 0 && (
         <View style={{ gap: 8 }}>
           {rows.map((r) => (

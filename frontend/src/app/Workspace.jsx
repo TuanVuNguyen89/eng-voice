@@ -262,6 +262,8 @@ function Shell({ username, onLogout }) {
         voiceInput={voiceInput}
         lang={prefs.explainLang}
         onDone={(r) =>
+          // A rough estimate that was not saved leaves the learner's level as it was.
+          r.saved !== false &&
           setPlacement((p) => ({
             latest: r,
             history: [{ level: r.level, created_at: r.created_at }, ...(p?.history || [])],

@@ -138,7 +138,7 @@ export default function PlacementScreen() {
       if (!alive.current) return;
       setResult(r);
       setStage('result');
-      setPlacement(r);
+      if (r.saved !== false) setPlacement(r); // a rough estimate that was not saved changes nothing
     } catch (e) {
       if (!alive.current) return;
       setError(t('placement.rateFailed', { error: (e as Error).message }));
