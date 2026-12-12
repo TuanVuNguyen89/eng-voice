@@ -348,6 +348,7 @@
       "fluency": "Độ trôi chảy"
     },
     "rough": "Ước lượng sơ bộ từ phần đọc và lượng bạn nói (AI chưa chấm được).",
+    "kept": "Trình độ của bạn vẫn giữ là {{level}}. Lát nữa làm lại bài test để Sao chấm đầy đủ nhé.",
     "goingWell": "Bạn làm tốt",
     "workOn": "Nên luyện tiếp"
   },

@@ -366,6 +366,7 @@
       "fluency": "Fluency"
     },
     "rough": "A rough estimate from your reading and how much you said (the AI rating was unavailable).",
+    "kept": "Your level stays {{level}}. Take the test again later for Sao's full rating.",
     "goingWell": "Going well",
     "workOn": "Work on next"
   },

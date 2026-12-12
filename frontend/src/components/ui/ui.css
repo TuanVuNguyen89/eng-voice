@@ -334,6 +334,11 @@ select.input {
   background: var(--red-soft);
   color: var(--red);
 }
+/* Information, not a problem. */
+.notice-info {
+  background: var(--blue-soft);
+  color: var(--ink-strong);
+}
 .load-error {
   display: flex;
   align-items: center;
