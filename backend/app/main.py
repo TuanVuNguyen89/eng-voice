@@ -181,6 +181,12 @@ def login(user: User = Depends(current_user)):
     return {"username": user.username}
 
 
+@app.get("/api/usage")
+def usage(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The learner's plan and today's AI use against its daily budget (Settings shows it)."""
+    return limits.usage(db, user)
+
+
 @app.get("/api/config")
 def config(user: User = Depends(current_user)):
     # The model name is deliberately not exposed to the client.
