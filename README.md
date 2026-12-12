@@ -230,7 +230,8 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `APP_PORT` | Port web trên máy bạn | `8080` |
 | `MIN_APP_VERSION` | Phiên bản app mobile cũ nhất còn được dùng (ví dụ `1.2.0`); app cũ hơn sẽ nhắc người dùng cập nhật | *(trống: không giới hạn)* |
 | `AI_PER_MINUTE` | Số lượt gọi AI tối đa mỗi người mỗi phút (chống spam). `0` = không giới hạn | `30` |
-| `AI_PER_DAY` | Số lượt gọi AI tối đa mỗi người mỗi ngày, tính theo giờ Việt Nam. Mỗi câu nói bằng micro tốn 2 lượt (nhận giọng + trả lời). `0` = không giới hạn | `300` |
+| `AI_PER_DAY_FREE` | Số lượt gọi AI tối đa mỗi ngày của gói **Miễn phí**, tính theo giờ Việt Nam. Mỗi câu nói nhận giọng qua máy chủ tốn 2 lượt (nhận giọng + trả lời). `0` = không giới hạn | `60` |
+| `AI_PER_DAY_PREMIUM` | Như trên, cho gói **Premium** (tên cũ: `AI_PER_DAY`) | `300` |
 | `REGISTER_PER_HOUR` | Số tài khoản mới tối đa mỗi giờ từ một IP (cả lớp dùng chung WiFi trường là chung một IP). `0` = không giới hạn | `60` |
 | `SENTRY_DSN` | DSN Sentry của backend, để nhận báo cáo lỗi. Bỏ trống = tắt | *(trống)* |
 | `SENTRY_DSN_WEB` | DSN Sentry của bản web (một project riêng trên Sentry). Bỏ trống = tắt | *(trống)* |
@@ -252,7 +253,8 @@ eng-voice/
 │   │   ├── stt.py             # gửi file ghi âm tới /audio/transcriptions
 │   │   ├── review.py          # tổng kết một cuộc trò chuyện (đếm từ dữ liệu + lời nhận xét của AI)
 │   │   ├── vocab.py           # sổ từ: các loại mục, giới hạn, khoá chống trùng
-│   │   ├── limits.py          # giới hạn lượt dùng AI mỗi phút / mỗi ngày, giới hạn đăng ký theo IP
+│   │   ├── limits.py          # giới hạn lượt dùng AI mỗi phút / mỗi ngày theo gói, giới hạn đăng ký theo IP
+│   │   ├── plans.py           # đổi gói của người học bằng tay: python -m app.plans <username> premium [ngày]
 │   │   ├── observability.py   # báo cáo lỗi tới Sentry (khi có SENTRY_DSN), không gửi dữ liệu cá nhân
 │   │   ├── placement.py       # bài kiểm tra trình độ: nội dung, chấm phần đọc, mức ước lượng khi không có AI
 │   │   ├── scenarios.json     # 8 tình huống nhập vai: vai của Sao, của bạn, mục tiêu, lời thoại offline

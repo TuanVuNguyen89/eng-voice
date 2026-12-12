@@ -14,6 +14,11 @@
 #   bash vps-agent.sh backup            database + recordings into $BACKUP_DIR, keeps $BACKUP_KEEP_DAYS days
 #   bash vps-agent.sh backup db         database only (also run before every deploy)
 #   bash vps-agent.sh restore <file>    puts a db-*.dump or audio-*.tar.gz back (asks first)
+#
+# Plans (until payments set them):
+#   bash vps-agent.sh plan <username>                   shows the plan and today's AI use
+#   bash vps-agent.sh plan <username> premium [days]    premium, for `days` days (no end without it)
+#   bash vps-agent.sh plan <username> free              back to free
 set -euo pipefail
 
 REPO="${REPO:-TuanVuNguyen89/eng-voice}"
@@ -269,5 +274,6 @@ case "${1:-}" in
   poll) poll_cmd ;;
   backup) backup_cmd "${2:-all}" ;;
   restore) restore_cmd "${2:-}" ;;
-  *) echo "usage: bash vps-agent.sh install | poll | backup [db] | restore <file>"; exit 1 ;;
+  plan) shift; compose exec -T backend python -m app.plans "$@" ;;
+  *) echo "usage: bash vps-agent.sh install | poll | backup [db] | restore <file> | plan <username> [free|premium [days]]"; exit 1 ;;
 esac

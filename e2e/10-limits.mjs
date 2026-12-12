@@ -1,5 +1,7 @@
-// 10. AI limits: a learner who used today's AI budget is told kindly (EN and VI), nothing is
-// saved, and the notebook still works without the AI explanation.
+// 10. AI limits and plans: a free learner who used today's AI budget is told kindly (EN and VI),
+// nothing is saved, and the notebook still works without the AI explanation. Settings shows the
+// plan and today's use; premium (set with python -m app.plans) has a bigger budget until it ends.
+import { execSync } from 'node:child_process';
 import { open, check, summary, register, api, fake, sql, wait, seen } from './lib.mjs';
 
 await fake({ fail_stt: false, fail_explain: false });
@@ -15,7 +17,7 @@ for (const lang of ['en', 'vi']) {
           type: /^Gõ/,
           box: 'Gõ một câu tiếng Anh',
           send: 'Gửi',
-          day: /Hôm nay bạn luyện nhiều lắm rồi/,
+          day: /Bạn đã dùng hết lượt luyện AI miễn phí/,
         }
       : {
           start: 'Start a conversation',
@@ -23,13 +25,13 @@ for (const lang of ['en', 'vi']) {
           type: 'Type',
           box: 'Type an English sentence',
           send: 'Send',
-          day: /You've practised a lot today/,
+          day: /You've used all of today's free AI practice/,
         };
   await page.getByRole('button', { name: L.start }).click();
   await seen(page.getByText(L.ready), 20000);
   // spend today's whole budget
   sql(
-    `insert into ai_usage (user_id, day, count) select id, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 300 from users where username = '${user.username}'`,
+    `insert into ai_usage (user_id, day, count) select id, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 60 from users where username = '${user.username}'`,
   );
   await page.getByRole('button', { name: L.type }).first().click();
   await page.getByLabel(L.box).fill('I like football');
@@ -45,7 +47,7 @@ for (const lang of ['en', 'vi']) {
   const usage = sql(
     `select count from ai_usage join users on users.id = ai_usage.user_id where username = '${user.username}'`,
   );
-  check(`${lang}: usage not counted past the limit`, usage === '300', usage);
+  check(`${lang}: usage not counted past the limit`, usage === '60', usage);
   // notebook: the item is saved, without the AI explanation
   const add = await api(user, '/vocab', {
     method: 'POST',
@@ -87,6 +89,75 @@ for (const lang of ['en', 'vi']) {
     statuses.length === 31 && statuses.slice(0, 30).every((x) => x === 200),
     statuses.join(','),
   );
+}
+// plans
+{
+  const user = await register();
+  const turn = async () => {
+    const s = (await api(user, '/sessions', { method: 'POST', body: JSON.stringify({ topic_id: 'daily' }) }))
+      .body;
+    const fd = new FormData();
+    fd.append('text', 'I like football');
+    return fetch(`http://localhost:8080/api/sessions/${s.id}/turns`, {
+      method: 'POST',
+      headers: { Authorization: `Basic ${user.token}` },
+      body: fd,
+    });
+  };
+  let u = (await api(user, '/usage')).body;
+  check(
+    'plans: a new learner is on free, 60 a day',
+    u.plan === 'free' && u.daily_limit === 60 && u.used_today === 0,
+    JSON.stringify(u),
+  );
+
+  const { browser, page, errors, shot } = await open({ user, prefs: { autoListen: false, uiLang: 'vi' } });
+  await page.getByRole('button', { name: 'Cài đặt' }).click();
+  const dlg = page.getByRole('dialog');
+  check('plans: Settings shows the free plan', await seen(dlg.getByText('Miễn phí', { exact: true })));
+  check("plans: Settings shows today's use", await seen(dlg.getByText('Hôm nay đã dùng 0/60 lượt AI')));
+  const bar = dlg.getByRole('progressbar');
+  check('plans: a meter for screen readers', (await bar.getAttribute('aria-valuemax')) === '60');
+  await dlg.getByText('Gói của bạn').scrollIntoViewIfNeeded();
+  await wait(400);
+  await shot('t10-plan-free');
+
+  // premium for 30 days, by the admin command
+  const out = execSync(
+    `docker compose -p ${process.env.E2E_COMPOSE_PROJECT || 'eng-voice'} exec -T backend python -m app.plans ${user.username} premium 30`,
+  ).toString();
+  check('plans: the admin command sets premium', /: premium until /.test(out), out.trim());
+  u = (await api(user, '/usage')).body;
+  const days = (new Date(u.plan_until) - Date.now()) / 86400000;
+  check(
+    'plans: premium, 300 a day, for 30 days',
+    u.plan === 'premium' && u.daily_limit === 300 && days > 29.9 && days < 30.1,
+    JSON.stringify(u),
+  );
+  sql(
+    `insert into ai_usage (user_id, day, count) select id, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 60 from users where username = '${user.username}'`,
+  );
+  check('plans: premium goes past the free budget', (await turn()).status === 200);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Cài đặt' }).click();
+  check('plans: Settings shows premium', await seen(dlg.getByText(/^Premium · Đến /)));
+  check('plans: and the new count', await seen(dlg.getByText('Hôm nay đã dùng 61/300 lượt AI')));
+  await dlg.getByText('Gói của bạn').scrollIntoViewIfNeeded();
+  await wait(400);
+  await shot('t10-plan-premium');
+  check('plans: no console errors', errors.length === 0, errors.join(' | '));
+  await browser.close();
+
+  // when premium ends, the free budget is back
+  sql(`update users set plan_until = now() - interval '1 minute' where username = '${user.username}'`);
+  const r = await turn();
+  check(
+    'plans: expired premium is free again',
+    r.status === 429 && r.headers.get('x-plan') === 'free',
+    `${r.status} ${r.headers.get('x-plan')}`,
+  );
+  u = (await api(user, '/usage')).body;
+  check('plans: usage says free', u.plan === 'free' && u.plan_until === null, JSON.stringify(u));
 }
 await wait(100);
 process.exit(summary() ? 1 : 0);
