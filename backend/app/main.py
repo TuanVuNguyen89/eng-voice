@@ -443,6 +443,16 @@ def take_placement(body: PlacementIn, user: User = Depends(current_user), db: DB
         **placement.build(rating, ai, body.lang),
         "reads": [{"id": r["id"], "score": r["score"]} for r in reads],
     }
+    earlier = db.scalar(
+        select(PlacementResult)
+        .where(PlacementResult.user_id == user.id)
+        .order_by(PlacementResult.created_at.desc())
+        .limit(1)
+    )
+    if placement.keeps_earlier(ai, earlier.result if earlier else None):
+        # Shown to the learner, not saved: their AI-rated level stays.
+        now = dt.datetime.now(dt.UTC).isoformat()
+        return {**out, "created_at": now, "saved": False, "kept_level": earlier.level}
     row = PlacementResult(user_id=user.id, level=out["level"], result=out)
     db.add(row)
     db.commit()

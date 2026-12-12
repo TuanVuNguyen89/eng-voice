@@ -142,5 +142,11 @@ def normalize(data: dict, rough: dict) -> dict:
     }
 
 
+def keeps_earlier(ai: bool, earlier: dict | None) -> bool:
+    """A rough estimate (the AI rating failed) does not replace an earlier AI-rated result:
+    the learner keeps that level until a test the AI can rate."""
+    return not ai and bool(earlier and earlier.get("ai"))
+
+
 def build(rating: dict, ai: bool, lang: str) -> dict:
     return {**rating, "practice_level": PRACTICE_LEVEL[rating["level"]], "ai": ai, "lang": lang}

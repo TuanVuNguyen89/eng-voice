@@ -72,3 +72,10 @@ def test_build_adds_the_practice_level():
     rating = p.normalize({"level": "B2"}, p.fallback(p.score_reads({}), answers(0)))
     out = p.build(rating, True, "en")
     assert out["practice_level"] == 3 and out["ai"] is True and out["lang"] == "en"
+
+
+def test_a_rough_estimate_keeps_an_earlier_ai_level():
+    assert p.keeps_earlier(False, {"ai": True, "level": "B1"})
+    assert not p.keeps_earlier(False, {"ai": False, "level": "A1"})  # rough replaces rough
+    assert not p.keeps_earlier(False, None)  # a first test is saved even without the AI
+    assert not p.keeps_earlier(True, {"ai": True, "level": "B1"})  # a new AI rating always saves
