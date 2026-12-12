@@ -98,6 +98,14 @@ def can_spend(db: DBSession, user: User) -> bool:
     return True
 
 
+FEEDBACK_PER_HOUR = 10
+
+
+def within_feedback(user: User) -> bool:
+    """A few notes an hour is plenty; more is someone pasting in a loop."""
+    return _within(("feedback", user.id), FEEDBACK_PER_HOUR, 3600, time.monotonic())
+
+
 def client_ip(request: Request) -> str:
     # Behind Cloudflare and two nginx hops: CF-Connecting-IP, then the proxies' headers.
     h = request.headers
