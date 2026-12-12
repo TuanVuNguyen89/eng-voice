@@ -187,6 +187,15 @@ export default function Settings() {
           <SettingRow first label={t('settings.signedInAs', { username })}>
             <Button variant="ghost" icon="logout" title={t('settings.logout')} onPress={signOut} />
           </SettingRow>
+          <SettingRow label={t('sendFeedback.row')} hint={t('sendFeedback.rowHint')}>
+            <Button
+              variant="ghost"
+              icon="chat"
+              title={t('sendFeedback.open')}
+              accessibilityLabel={t('sendFeedback.title')}
+              onPress={() => router.push('/feedback')}
+            />
+          </SettingRow>
           <SettingRow label={t('settings.delete')} hint={t('settings.deleteHint')}>
             <Button
               variant="danger"

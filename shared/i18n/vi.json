@@ -510,5 +510,30 @@
     "minute": "Bạn đang hơi nhanh đó. Nghỉ một chút rồi thử lại sau một phút nhé.",
     "day": "Hôm nay bạn luyện nhiều lắm rồi! AI của Sao cần nghỉ ngơi. Mai quay lại nhé.",
     "register": "Mạng này đã tạo quá nhiều tài khoản mới. Thử lại sau nhé."
+  },
+  "sendFeedback": {
+    "row": "Góp ý",
+    "rowHint": "Gặp lỗi hay có ý tưởng? Kể cho chúng mình nhé.",
+    "open": "Gửi",
+    "title": "Gửi góp ý",
+    "intro": "Cho đội ngũ Sao biết điều gì chưa ổn hoặc bạn muốn có gì thêm. Chúng mình đọc mọi tin nhắn.",
+    "kind": "Bạn muốn nói về gì?",
+    "kinds": {
+      "bug": "Có lỗi",
+      "idea": "Ý tưởng",
+      "other": "Khác"
+    },
+    "message": "Nội dung",
+    "placeholder": {
+      "bug": "Chuyện gì xảy ra, ở màn hình nào? Bạn mong nó thế nào?",
+      "idea": "Điều gì sẽ giúp Sao tốt hơn với bạn?",
+      "other": "Viết bất cứ điều gì bạn muốn nói."
+    },
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "cancel": "Huỷ",
+    "close": "Đóng",
+    "thanks": "Cảm ơn bạn! Tin nhắn đã tới đội ngũ Sao.",
+    "failed": "Chưa gửi được. Kiểm tra kết nối rồi thử lại nhé."
   }
 }

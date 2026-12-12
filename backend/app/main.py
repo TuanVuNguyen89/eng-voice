@@ -18,7 +18,7 @@ from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat, explain_vi, placement as rate_placement, review_note, roleplay
-from .models import MasteredSentence, Message, PlacementResult, Session, User, VocabItem
+from .models import Feedback, MasteredSentence, Message, PlacementResult, Session, User, VocabItem
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
@@ -471,6 +471,23 @@ def take_placement(body: PlacementIn, user: User = Depends(current_user), db: DB
     db.add(row)
     db.commit()
     return placement_out(row)
+
+
+class FeedbackIn(BaseModel):
+    kind: Literal["bug", "idea", "other"] = "other"
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    app: Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)] = ""
+
+
+@app.post("/api/feedback", status_code=201)
+def send_feedback(body: FeedbackIn, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """A note from the learner to the team: a bug, an idea, anything. Read them in the feedback table."""
+    if not limits.within_feedback(user):
+        raise limits.LimitReached("minute", limits.MINUTE_MESSAGE)
+    db.add(Feedback(user_id=user.id, kind=body.kind, message=body.message, app=body.app))
+    db.commit()
+    print(f"[feedback] {body.kind} from {user.id}", flush=True)
+    return {"ok": True}
 
 
 @app.get("/api/topics")

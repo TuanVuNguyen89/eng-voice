@@ -146,6 +146,19 @@ BACKUP_KEEP_DAYS=7                       # số ngày giữ backup trên VPS (tu
 
 Mỗi đêm script sẽ chép các file mới lên đó.
 
+## Đọc góp ý của người học
+
+Người học gửi góp ý từ Cài đặt → Góp ý (web và mobile). Góp ý được lưu vào bảng `feedback`:
+
+```bash
+cd /opt/eng-voice && docker compose -f docker-compose.prod.yml exec postgres \
+  psql -U speak -d speak -c "select f.created_at, u.username, f.kind, f.app, f.message
+                              from feedback f join users u on u.id = f.user_id
+                              order by f.created_at desc limit 50"
+```
+
+`kind` là `bug`, `idea` hoặc `other`. `app` cho biết góp ý gửi từ đâu, ví dụ `web Chrome/147` hoặc `ios 0.2.0`. Mỗi người gửi tối đa 10 góp ý mỗi giờ.
+
 ## Báo cáo lỗi (Sentry)
 
 1. Tạo tài khoản miễn phí ở [sentry.io](https://sentry.io), tạo 2 project: một **Python (FastAPI)** cho backend, một **Browser JavaScript** cho bản web.

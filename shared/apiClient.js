@@ -72,6 +72,8 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
     login: () => request('/auth/login', { method: 'POST' }),
     // Deletes the signed-in account, its conversations and recordings. Cannot be undone.
     deleteAccount: () => request('/account', { method: 'DELETE' }),
+    // kind: 'bug' | 'idea' | 'other'; app: where it came from, e.g. 'web Chrome/131' or 'ios 0.2.0'.
+    sendFeedback: (kind, message, app = '') => postJson('/feedback', { kind, message, app }),
 
     getConfig: () => request('/config'),
     getTopics: () => request('/topics'),
