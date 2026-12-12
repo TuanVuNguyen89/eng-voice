@@ -6,6 +6,7 @@ import Toggle from '../../components/ui/Toggle';
 import { LANGUAGES, resolveLanguage } from '../../i18n';
 import { canRecord } from '../../lib/recording';
 import { hasRecognition } from '../../lib/speech';
+import PlanUsage from './PlanUsage';
 import VoicePicker from './VoicePicker';
 import './settings.css';
 
@@ -147,6 +148,7 @@ export default function SettingsDrawer({
           {t('settings.logout')}
         </Button>
       </div>
+      <PlanUsage open={open} />
       <div className="set">
         <span className="set-text">
           <button type="button" className="danger-link" onClick={onDeleteAccount}>

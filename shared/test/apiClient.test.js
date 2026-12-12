@@ -193,3 +193,14 @@ test('a 429 from the AI limits says which limit, in the app language when given'
   const vi = createApi({ limitMessage: (which) => `vi:${which}` });
   await assert.rejects(vi.getConfig(), { status: 429, limit: 'day', message: 'vi:day' });
 });
+
+test("the free plan's day limit has its own message", async () => {
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 429,
+    headers: new Headers({ 'X-Limit': 'day', 'X-Plan': 'free' }),
+    json: async () => ({ detail: 'Come back tomorrow.' }),
+  });
+  const vi = createApi({ limitMessage: (which) => `vi:${which}` });
+  await assert.rejects(vi.getConfig(), { status: 429, limit: 'day', plan: 'free', message: 'vi:dayFree' });
+});

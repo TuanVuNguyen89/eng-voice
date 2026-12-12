@@ -509,7 +509,8 @@
   "limit": {
     "minute": "Bạn đang hơi nhanh đó. Nghỉ một chút rồi thử lại sau một phút nhé.",
     "day": "Hôm nay bạn luyện nhiều lắm rồi! AI của Sao cần nghỉ ngơi. Mai quay lại nhé.",
-    "register": "Mạng này đã tạo quá nhiều tài khoản mới. Thử lại sau nhé."
+    "register": "Mạng này đã tạo quá nhiều tài khoản mới. Thử lại sau nhé.",
+    "dayFree": "Bạn đã dùng hết lượt luyện AI miễn phí hôm nay rồi! Mai quay lại luyện tiếp nhé."
   },
   "sendFeedback": {
     "row": "Góp ý",
@@ -535,5 +536,15 @@
     "close": "Đóng",
     "thanks": "Cảm ơn bạn! Tin nhắn đã tới đội ngũ Sao.",
     "failed": "Chưa gửi được. Kiểm tra kết nối rồi thử lại nhé."
+  },
+  "plan": {
+    "title": "Gói của bạn",
+    "free": "Miễn phí",
+    "premium": "Premium",
+    "used": "Hôm nay đã dùng {{used}}/{{limit}} lượt AI",
+    "usedNoLimit": "Hôm nay đã dùng {{used}} lượt AI",
+    "until": "Đến {{date}}",
+    "hint": "Mỗi câu trả lời, nhận xét hay giải thích của AI tốn 1 lượt. Câu nói nhận giọng qua máy chủ Sao tốn 2 lượt. Làm mới lúc nửa đêm.",
+    "loading": "Đang kiểm tra…"
   }
 }

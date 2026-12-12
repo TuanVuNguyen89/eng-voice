@@ -146,6 +146,20 @@ BACKUP_KEEP_DAYS=7                       # số ngày giữ backup trên VPS (tu
 
 Mỗi đêm script sẽ chép các file mới lên đó.
 
+## Gói Miễn phí / Premium
+
+Mỗi người học có một gói. Gói **Miễn phí** được `AI_PER_DAY_FREE` lượt AI mỗi ngày (mặc định 60), gói **Premium** được `AI_PER_DAY_PREMIUM` lượt (mặc định 300). Người học thấy gói và số lượt đã dùng trong Cài đặt → Tài khoản.
+
+Khi chưa có thanh toán, đổi gói bằng tay trên VPS:
+
+```bash
+bash vps-agent.sh plan <username>                 # xem gói và số lượt hôm nay
+bash vps-agent.sh plan <username> premium 30      # Premium 30 ngày (bỏ số ngày = không hết hạn)
+bash vps-agent.sh plan <username> free            # về gói Miễn phí
+```
+
+Hết hạn thì tự về gói Miễn phí, không cần làm gì thêm. Sau này webhook thanh toán chỉ cần cập nhật 2 cột `users.plan` và `users.plan_until`.
+
 ## Đọc góp ý của người học
 
 Người học gửi góp ý từ Cài đặt → Góp ý (web và mobile). Góp ý được lưu vào bảng `feedback`:

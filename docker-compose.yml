@@ -53,7 +53,9 @@ services:
       MIN_APP_VERSION: ${MIN_APP_VERSION:-}
       # AI calls each learner may make: per minute and per day (Vietnam time). 0 = no limit.
       AI_PER_MINUTE: ${AI_PER_MINUTE:-30}
-      AI_PER_DAY: ${AI_PER_DAY:-300}
+      # Daily AI budget by plan (AI_PER_DAY, if set, is the old name of premium's).
+      AI_PER_DAY_FREE: ${AI_PER_DAY_FREE:-60}
+      AI_PER_DAY_PREMIUM: ${AI_PER_DAY_PREMIUM:-${AI_PER_DAY:-300}}
       REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-60}
       # Error reports (optional): Sentry DSNs for the backend and for the web app.
       SENTRY_DSN: ${SENTRY_DSN:-}

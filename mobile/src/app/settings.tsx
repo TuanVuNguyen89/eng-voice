@@ -10,6 +10,7 @@ import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, privacyUrl } from '@/api';
 import ReminderDebug from '@/components/settings/ReminderDebug';
+import PlanUsage from '@/components/settings/PlanUsage';
 import ReminderSettings from '@/components/settings/ReminderSettings';
 import SettingRow from '@/components/settings/SettingRow';
 import Button from '@/components/ui/Button';
@@ -187,6 +188,7 @@ export default function Settings() {
           <SettingRow first label={t('settings.signedInAs', { username })}>
             <Button variant="ghost" icon="logout" title={t('settings.logout')} onPress={signOut} />
           </SettingRow>
+          <PlanUsage />
           <SettingRow label={t('sendFeedback.row')} hint={t('sendFeedback.rowHint')}>
             <Button
               variant="ghost"

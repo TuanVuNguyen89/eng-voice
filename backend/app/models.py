@@ -19,6 +19,9 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # "free" or "premium" (see limits.plan_of). plan_until: when premium ends; None = no end.
+    plan: Mapped[str] = mapped_column(String(16), default="free", server_default="free")
+    plan_until: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Session(Base):

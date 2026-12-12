@@ -53,6 +53,13 @@ def init_db(retries: int = 30, delay: float = 2.0) -> None:
                 # Role-play conversations.
                 conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS scenario_id varchar(64)"))
                 conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS goals_done jsonb"))
+                # Plans (free / premium) and their daily AI budgets.
+                conn.execute(
+                    text(
+                        "ALTER TABLE users ADD COLUMN IF NOT EXISTS plan varchar(16) NOT NULL DEFAULT 'free'"
+                    )
+                )
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_until timestamptz"))
             return
         except Exception as exc:  # noqa: BLE001
             if attempt == retries:
