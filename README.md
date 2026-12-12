@@ -231,7 +231,7 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `MIN_APP_VERSION` | Phiên bản app mobile cũ nhất còn được dùng (ví dụ `1.2.0`); app cũ hơn sẽ nhắc người dùng cập nhật | *(trống: không giới hạn)* |
 | `AI_PER_MINUTE` | Số lượt gọi AI tối đa mỗi người mỗi phút (chống spam). `0` = không giới hạn | `30` |
 | `AI_PER_DAY` | Số lượt gọi AI tối đa mỗi người mỗi ngày, tính theo giờ Việt Nam. Mỗi câu nói bằng micro tốn 2 lượt (nhận giọng + trả lời). `0` = không giới hạn | `300` |
-| `REGISTER_PER_HOUR` | Số tài khoản mới tối đa mỗi giờ từ một IP. `0` = không giới hạn | `10` |
+| `REGISTER_PER_HOUR` | Số tài khoản mới tối đa mỗi giờ từ một IP (cả lớp dùng chung WiFi trường là chung một IP). `0` = không giới hạn | `60` |
 | `IMAGE_NAMESPACE` | Username Docker Hub chứa image (chỉ dùng cho `docker-compose.prod.yml`) | — |
 
 > 💡 Muốn dùng model chạy local (Ollama, llama.cpp, LM Studio…), đặt `OPENAI_BASE_URL` về endpoint OpenAI-compatible của server đó.

@@ -54,7 +54,7 @@ services:
       # AI calls each learner may make: per minute and per day (Vietnam time). 0 = no limit.
       AI_PER_MINUTE: ${AI_PER_MINUTE:-30}
       AI_PER_DAY: ${AI_PER_DAY:-300}
-      REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-10}
+      REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-60}
 
   frontend:
     build:

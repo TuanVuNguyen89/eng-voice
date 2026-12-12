@@ -7,8 +7,9 @@ unit. Two limits apply, both set by environment variables (0 turns a limit off):
 - AI_PER_DAY (default 300): a daily budget, kept in the ai_usage table so a restart does not
   reset it. Days run midnight to midnight in Vietnam (UTC+7).
 
-Registration is also limited per IP address (REGISTER_PER_HOUR, default 10), so the daily budget
-cannot be multiplied by opening new accounts.
+Registration is also limited per IP address (REGISTER_PER_HOUR, default 60, so a whole class
+on one school network can still sign up), so the daily budget cannot be multiplied by opening
+new accounts.
 
 A paid plan would raise per_day for its learners: see daily_limit().
 """
@@ -27,7 +28,7 @@ from .models import AiUsage, User
 
 PER_MINUTE = int(os.getenv("AI_PER_MINUTE", "30"))
 PER_DAY = int(os.getenv("AI_PER_DAY", "300"))
-REGISTER_PER_HOUR = int(os.getenv("REGISTER_PER_HOUR", "10"))
+REGISTER_PER_HOUR = int(os.getenv("REGISTER_PER_HOUR", "60"))
 VN = dt.timezone(dt.timedelta(hours=7))
 
 MINUTE_MESSAGE = "You're going a little fast. Take a breath and try again in a minute."
