@@ -19,8 +19,10 @@ export function makeToken(username, password) {
  *   'https://eng.example.com' in the mobile app.
  * @param {(form: FormData, audio: unknown) => void} options.appendAudio Adds a recording to a
  *   turn's form. The web passes a Blob, the mobile app a file { uri, name, type }.
+ * @param {(which: string) => string} [options.limitMessage] The learner's-language text for a
+ *   429 from the AI limits (which: 'minute', 'day' or 'register'); else the server's English.
  */
-export function createApi({ origin = '', appendAudio }) {
+export function createApi({ origin = '', appendAudio, limitMessage }) {
   let token = null; // kept in memory; each app decides where to save it
   let onAuthLost = null;
 
@@ -41,8 +43,12 @@ export function createApi({ origin = '', appendAudio }) {
       } catch {
         /* non-JSON error body */
       }
+      // 429 from the AI limits: X-Limit says which one, so each app can say it in its language.
+      const limit = res.status === 429 ? res.headers.get('X-Limit') || 'minute' : undefined;
+      if (limit && limitMessage) message = limitMessage(limit) || message;
       const error = new Error(message);
       error.status = res.status; // lets callers tell a refused login (401) from a network failure
+      if (limit) error.limit = limit;
       throw error;
     }
     return res.status === 204 ? null : res.json();

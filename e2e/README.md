@@ -13,6 +13,7 @@ Bộ test dùng trình duyệt Chromium thật để bấm qua bản web chạy 
 | `07-settings`     | Ngôn ngữ, giao diện, giọng đọc, lưu cài đặt, chính sách riêng tư, xoá tài khoản, màn hình điện thoại 390px   |
 | `08-voice-picker` | Ô chọn giọng đọc: ngày, đêm, tiếng Việt, điện thoại                                                          |
 | `09-offline`      | Server sập lúc mở app vẫn giữ đăng nhập; mật khẩu đã lưu bị sai thì về màn đăng nhập                         |
+| `10-limits`       | Hết lượt AI trong ngày: thông báo EN/VI, lượt bị từ chối không được lưu; giới hạn mỗi phút                   |
 
 ## Chạy
 
@@ -28,7 +29,7 @@ npm run fake-ai          # terminal riêng: AI giả ở cổng 18999
 Ở thư mục gốc repo, chạy stack với AI trỏ về server giả:
 
 ```bash
-OPENAI_API_KEY=fake OPENAI_BASE_URL=http://host.docker.internal:18999/v1 \
+OPENAI_API_KEY=fake OPENAI_BASE_URL=http://host.docker.internal:18999/v1 REGISTER_PER_HOUR=0 \
   docker compose -p eng-voice up -d
 ```
 
@@ -47,6 +48,7 @@ Lưu ý:
 
 - Mỗi lần chạy tạo vài tài khoản `e2e…` trong database local.
 - `09-offline` tạm dừng container `backend` rồi bật lại.
+- `REGISTER_PER_HOUR=0` tắt giới hạn đăng ký theo IP, vì bộ test tạo khoảng 30 tài khoản mỗi lần chạy từ cùng một máy.
 - Muốn dùng lại AI thật thì chạy lại `docker compose -p eng-voice up -d` với key thật.
 
 ## Biến môi trường

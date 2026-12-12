@@ -51,6 +51,10 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin123}
       MINIO_BUCKET: ${MINIO_BUCKET:-speak-audio}
       MIN_APP_VERSION: ${MIN_APP_VERSION:-}
+      # AI calls each learner may make: per minute and per day (Vietnam time). 0 = no limit.
+      AI_PER_MINUTE: ${AI_PER_MINUTE:-30}
+      AI_PER_DAY: ${AI_PER_DAY:-300}
+      REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-60}
 
   frontend:
     build:

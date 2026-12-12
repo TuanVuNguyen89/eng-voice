@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import exists, func, select
@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import placement, srs, storage, vocab
+from . import limits, placement, srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
@@ -155,11 +155,12 @@ def health():
 
 
 @app.post("/api/auth/register", status_code=201)
-def register(body: Credentials, db: DBSession = Depends(get_db)):
+def register(body: Credentials, request: Request, db: DBSession = Depends(get_db)):
     username = body.username.strip()
     validate_new_account(username, body.password)
     if db.scalar(select(User).where(User.username == username)):
         raise HTTPException(409, "That username is already taken")
+    limits.check_register(request)
     db.add(User(username=username, password_hash=hash_password(body.password)))
     db.commit()
     return {"username": username}
@@ -186,13 +187,16 @@ def config(user: User = Depends(current_user)):
 
 
 @app.post("/api/transcribe")
-def transcribe_audio(audio: UploadFile = File(...), user: User = Depends(current_user)):
+def transcribe_audio(
+    audio: UploadFile = File(...), user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
     """Turns one recorded sentence into text, for browsers that cannot recognise speech themselves."""
     if not settings.openai_api_key:
         raise HTTPException(503, "Speech recognition is not set up on this server")
     data = read_audio(audio)
     if not data:
         raise HTTPException(400, "The recording is empty")
+    limits.spend(db, user)
     try:
         text = transcribe(data, audio.filename or "speech.webm", audio.content_type or "audio/webm")
     except STTError as exc:
@@ -290,9 +294,9 @@ def load_owned_vocab(db: DBSession, item_id: uuid.UUID, user: User) -> VocabItem
     return v
 
 
-def try_explain_vi(v: VocabItem) -> None:
+def try_explain_vi(db: DBSession, user: User, v: VocabItem) -> None:
     """Adds a Vietnamese explanation when the AI is available; the item is useful without one."""
-    if not settings.openai_api_key:
+    if not settings.openai_api_key or not limits.can_spend(db, user):
         return
     try:
         v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
@@ -334,7 +338,7 @@ def add_vocab(
     v = VocabItem(
         user_id=user.id, kind=body.kind, text=body.text, text_key=text_key, prompt=body.prompt, note=body.note
     )
-    try_explain_vi(v)
+    try_explain_vi(db, user, v)
     db.add(v)
     try:
         db.commit()
@@ -369,6 +373,7 @@ def explain_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DB
     v = load_owned_vocab(db, item_id, user)
     if not settings.openai_api_key:
         raise HTTPException(503, "Explanations are not set up on this server")
+    limits.spend(db, user)
     try:
         v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
     except LLMError as exc:
@@ -434,7 +439,7 @@ def take_placement(body: PlacementIn, user: User = Depends(current_user), db: DB
     answers = placement.collect_answers(body.answers)
     rough = placement.fallback(reads, answers, body.lang)
     rating, ai = rough, False
-    if settings.openai_api_key:
+    if settings.openai_api_key and limits.can_spend(db, user):  # over the limit: the rough estimate
         try:
             rating, ai = placement.normalize(rate_placement(reads, answers, body.lang), rough), True
         except LLMError as exc:
@@ -589,7 +594,9 @@ def session_review(
 
     stats = collect_review(turns)
     note, keep = None, True
-    if settings.openai_api_key:
+    if settings.openai_api_key and not limits.can_spend(db, user):
+        keep = False  # over the limit: the counted part only, the AI note next time
+    elif settings.openai_api_key:
         transcript = [{"role": m.role, "content": m.text} for m in s.messages]
         try:
             note = normalize_note(review_note(transcript, display_name(s), lang))
@@ -647,6 +654,8 @@ def add_turn(
     text = text.strip()
     if not text:
         raise HTTPException(400, "The sentence is empty")
+    if settings.openai_api_key:
+        limits.spend(db, user)  # before anything is saved, so a refused turn leaves no trace
 
     topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
     scenario = SCENARIO_BY_ID.get(s.scenario_id) if s.scenario_id else None

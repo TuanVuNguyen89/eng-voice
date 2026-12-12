@@ -1,7 +1,7 @@
 // One conversation's turns with Sao (the mobile twin of the web's useVoiceTurns.js): Sao speaks,
 // the learner answers by voice (or types), each turn comes back with feedback, and in hands-free
 // mode Sao starts listening again after speaking. Use it in a component keyed by the session id.
-import type { Scenario } from '@shared/apiClient';
+import type { ApiError, Scenario } from '@shared/apiClient';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -164,7 +164,8 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
     } catch (e) {
       if (!alive.current) return;
       setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, pending: false, failed: true } : x)));
-      setError(`${(e as Error).message} ${t('talk.unsaved')}`);
+      // Over the AI limit: that message alone. Otherwise just "not saved, try again".
+      setError((e as ApiError).limit ? (e as Error).message : t('talk.unsaved'));
       setPhase('idle');
     } finally {
       discardRecording(audio);

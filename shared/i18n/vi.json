@@ -505,5 +505,10 @@
   "update": {
     "title": "Đến lúc cập nhật Sao rồi",
     "body": "Phiên bản này ({{version}}) không còn dùng được với máy chủ. Hãy cài phiên bản {{minimum}} trở lên từ {{store}}."
+  },
+  "limit": {
+    "minute": "Bạn đang hơi nhanh đó. Nghỉ một chút rồi thử lại sau một phút nhé.",
+    "day": "Hôm nay bạn luyện nhiều lắm rồi! AI của Sao cần nghỉ ngơi. Mai quay lại nhé.",
+    "register": "Mạng này đã tạo quá nhiều tài khoản mới. Thử lại sau nhé."
   }
 }
