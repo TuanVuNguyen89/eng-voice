@@ -4,6 +4,9 @@ import { createApi, type ApiError } from '@shared/apiClient';
 
 export const API_ORIGIN = process.env.EXPO_PUBLIC_API_ORIGIN || 'https://eng.ntuanvu89.id.vn';
 
+/** The privacy policy page, in the app's language. */
+export const privacyUrl = (lang: string) => `${API_ORIGIN}/privacy?lang=${lang}`;
+
 // A recording as React Native's FormData expects it: a file on the phone.
 export interface AudioFile {
   uri: string;

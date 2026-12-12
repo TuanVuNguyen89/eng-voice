@@ -1,0 +1,313 @@
+/* The privacy policy page: the app's top bar, a two-line title, three promises, then the policy
+   with a contents list beside it (above it on phones), ending on the meadow. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  font-size: 16px;
+}
+
+/* ---------- top bar ---------- */
+.pp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+.pp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.pp-logo:hover {
+  text-decoration: none;
+}
+.pp-logo img {
+  width: 26px;
+  height: 26px;
+}
+/* the page carries both languages; only the one on <html lang> shows */
+html:not([lang='vi']) [data-lang='vi'],
+html[lang='vi'] [data-lang='en'] {
+  display: none;
+}
+.pp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp-top .btn-ghost:hover {
+  text-decoration: none;
+}
+
+/* ---------- title ---------- */
+.pp-hero {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 24px 8px;
+  gap: 18px;
+  animation: fade 0.6s ease both;
+}
+.pp-hero .h1 {
+  font-size: clamp(36px, 5.4vw, 60px);
+}
+.pp-hero .badge-face img {
+  width: 18px;
+  height: 18px;
+}
+.pp-date {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+/* ---------- the three promises ---------- */
+.pp-promises {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 36px auto 0;
+  padding: 0 24px;
+}
+.pp-promise {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+}
+.pp-promise-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.pp-promise:nth-child(2) .pp-promise-icon {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.pp-promise:nth-child(3) .pp-promise-icon {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.pp-promise-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pp-promise h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.pp-promise p {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+/* ---------- contents + policy ---------- */
+.pp-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  max-width: 1120px;
+  width: 100%;
+  margin: 32px auto 0;
+  padding: 0 24px 64px;
+}
+.toc {
+  position: sticky;
+  top: 24px;
+}
+.toc p {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.toc ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--line);
+}
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 12px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  color: var(--mute);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.toc a:hover {
+  color: var(--ink-strong);
+  text-decoration: none;
+}
+.toc a[aria-current] {
+  border-left-color: var(--blue);
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.policy {
+  padding: 12px 36px 36px;
+  line-height: 1.7;
+}
+.policy section {
+  scroll-margin-top: 24px;
+  padding: 28px 0 24px;
+}
+.policy section + section {
+  border-top: 1px solid var(--line);
+}
+.policy section:last-child {
+  padding-bottom: 0;
+}
+.policy h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+}
+.policy h2 span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.policy p + p,
+.policy p + ul,
+.policy ul + p {
+  margin-top: 10px;
+}
+.policy p,
+.policy li {
+  overflow-wrap: anywhere;
+}
+.policy ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.policy li {
+  position: relative;
+  padding-left: 20px;
+}
+.policy li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.7em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.policy b {
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.policy .note {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 15px;
+}
+
+/* ---------- the meadow at the end ---------- */
+.pp-meadow {
+  position: relative;
+  flex: none;
+  height: 260px;
+  margin-top: auto;
+}
+
+@media (max-width: 900px) {
+  .pp-promises {
+    grid-template-columns: 1fr;
+  }
+  .pp-body {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .toc {
+    position: static;
+  }
+  .toc ol {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-left: 0;
+  }
+  .toc a {
+    margin: 0;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 13px;
+  }
+  .toc a[aria-current] {
+    border-color: var(--blue);
+  }
+}
+
+@media (max-width: 600px) {
+  .pp-top {
+    padding: 14px 16px;
+  }
+  .pp-hero {
+    padding: 20px 16px 4px;
+  }
+  .pp-promises,
+  .pp-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .pp-promise {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    padding: 16px;
+  }
+  .pp-promise-icon {
+    margin: 0;
+  }
+  .pp-promise p {
+    flex-basis: 100%;
+  }
+  .policy {
+    padding: 4px 20px 24px;
+  }
+  .pp-meadow {
+    height: 180px;
+  }
+}

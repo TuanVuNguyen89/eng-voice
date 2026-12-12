@@ -2,22 +2,13 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from '@shared/i18n/en.json';
 import vi from '@shared/i18n/vi.json';
+import { resolveLanguage } from './language';
+
+export { LANGUAGES, resolveLanguage } from './language';
 
 // The app's interface language: English or Vietnamese. Learning content (Sao's replies, practice
 // sentences, notebook entries) stays as it is; only the interface around it is translated.
 // Keys are grouped by screen (talk.*, practice.*, ...); plurals use i18next's _one / _other.
-
-export const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'vi', label: 'Tiếng Việt' },
-];
-
-/** The saved choice, else the browser's language. */
-export function resolveLanguage(pref) {
-  if (pref === 'en' || pref === 'vi') return pref;
-  const browser = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-  return browser.toLowerCase().startsWith('vi') ? 'vi' : 'en';
-}
 
 export function setLanguage(lang) {
   document.documentElement.lang = lang;
