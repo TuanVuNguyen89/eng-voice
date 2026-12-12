@@ -16,6 +16,17 @@ export function stack(args) {
   execSync(`docker compose -p ${project} ${args}`, { cwd: ROOT, stdio: 'ignore' });
 }
 
+/** Runs SQL in the stack's database and returns psql's plain output. */
+export function sql(query) {
+  const project = process.env.E2E_COMPOSE_PROJECT || 'eng-voice';
+  return execSync(`docker compose -p ${project} exec -T postgres psql -U speak -d speak -tA`, {
+    cwd: ROOT,
+    input: query,
+  })
+    .toString()
+    .trim();
+}
+
 // The fake microphone's input: 0.4 s quiet, 1.8 s of a voice-like hum, 4 s quiet (16 kHz mono),
 // so the app hears a sentence and then the silence that ends the turn.
 const VOICE = `${OUT}/voice.wav`;
