@@ -9,6 +9,11 @@
 # Cron runs "poll" every minute (installed automatically):
 #   checks the latest commit on main, waits until CI has pushed its images to Docker Hub,
 #   downloads docker-compose.prod.yml and this script at that commit, then deploys.
+#
+# Backups (cron at 03:15 every night, installed by install and by every deploy):
+#   bash vps-agent.sh backup            database + recordings into $BACKUP_DIR, keeps $BACKUP_KEEP_DAYS days
+#   bash vps-agent.sh backup db         database only (also run before every deploy)
+#   bash vps-agent.sh restore <file>    puts a db-*.dump or audio-*.tar.gz back (asks first)
 set -euo pipefail
 
 REPO="${REPO:-TuanVuNguyen89/eng-voice}"
@@ -22,6 +27,7 @@ STATE="$APP_DIR/.deployed-sha"
 LOCK="$APP_DIR/.deploy.lock"
 COMPOSE="$APP_DIR/docker-compose.prod.yml"
 ENV_FILE="$APP_DIR/.env"
+MINIO_DATA="/bitnami/minio/data"   # the minio service's volume, see docker-compose.prod.yml
 
 log() { echo "$(date -Is) $*"; }
 
@@ -115,9 +121,85 @@ install_cmd() {
   local cron_line="* * * * * bash $APP_DIR/vps-agent.sh poll >> $APP_DIR/deploy.log 2>&1"
   ( crontab -l 2>/dev/null | grep -v "vps-agent.sh poll" || true; echo "$cron_line" ) | crontab -
   log "đã bật cron: mỗi phút"
+  ensure_backup_cron
 
   poll_cmd
   log "cài đặt xong. Log: tail -f $APP_DIR/deploy.log"
+}
+
+# ---------------- backup / restore ----------------
+
+BACKUP_DIR="${BACKUP_DIR:-$APP_DIR/backups}"
+
+compose() { (cd "$APP_DIR" && docker compose -f docker-compose.prod.yml "$@"); }
+
+# The nightly backup line in crontab; added once, kept as is afterwards.
+ensure_backup_cron() {
+  local line="15 3 * * * bash $APP_DIR/vps-agent.sh backup >> $APP_DIR/backup.log 2>&1"
+  if ! crontab -l 2>/dev/null | grep -q "vps-agent.sh backup"; then
+    ( crontab -l 2>/dev/null || true; echo "$line" ) | crontab -
+    log "đã bật backup mỗi đêm lúc 03:15 (log: $APP_DIR/backup.log)"
+  fi
+}
+
+backup_db() {   # backup_db <file>: a pg_dump in custom format (pg_restore reads it)
+  compose exec -T postgres pg_dump -U speak -d speak -Fc > "$1.part"
+  [ -s "$1.part" ] || { rm -f "$1.part"; log "backup database thất bại: file rỗng"; return 1; }
+  mv "$1.part" "$1"
+}
+
+backup_audio() {   # backup_audio <file>: the MinIO data (recordings) as a tar.gz
+  local id
+  id="$(compose ps -q minio)"
+  [ -n "$id" ] || { log "minio không chạy, bỏ qua bản ghi âm"; return 0; }
+  docker run --rm --volumes-from "$id:ro" alpine tar czf - -C "$MINIO_DATA" . > "$1.part"
+  mv "$1.part" "$1"
+}
+
+backup_cmd() {
+  load_env
+  mkdir -p "$BACKUP_DIR"
+  chmod 700 "$BACKUP_DIR"
+  umask 077   # the files hold learners' data
+  local ts keep
+  ts="$(date +%Y%m%d-%H%M%S)"
+  keep="${BACKUP_KEEP_DAYS:-7}"
+  backup_db "$BACKUP_DIR/db-$ts.dump"
+  log "backup database: db-$ts.dump ($(du -h "$BACKUP_DIR/db-$ts.dump" | cut -f1))"
+  if [ "${1:-all}" != "db" ]; then
+    backup_audio "$BACKUP_DIR/audio-$ts.tar.gz"
+    [ -f "$BACKUP_DIR/audio-$ts.tar.gz" ] &&
+      log "backup ghi âm: audio-$ts.tar.gz ($(du -h "$BACKUP_DIR/audio-$ts.tar.gz" | cut -f1))"
+  fi
+  find "$BACKUP_DIR" -maxdepth 1 \( -name 'db-*.dump' -o -name 'audio-*.tar.gz' \) -mtime +"$keep" -delete
+  # Optional copy off this machine: BACKUP_REMOTE=<rclone remote:path> in .env, with rclone installed.
+  if [ -n "${BACKUP_REMOTE:-}" ] && command -v rclone >/dev/null; then
+    rclone copy "$BACKUP_DIR" "$BACKUP_REMOTE" --max-age 25h && log "đã chép backup lên $BACKUP_REMOTE"
+  fi
+}
+
+restore_cmd() {
+  local file="${1:-}"
+  [ -f "$file" ] || { echo "usage: bash vps-agent.sh restore <backups/db-....dump | backups/audio-....tar.gz>"; exit 1; }
+  load_env
+  read -r -p "Ghi đè dữ liệu đang chạy bằng $(basename "$file")? Gõ yes để tiếp tục: " ok </dev/tty
+  [ "$ok" = "yes" ] || { echo "Đã huỷ."; exit 1; }
+  backup_cmd db   # a copy of the current state first, in case this was the wrong file
+  case "$file" in
+    *.dump)
+      compose stop backend
+      compose exec -T postgres pg_restore -U speak -d speak --clean --if-exists < "$file"
+      compose start backend
+      log "đã khôi phục database từ $(basename "$file")" ;;
+    *.tar.gz)
+      local id
+      id="$(compose ps -q minio)"
+      compose stop minio
+      docker run --rm --volumes-from "$id" -i alpine sh -c "rm -rf $MINIO_DATA/* $MINIO_DATA/.[!.]* && tar xzf - -C $MINIO_DATA" < "$file"
+      compose start minio
+      log "đã khôi phục bản ghi âm từ $(basename "$file")" ;;
+    *) echo "Không nhận ra loại file: $file"; exit 1 ;;
+  esac
 }
 
 # ---------------- poll / deploy ----------------
@@ -156,6 +238,12 @@ poll_cmd() {
   mv "$COMPOSE.new" "$COMPOSE"
   mv "$APP_DIR/vps-agent.sh.new" "$APP_DIR/vps-agent.sh"
 
+  ensure_backup_cron
+  # A database copy before every deploy, so a bad release can be rolled back with its data.
+  if [ -n "$deployed" ]; then
+    backup_cmd db || log "backup trước deploy thất bại, vẫn tiếp tục deploy"
+  fi
+
   cd "$APP_DIR"
   export IMAGE_TAG="$latest"
   docker compose -f docker-compose.prod.yml pull
@@ -179,5 +267,7 @@ poll_cmd() {
 case "${1:-}" in
   install) install_cmd ;;
   poll) poll_cmd ;;
-  *) echo "usage: bash vps-agent.sh install | poll"; exit 1 ;;
+  backup) backup_cmd "${2:-all}" ;;
+  restore) restore_cmd "${2:-}" ;;
+  *) echo "usage: bash vps-agent.sh install | poll | backup [db] | restore <file>"; exit 1 ;;
 esac
