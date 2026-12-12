@@ -2,12 +2,15 @@
 explanation and placement prompts with fixed, predictable replies, so the tests need no key.
 
 GET  /log      every call it answered (what the backend sent)
+POST /api/<project>/envelope/   Sentry error reports (DSN http://key@localhost:18999/1), logged
+                as {"kind": "sentry", "body": ...} so tests can check what would be sent
 POST /control  {"stt_text": str, "fail_stt", "fail_review", "fail_explain", "fail_placement": bool,
                 "placement_level": "A1".."C2"}
 
 Point the backend at it with OPENAI_BASE_URL=http://host.docker.internal:18999/v1 and any
 OPENAI_API_KEY. Port: E2E_FAKE_AI_PORT (default 18999).
 """
+import gzip
 import json
 import os
 import re
@@ -25,6 +28,16 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
+
     def do_GET(self):
         if self.path == "/log":
             return self._send(200, STATE["log"])
@@ -33,6 +46,16 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(n)
+        if "/envelope/" in self.path:  # a Sentry error report, from the backend or the browser
+            if self.headers.get("Content-Encoding") == "gzip":  # the Python SDK compresses
+                raw = gzip.decompress(raw)
+            STATE["log"].append({"kind": "sentry", "body": raw.decode("utf-8", "replace")})
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"{}")
+            return
         if self.path == "/control":
             STATE.update(json.loads(raw or b"{}"))
             return self._send(200, {k: v for k, v in STATE.items() if k != "log"})

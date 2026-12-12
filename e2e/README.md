@@ -2,18 +2,19 @@
 
 Bộ test dùng trình duyệt Chromium thật để bấm qua bản web chạy trên Docker local, gồm cả micro giả. AI được thay bằng một server giả (`fake-ai/server.py`) trả lời cố định, nên không cần OpenAI key, không tốn tiền và kết quả luôn giống nhau.
 
-| File              | Kiểm tra                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| `01-auth`         | Đăng ký, đăng nhập, sai mật khẩu, ghi nhớ đăng nhập, đăng xuất, EN/VI                                        |
-| `02-talk`         | Trò chuyện gõ chữ và nói bằng micro, sửa lỗi, lưu sổ tay, đổi chủ đề, nhập vai, nhận xét, lỗi nhận giọng nói |
-| `03-talk-more`    | Chế độ rảnh tay, giải thích bằng tiếng Việt, nhận xét dự phòng khi AI lỗi, cuộc trò chuyện mới               |
-| `04-practice`     | Đọc câu (đúng hết hoặc thiếu từ), câu đã thuộc, độ khó, sửa câu, lỗi của tôi, cặp âm                         |
-| `05-notebook`     | Thêm, giải thích, trùng, lọc, tìm, xoá, ôn tập bằng giọng nói                                                |
-| `06-progress`     | Thống kê, biểu đồ, danh sách và chi tiết hội thoại, xoá, bài test trình độ                                   |
-| `07-settings`     | Ngôn ngữ, giao diện, giọng đọc, lưu cài đặt, chính sách riêng tư, xoá tài khoản, màn hình điện thoại 390px   |
-| `08-voice-picker` | Ô chọn giọng đọc: ngày, đêm, tiếng Việt, điện thoại                                                          |
-| `09-offline`      | Server sập lúc mở app vẫn giữ đăng nhập; mật khẩu đã lưu bị sai thì về màn đăng nhập                         |
-| `10-limits`       | Hết lượt AI trong ngày: thông báo EN/VI, lượt bị từ chối không được lưu; giới hạn mỗi phút                   |
+| File               | Kiểm tra                                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `01-auth`          | Đăng ký, đăng nhập, sai mật khẩu, ghi nhớ đăng nhập, đăng xuất, EN/VI                                                |
+| `02-talk`          | Trò chuyện gõ chữ và nói bằng micro, sửa lỗi, lưu sổ tay, đổi chủ đề, nhập vai, nhận xét, lỗi nhận giọng nói         |
+| `03-talk-more`     | Chế độ rảnh tay, giải thích bằng tiếng Việt, nhận xét dự phòng khi AI lỗi, cuộc trò chuyện mới                       |
+| `04-practice`      | Đọc câu (đúng hết hoặc thiếu từ), câu đã thuộc, độ khó, sửa câu, lỗi của tôi, cặp âm                                 |
+| `05-notebook`      | Thêm, giải thích, trùng, lọc, tìm, xoá, ôn tập bằng giọng nói                                                        |
+| `06-progress`      | Thống kê, biểu đồ, danh sách và chi tiết hội thoại, xoá, bài test trình độ                                           |
+| `07-settings`      | Ngôn ngữ, giao diện, giọng đọc, lưu cài đặt, chính sách riêng tư, xoá tài khoản, màn hình điện thoại 390px           |
+| `08-voice-picker`  | Ô chọn giọng đọc: ngày, đêm, tiếng Việt, điện thoại                                                                  |
+| `09-offline`       | Server sập lúc mở app vẫn giữ đăng nhập; mật khẩu đã lưu bị sai thì về màn đăng nhập                                 |
+| `11-error-reports` | Báo cáo lỗi tới Sentry (giả): có gửi, không lộ tên đăng nhập, câu đã nói hay mật khẩu. Bỏ qua nếu stack không có DSN |
+| `10-limits`        | Hết lượt AI trong ngày: thông báo EN/VI, lượt bị từ chối không được lưu; giới hạn mỗi phút                           |
 
 ## Chạy
 
@@ -48,6 +49,7 @@ Lưu ý:
 
 - Mỗi lần chạy tạo vài tài khoản `e2e…` trong database local.
 - `09-offline` tạm dừng container `backend` rồi bật lại.
+- `11-error-reports` chỉ chạy khi stack được bật thêm `SENTRY_DSN=http://pub@host.docker.internal:18999/1 SENTRY_DSN_WEB=http://pub@localhost:18999/2`: AI giả nhận luôn báo cáo lỗi.
 - `REGISTER_PER_HOUR=0` tắt giới hạn đăng ký theo IP, vì bộ test tạo khoảng 30 tài khoản mỗi lần chạy từ cùng một máy.
 - Muốn dùng lại AI thật thì chạy lại `docker compose -p eng-voice up -d` với key thật.
 
