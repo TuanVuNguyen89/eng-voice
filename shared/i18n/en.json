@@ -539,5 +539,30 @@
     "minute": "You're going a little fast. Take a breath and try again in a minute.",
     "day": "You've practised a lot today! Sao's AI needs a rest. Come back tomorrow.",
     "register": "Too many new accounts from this network. Try again later."
+  },
+  "sendFeedback": {
+    "row": "Feedback",
+    "rowHint": "Found a bug or have an idea? Tell us.",
+    "open": "Send",
+    "title": "Send feedback",
+    "intro": "Tell the Sao team what went wrong or what you'd like. We read every message.",
+    "kind": "What is it about?",
+    "kinds": {
+      "bug": "Something's wrong",
+      "idea": "An idea",
+      "other": "Other"
+    },
+    "message": "Your message",
+    "placeholder": {
+      "bug": "What happened, and on which screen? What did you expect?",
+      "idea": "What would make Sao better for you?",
+      "other": "Write anything you'd like to tell us."
+    },
+    "send": "Send",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "thanks": "Thank you! Your message reached the Sao team.",
+    "failed": "Could not send it. Check your connection and try again."
   }
 }

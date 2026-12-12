@@ -169,6 +169,7 @@ export interface Api {
   register(username: string, password: string): Promise<{ username: string }>;
   login(): Promise<{ username: string }>;
   deleteAccount(): Promise<null>;
+  sendFeedback(kind: 'bug' | 'idea' | 'other', message: string, app?: string): Promise<{ ok: true }>;
 
   getConfig(): Promise<Config>;
   getTopics(): Promise<Topic[]>;

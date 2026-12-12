@@ -4,6 +4,7 @@ import { dueItems } from '@shared/vocab';
 import BottomTabs from '../components/layout/BottomTabs';
 import TopNav from '../components/layout/TopNav';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import FeedbackDialog from '../features/settings/FeedbackDialog';
 import NotebookPage from '../features/notebook/NotebookPage';
 import PlacementTest from '../features/placement/PlacementTest';
 import PracticePage from '../features/practice/PracticePage';
@@ -48,6 +49,7 @@ function Shell({ username, onLogout }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
   const [pendingSwitch, setPendingSwitch] = useState(null); // { topicId } | { scenarioId } to confirm
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [deleting, setDeleting] = useState(null); // { busy, error } while "delete account?" is open
   const conversation = useConversation();
   const progress = useProgress();
@@ -254,7 +256,13 @@ function Shell({ username, onLogout }) {
           setSettingsOpen(false);
           setDeleting({ busy: false, error: '' });
         }}
+        onFeedback={() => {
+          setSettingsOpen(false);
+          setFeedbackOpen(true);
+        }}
       />
+
+      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
 
       <PlacementTest
         open={testOpen}

@@ -25,6 +25,7 @@ export default function SettingsDrawer({
   voiceInput,
   onLogout,
   onDeleteAccount,
+  onFeedback,
 }) {
   const { t } = useTranslation();
   const available = {
@@ -127,6 +128,16 @@ export default function SettingsDrawer({
           {t('settings.feedback')}
           <small>{feedback}</small>
         </span>
+      </div>
+
+      <div className="set">
+        <span className="set-text">
+          {t('sendFeedback.row')}
+          <small>{t('sendFeedback.rowHint')}</small>
+        </span>
+        <Button variant="ghost" icon="chat" onClick={onFeedback}>
+          {t('sendFeedback.open')}
+        </Button>
       </div>
 
       <h3 className="set-group">{t('settings.accountGroup')}</h3>

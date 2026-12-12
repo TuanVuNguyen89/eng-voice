@@ -15,6 +15,7 @@ export const {
   register,
   login,
   deleteAccount,
+  sendFeedback,
   getConfig,
   getTopics,
   getDrills,

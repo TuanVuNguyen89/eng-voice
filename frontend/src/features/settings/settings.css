@@ -201,3 +201,12 @@
 .danger-link:hover {
   text-decoration: underline;
 }
+
+/* Send feedback */
+.feedback-form {
+  display: grid;
+  gap: 14px;
+}
+.feedback-field textarea {
+  min-height: 120px;
+}
