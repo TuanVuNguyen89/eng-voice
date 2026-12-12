@@ -204,7 +204,11 @@ export interface Api {
     text: string,
     audio?: unknown,
     lang?: ExplainLang,
-  ): Promise<{ user_message: Message; assistant_message: Message; goals_done?: number[] }>;
+  ): Promise<{
+    user_message: Message;
+    assistant_message: Message;
+    goals_done?: number[];
+  }>;
   transcribe(audio: unknown): Promise<{ text: string }>;
 }
 
@@ -212,6 +216,8 @@ export interface Api {
 // A network failure throws a plain error without `status`.
 export interface ApiError extends Error {
   status?: number;
+  /** Set on a 429 from the AI limits: which limit was reached. */
+  limit?: 'minute' | 'day' | 'register';
 }
 
 export function makeToken(username: string, password: string): string;
@@ -219,4 +225,6 @@ export function makeToken(username: string, password: string): string;
 export function createApi<Audio = unknown>(options: {
   origin?: string;
   appendAudio?: (form: FormData, audio: Audio) => void;
+  /** The learner's-language text for a 429 from the AI limits. */
+  limitMessage?: (which: 'minute' | 'day' | 'register') => string;
 }): Api;

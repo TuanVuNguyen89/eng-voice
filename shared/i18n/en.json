@@ -534,5 +534,10 @@
   "update": {
     "title": "Time to update Sao",
     "body": "This version ({{version}}) no longer works with the server. Please install version {{minimum}} or newer from {{store}}."
+  },
+  "limit": {
+    "minute": "You're going a little fast. Take a breath and try again in a minute.",
+    "day": "You've practised a lot today! Sao's AI needs a rest. Come back tomorrow.",
+    "register": "Too many new accounts from this network. Try again later."
   }
 }

@@ -210,7 +210,7 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
       if (!alive.current) return;
       setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, pending: false, failed: true } : x)));
       console.warn('[turn]', e.message); // the learner sees only "not saved, try again"
-      setError({ message: e.message, unsaved: true });
+      setError({ message: e.message, unsaved: !e.limit });
       setPhase('idle');
     }
   }

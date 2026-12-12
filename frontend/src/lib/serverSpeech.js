@@ -125,6 +125,7 @@ async function toText(blob) {
   } catch (e) {
     // A friendly code for the learner (voice.* strings); the server's own words go to the console.
     console.warn('[transcribe]', e.message);
+    if (e.limit) throw new VoiceError('limit', e.message); // already in the learner's language
     const code = !e.status ? 'network' : e.status === 413 ? 'too-long' : 'stt-failed';
     throw new VoiceError(code, STT_MESSAGES[code]);
   }
