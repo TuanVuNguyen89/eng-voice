@@ -14,7 +14,7 @@ export default function ScoredSentence({ words, className = '' }) {
       {words.map((x, i) => (
         <span key={i}>
           {x.ok ? (
-            x.w
+            (x.text ?? x.w)
           ) : (
             <button
               type="button"
@@ -22,10 +22,11 @@ export default function ScoredSentence({ words, className = '' }) {
               title={t('common.listenTo', { text: x.w })}
               onClick={() => speak(x.w, voice)}
             >
-              {x.w}
+              {x.text ?? x.w}
               <span className="sr-only">, {t('common.missed')}</span>
             </button>
-          )}{' '}
+          )}
+          {(x.space ?? true) ? ' ' : ''}
         </span>
       ))}
     </p>
