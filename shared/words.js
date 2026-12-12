@@ -5,7 +5,7 @@ function normWords(s) {
   return s
     .toLowerCase()
     .replace(/[’`]/g, "'")
-    .replace(/[^a-z0-9' ]+/g, " ")
+    .replace(/[^a-z0-9' ]+/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
 }
@@ -14,24 +14,19 @@ function normWords(s) {
 // `space` says whether a space follows. A chunk with no letters ("—") joins the word before it.
 function displayWords(target) {
   const out = [];
-  let pending = "";
+  let pending = '';
   const chunks = target.trim().split(/\s+/).filter(Boolean);
   for (const chunk of chunks) {
-    const starts = [
-      ...chunk.replace(/[’`]/g, "'").matchAll(/[A-Za-z0-9']+/g),
-    ].map((m) => m.index);
+    const starts = [...chunk.replace(/[’`]/g, "'").matchAll(/[A-Za-z0-9']+/g)].map((m) => m.index);
     if (!starts.length) {
       if (out.length) out[out.length - 1].text += ` ${chunk}`;
       else pending += `${chunk} `;
       continue;
     }
     starts.forEach((start, i) => {
-      const text = chunk.slice(
-        i === 0 ? 0 : start,
-        i + 1 < starts.length ? starts[i + 1] : chunk.length,
-      );
+      const text = chunk.slice(i === 0 ? 0 : start, i + 1 < starts.length ? starts[i + 1] : chunk.length);
       out.push({ text: pending + text, space: i + 1 === starts.length });
-      pending = "";
+      pending = '';
     });
   }
   if (out.length) out[out.length - 1].space = false;
@@ -49,10 +44,7 @@ export function compareWords(target, said) {
   const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      dp[i][j] =
-        t[i] === s[j]
-          ? dp[i + 1][j + 1] + 1
-          : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = t[i] === s[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
   const words = [];
@@ -78,6 +70,6 @@ export function compareWords(target, said) {
   return {
     words,
     score: n ? Math.round((100 * okCount) / n) : 0,
-    said: s.join(" "),
+    said: s.join(' '),
   };
 }
