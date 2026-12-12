@@ -487,6 +487,8 @@
     "network": "Voice input needs an internet connection. Check your connection and try again.",
     "language-not-supported": "This browser cannot recognise English speech. Try Chrome or Edge.",
     "unknown": "Microphone problem ({{code}}). Try again, or type instead.",
+    "too-long": "That was a long recording. Say one or two sentences at a time.",
+    "stt-failed": "Sao couldn't make out your words this time. Try again, or type instead.",
     "phone": {
       "not-allowed": "Sao cannot use your microphone. Open Settings, allow the microphone and speech recognition for Sao, then try again.",
       "service-not-allowed": "Speech recognition is turned off on this phone. Turn it on in Settings, or type instead.",

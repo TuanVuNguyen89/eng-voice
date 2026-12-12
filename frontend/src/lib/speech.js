@@ -158,7 +158,7 @@ export function micErrorMessage(code) {
 
 /** A readable sentence for an error from serverSpeech.js (VoiceError) or anything else. */
 export function voiceErrorText(e) {
-  if (e?.code && e.code !== 'transcribe' && e.code !== 'no-speech') return micErrorMessage(e.code);
+  if (e?.code && MIC_ERRORS[e.code]) return MIC_ERRORS[e.code];
   return e?.message || String(e);
 }
 
