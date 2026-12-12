@@ -538,7 +538,8 @@
   "limit": {
     "minute": "You're going a little fast. Take a breath and try again in a minute.",
     "day": "You've practised a lot today! Sao's AI needs a rest. Come back tomorrow.",
-    "register": "Too many new accounts from this network. Try again later."
+    "register": "Too many new accounts from this network. Try again later.",
+    "dayFree": "You've used all of today's free AI practice. Come back tomorrow for more!"
   },
   "sendFeedback": {
     "row": "Feedback",
@@ -564,5 +565,15 @@
     "close": "Close",
     "thanks": "Thank you! Your message reached the Sao team.",
     "failed": "Could not send it. Check your connection and try again."
+  },
+  "plan": {
+    "title": "Your plan",
+    "free": "Free",
+    "premium": "Premium",
+    "used": "{{used}} of {{limit}} AI uses today",
+    "usedNoLimit": "{{used}} AI uses today",
+    "until": "Until {{date}}",
+    "hint": "Each AI reply, correction or explanation uses 1. A sentence spoken through Sao's server uses 2. Resets at midnight.",
+    "loading": "Checking…"
   }
 }

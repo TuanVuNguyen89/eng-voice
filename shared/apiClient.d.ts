@@ -160,6 +160,16 @@ export interface Config {
   min_app_version: string | null;
 }
 
+export type Plan = 'free' | 'premium';
+
+/** GET /api/usage: the learner's plan and today's AI use. */
+export interface Usage {
+  plan: Plan;
+  plan_until: string | null; // ISO time premium ends; null = free, or premium with no end
+  used_today: number;
+  daily_limit: number | null; // null = no limit
+}
+
 export interface Api {
   setToken(value: string | null): void;
   setAuthLostHandler(fn: (() => void) | null): void;
@@ -172,6 +182,7 @@ export interface Api {
   sendFeedback(kind: 'bug' | 'idea' | 'other', message: string, app?: string): Promise<{ ok: true }>;
 
   getConfig(): Promise<Config>;
+  getUsage(): Promise<Usage>;
   getTopics(): Promise<Topic[]>;
   getDrills(): Promise<Drills>;
   getProgress(): Promise<Progress>;
@@ -219,6 +230,8 @@ export interface ApiError extends Error {
   status?: number;
   /** Set on a 429 from the AI limits: which limit was reached. */
   limit?: 'minute' | 'day' | 'register';
+  /** With limit 'day': the plan whose budget ran out. */
+  plan?: Plan;
 }
 
 export function makeToken(username: string, password: string): string;
@@ -227,5 +240,5 @@ export function createApi<Audio = unknown>(options: {
   origin?: string;
   appendAudio?: (form: FormData, audio: Audio) => void;
   /** The learner's-language text for a 429 from the AI limits. */
-  limitMessage?: (which: 'minute' | 'day' | 'register') => string;
+  limitMessage?: (which: 'minute' | 'day' | 'dayFree' | 'register') => string;
 }): Api;
