@@ -80,6 +80,7 @@ function App() {
           <Stack.Screen name="topics" options={{ presentation: 'modal' }} />
           <Stack.Screen name="placement" options={{ presentation: 'modal' }} />
           <Stack.Screen name="voices" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
           <Stack.Screen name="conversation/[id]" />
           <Stack.Screen name="voice-check" options={{ presentation: 'modal' }} />
         </Stack.Protected>
