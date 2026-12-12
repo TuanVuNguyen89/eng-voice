@@ -1,0 +1,14 @@
+{
+  "name": "speak-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser checks of the web app against the local Docker stack and a fake AI server",
+  "scripts": {
+    "fake-ai": "python3 fake-ai/server.py",
+    "test": "node run.mjs",
+    "setup": "playwright-core install chromium"
+  },
+  "devDependencies": {
+    "playwright-core": "1.59.1"
+  }
+}
