@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import limits, placement, srs, storage, vocab
+from . import limits, observability, placement, srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
@@ -31,6 +31,7 @@ SCENARIO_FIELDS = ("id", "name", "icon", "topic_id", "setting", "sao_role", "lea
 ACK = ["Nice!", "Got it.", "Interesting!", "Thanks for sharing."]
 MAX_AUDIO_BYTES = 15 * 1024 * 1024
 
+observability.init()  # before the app, so Sentry hooks into FastAPI (only with SENTRY_DSN)
 app = FastAPI(title="Speak English API")
 
 
@@ -154,6 +155,12 @@ def health():
     return {"ok": True}
 
 
+@app.get("/api/client-config")
+def client_config():
+    """Settings the apps need before anyone logs in: where to send their error reports."""
+    return {"sentry_dsn": observability.WEB_DSN or None, "environment": observability.ENVIRONMENT}
+
+
 @app.post("/api/auth/register", status_code=201)
 def register(body: Credentials, request: Request, db: DBSession = Depends(get_db)):
     username = body.username.strip()
@@ -200,6 +207,7 @@ def transcribe_audio(
     try:
         text = transcribe(data, audio.filename or "speech.webm", audio.content_type or "audio/webm")
     except STTError as exc:
+        observability.report("transcribe", exc)
         raise HTTPException(502, str(exc)) from exc
     return {"text": text}
 
@@ -301,7 +309,7 @@ def try_explain_vi(db: DBSession, user: User, v: VocabItem) -> None:
     try:
         v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
     except LLMError as exc:
-        print(f"[vocab] {exc}", flush=True)
+        observability.report("vocab", exc)
 
 
 @app.get("/api/vocab")
@@ -377,6 +385,7 @@ def explain_vocab(item_id: uuid.UUID, user: User = Depends(current_user), db: DB
     try:
         v.vi = explain_vi(v.kind, v.text, v.prompt, v.note)
     except LLMError as exc:
+        observability.report("ai", exc)
         raise HTTPException(502, str(exc)) from exc
     db.commit()
     return vocab_out(v)
@@ -443,7 +452,7 @@ def take_placement(body: PlacementIn, user: User = Depends(current_user), db: DB
         try:
             rating, ai = placement.normalize(rate_placement(reads, answers, body.lang), rough), True
         except LLMError as exc:
-            print(f"[placement] {exc}", flush=True)
+            observability.report("placement", exc)
     out = {
         **placement.build(rating, ai, body.lang),
         "reads": [{"id": r["id"], "score": r["score"]} for r in reads],
@@ -601,7 +610,7 @@ def session_review(
         try:
             note = normalize_note(review_note(transcript, display_name(s), lang))
         except LLMError as exc:
-            print(f"[review] {exc}", flush=True)
+            observability.report("review", exc)
             keep = False  # the counted part still helps; try the AI again next time
     out = build_review(stats, note, lang)
     if keep:
@@ -692,6 +701,7 @@ def add_turn(
             else:
                 out = {"reply": offline_reply(topic, turn_index), "feedback": None}
     except LLMError as exc:
+        observability.report("ai", exc)
         raise HTTPException(502, str(exc)) from exc
 
     assistant_msg = Message(session_id=s.id, role="assistant", text=out["reply"])
