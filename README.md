@@ -257,6 +257,7 @@ eng-voice/
 │   ├── tests/                 # pytest: phần không cần database (AI giả, không gọi mạng)
 │   └── scripts/
 │       └── build_topics.py    # sinh lại topics.json từ samples_src.py
+├── e2e/                       # kiểm thử end-to-end bản web: script Playwright + AI giả (fake-ai/)
 ├── frontend/
 │   ├── src/
 │   │   ├── main.jsx           # nạp CSS chung, giao diện sáng/tối, ngôn ngữ, rồi vẽ App
@@ -400,7 +401,13 @@ cd mobile && npm test                # lớp speech, lịch nhắc của app mob
 npm run check:i18n                   # (trong frontend/ hoặc mobile/) bản dịch en và vi đủ key
 ```
 
-Trước khi mở PR, kiểm tra thêm bằng tay:
+Kiểm thử end-to-end bản web (trình duyệt thật, micro giả, AI giả; chạy trên stack Docker local, chưa chạy trên CI). Cách chạy xem [e2e/README.md](e2e/README.md):
+
+```bash
+cd e2e && npm test                   # đăng nhập, Talk, Practice, Notebook, Progress, Settings, mất kết nối
+```
+
+Trước khi mở PR, kiểm tra thêm bằng tay những gì e2e không thay được (giọng đọc và micro thật):
 
 ```bash
 curl http://localhost:8080/api/health    # {"ok":true}
