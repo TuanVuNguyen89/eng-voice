@@ -48,6 +48,10 @@ services:
       AI_PER_MINUTE: ${AI_PER_MINUTE:-30}
       AI_PER_DAY: ${AI_PER_DAY:-300}
       REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-60}
+      # Error reports (optional): Sentry DSNs for the backend and for the web app.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
 
   frontend:
     image: ${IMAGE_NAMESPACE:?set IMAGE_NAMESPACE in .env}/eng-voice-frontend:${IMAGE_TAG:-latest}

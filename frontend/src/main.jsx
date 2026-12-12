@@ -9,6 +9,7 @@ import './components/learning/learning.css';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import { initI18n } from './i18n';
+import { startErrorReports } from './lib/errorReports';
 import { loadPrefs } from './lib/storage';
 import { applyTheme } from './lib/theme';
 
@@ -16,6 +17,7 @@ import { applyTheme } from './lib/theme';
 const prefs = loadPrefs();
 applyTheme(prefs.theme);
 initI18n(prefs.uiLang);
+startErrorReports();
 
 // No StrictMode: it double-runs effects in development, which would speak the opening line twice.
 createRoot(document.getElementById('root')).render(<App />);

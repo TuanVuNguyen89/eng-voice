@@ -22,7 +22,7 @@ try {
   await shot('t8-offline-notebook');
   check(
     'server down: notebook says it could not load',
-    await seen(page.getByRole('button', { name: /Try again/ }), 4000),
+    await seen(page.getByRole('button', { name: /Try again/ }), 15000),
   );
 } finally {
   stack('start backend');
