@@ -73,7 +73,9 @@ export default function Conversation({
   const lastReply = [...messages].reverse().find((m) => m.role === 'assistant');
   const [badgeKey, dot] = BADGE[phase];
   const status = error
-    ? `${voiceErrorText(t, error)}${error.unsaved ? ` ${t('talk.unsaved')}` : ''}`
+    ? error.unsaved
+      ? t('talk.unsaved')
+      : voiceErrorText(t, error)
     : t(`talk.status.${phase}`);
 
   return (

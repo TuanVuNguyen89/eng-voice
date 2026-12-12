@@ -1,5 +1,6 @@
 // A sentence after a reading, word by word: words Sao heard stay as they are, missed words turn red
 // with an underline and say themselves when tapped. `words` comes from compareWords().
+import type { ScoredWord } from '@shared/words';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 import { useSay } from '@/hooks/useSay';
@@ -10,7 +11,7 @@ export default function ScoredSentence({
   size = 26,
   center = true,
 }: {
-  words: { w: string; ok: boolean }[];
+  words: ScoredWord[];
   size?: number;
   center?: boolean;
 }) {
@@ -31,7 +32,7 @@ export default function ScoredSentence({
       {words.map((x, i) => (
         <Text key={i}>
           {x.ok ? (
-            x.w
+            x.text
           ) : (
             <Text
               onPress={() => say(x.w)}
@@ -39,10 +40,10 @@ export default function ScoredSentence({
               accessibilityLabel={`${x.w}, ${t('common.missed')}`}
               style={{ color: colors.red, textDecorationLine: 'underline', textDecorationColor: colors.red }}
             >
-              {x.w}
+              {x.text}
             </Text>
           )}
-          {i < words.length - 1 ? ' ' : ''}
+          {x.space ? ' ' : ''}
         </Text>
       ))}
     </Text>

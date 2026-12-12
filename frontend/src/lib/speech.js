@@ -4,11 +4,27 @@ import { chooseVoiceInput } from '@shared/voiceInput';
 import { canRecord } from './recording';
 import { recordOnce, VoiceError } from './serverSpeech';
 
+// Apple's sound-effect voices (Bubbles, Zarvox...) and its old Eloquence and MacinTalk voices
+// (Grandma, Rocko, Fred...): fun, but no model for learners. Safari names them by voiceURI,
+// Chrome only by name (sometimes with the language after it in brackets).
+const NOVELTY_URI = /^com\.apple\.(speech\.synthesis\.voice|eloquence)\./;
+const NOVELTY_NAMES = new Set(
+  (
+    'Albert,Bad News,Bahh,Bells,Boing,Bubbles,Cellos,Good News,Jester,Organ,Superstar,Trinoids,' +
+    'Whisper,Wobble,Zarvox,Fred,Junior,Kathy,Ralph,Eddy,Flo,Grandma,Grandpa,Reed,Rocko,Sandy,Shelley'
+  ).split(','),
+);
+
+export function isNoveltyVoice(v) {
+  if (NOVELTY_URI.test(v.voiceURI || '')) return true;
+  return v.localService !== false && NOVELTY_NAMES.has(v.name.replace(/\s*\(.*\)\s*$/, ''));
+}
+
 export function englishVoices() {
   if (!('speechSynthesis' in window)) return [];
   return speechSynthesis
     .getVoices()
-    .filter((v) => /^en/i.test(v.lang))
+    .filter((v) => /^en/i.test(v.lang) && !isNoveltyVoice(v))
     .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
 }
 
@@ -158,7 +174,7 @@ export function micErrorMessage(code) {
 
 /** A readable sentence for an error from serverSpeech.js (VoiceError) or anything else. */
 export function voiceErrorText(e) {
-  if (e?.code && e.code !== 'transcribe' && e.code !== 'no-speech') return micErrorMessage(e.code);
+  if (e?.code && MIC_ERRORS[e.code]) return MIC_ERRORS[e.code];
   return e?.message || String(e);
 }
 

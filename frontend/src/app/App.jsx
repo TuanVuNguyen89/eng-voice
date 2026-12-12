@@ -30,9 +30,14 @@ export default function App() {
     setToken(saved.token);
     login()
       .then((me) => setAuth({ username: me.username, token: saved.token }))
-      .catch(() => {
-        setToken(null);
-        saveAuth(null);
+      .catch((e) => {
+        if (e.status === 401) {
+          setToken(null);
+          saveAuth(null);
+        } else {
+          // Offline, or the server restarting: keep the saved login; screens show their own load errors.
+          setAuth(saved);
+        }
       })
       .finally(() => setChecking(false));
   }, []);

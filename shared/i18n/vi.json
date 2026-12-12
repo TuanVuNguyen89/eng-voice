@@ -380,6 +380,7 @@
     "voiceGroup": "Giọng của Sao",
     "voice": "Giọng đọc",
     "defaultVoice": "Mặc định của trình duyệt",
+    "online": "Trực tuyến",
     "speed": "Tốc độ",
     "handsFree": "Rảnh tay",
     "handsFreeHint": "Tự nghe tiếp sau khi Sao nói xong",
@@ -459,6 +460,8 @@
     "network": "Nhận giọng nói cần mạng. Kiểm tra kết nối rồi thử lại.",
     "language-not-supported": "Trình duyệt này không nhận được tiếng Anh. Thử Chrome hoặc Edge.",
     "unknown": "Micro gặp lỗi ({{code}}). Thử lại, hoặc gõ chữ.",
+    "too-long": "Đoạn ghi âm hơi dài. Mỗi lần bạn nói một hoặc hai câu thôi nhé.",
+    "stt-failed": "Lần này Sao chưa nghe rõ. Bạn thử nói lại, hoặc gõ chữ nhé.",
     "phone": {
       "not-allowed": "Sao chưa được dùng micro. Mở Cài đặt, cho phép Sao dùng micro và nhận dạng giọng nói, rồi thử lại.",
       "service-not-allowed": "Nhận dạng giọng nói đang tắt trên máy. Bật nó trong Cài đặt, hoặc gõ chữ thay vì nói.",

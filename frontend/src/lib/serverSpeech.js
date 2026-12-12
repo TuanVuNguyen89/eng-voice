@@ -112,12 +112,21 @@ function createRecording({ silenceMs, maxMs, noSpeechMs, onStream }) {
   };
 }
 
+const STT_MESSAGES = {
+  network: 'Voice input needs an internet connection. Check your connection and try again.',
+  'too-long': 'That was a long recording. Say one or two sentences at a time.',
+  'stt-failed': "Sao couldn't make out your words this time. Try again, or type instead.",
+};
+
 async function toText(blob) {
   try {
     const { text } = await transcribe(blob);
     return text.trim();
   } catch (e) {
-    throw new VoiceError('transcribe', `Could not turn your voice into text: ${e.message}`);
+    // A friendly code for the learner (voice.* strings); the server's own words go to the console.
+    console.warn('[transcribe]', e.message);
+    const code = !e.status ? 'network' : e.status === 413 ? 'too-long' : 'stt-failed';
+    throw new VoiceError(code, STT_MESSAGES[code]);
   }
 }
 

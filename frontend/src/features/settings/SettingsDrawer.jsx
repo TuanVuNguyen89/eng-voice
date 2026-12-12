@@ -6,6 +6,7 @@ import Toggle from '../../components/ui/Toggle';
 import { LANGUAGES, resolveLanguage } from '../../i18n';
 import { canRecord } from '../../lib/recording';
 import { hasRecognition } from '../../lib/speech';
+import VoicePicker from './VoicePicker';
 import './settings.css';
 
 /**
@@ -37,21 +38,12 @@ export default function SettingsDrawer({
   return (
     <Modal open={open} onClose={onClose} title={t('settings.title')} variant="drawer">
       <h3 className="set-group">{t('settings.voiceGroup')}</h3>
-      <label className="set">
-        <span className="set-text">{t('settings.voice')}</span>
-        <select
-          className="input set-select"
-          value={prefs.voiceName}
-          onChange={(e) => update({ voiceName: e.target.value })}
-        >
-          <option value="">{t('settings.defaultVoice')}</option>
-          {voices.map((v) => (
-            <option key={v.name} value={v.name}>
-              {v.name} ({v.lang})
-            </option>
-          ))}
-        </select>
-      </label>
+      <VoicePicker
+        voices={voices}
+        value={prefs.voiceName}
+        rate={prefs.rate}
+        onChange={(voiceName) => update({ voiceName })}
+      />
       <label className="set">
         <span className="set-text">
           {t('settings.speed')}
