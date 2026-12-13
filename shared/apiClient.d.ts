@@ -160,6 +160,12 @@ export interface Config {
   min_app_version: string | null;
 }
 
+/** register / signIn: the token to send from now on (setToken) and to save. */
+export interface SignedIn {
+  username: string;
+  token: string;
+}
+
 export type Plan = 'free' | 'premium';
 
 /** GET /api/usage: the learner's plan and today's AI use. */
@@ -176,8 +182,11 @@ export interface Api {
   authHeaders(extra?: Record<string, string>): Record<string, string>;
   absoluteUrl(path: string): string;
 
-  register(username: string, password: string): Promise<{ username: string }>;
-  login(): Promise<{ username: string }>;
+  register(username: string, password: string, device?: string): Promise<SignedIn>;
+  signIn(username: string, password: string, device?: string): Promise<SignedIn>;
+  upgradeSession(device?: string): Promise<SignedIn>;
+  me(): Promise<{ username: string }>;
+  logout(): Promise<null>;
   deleteAccount(): Promise<null>;
   sendFeedback(kind: 'bug' | 'idea' | 'other', message: string, app?: string): Promise<{ ok: true }>;
 
