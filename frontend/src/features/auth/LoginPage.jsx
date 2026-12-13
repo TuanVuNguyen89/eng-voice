@@ -6,7 +6,8 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Segmented from '../../components/ui/Segmented';
 import { LANGUAGES, setLanguage } from '../../i18n';
-import { login, makeToken, register, setToken } from '../../lib/api';
+import { register, setToken, signIn } from '../../lib/api';
+import { deviceLabel } from '../../lib/device';
 import { loadPrefs, loadRemember, savePrefs, saveRemember } from '../../lib/storage';
 import './auth.css';
 
@@ -34,12 +35,13 @@ export default function LoginPage({ onAuthed }) {
     setBusy(true);
     try {
       setToken(null);
-      if (mode === 'register') await register(name, password);
-      const token = makeToken(name, password);
-      setToken(token);
-      const me = await login(); // checks the credentials on the server
+      const s =
+        mode === 'register'
+          ? await register(name, password, deviceLabel())
+          : await signIn(name, password, deviceLabel());
+      setToken(s.token);
       saveRemember(remember);
-      onAuthed({ username: me.username, token }, remember);
+      onAuthed({ username: s.username, token: s.token }, remember);
     } catch (err) {
       setToken(null);
       setError(err.message);

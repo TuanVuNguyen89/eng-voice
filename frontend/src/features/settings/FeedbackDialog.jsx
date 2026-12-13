@@ -4,6 +4,7 @@ import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Segmented from '../../components/ui/Segmented';
 import { sendFeedback } from '../../lib/api';
+import { deviceLabel } from '../../lib/device';
 
 const KINDS = ['bug', 'idea', 'other'];
 
@@ -27,11 +28,7 @@ export default function FeedbackDialog({ open, onClose }) {
     if (!message.trim() || state.busy) return;
     setState({ busy: true, sent: false, error: '' });
     try {
-      await sendFeedback(
-        kind,
-        message.trim(),
-        `web ${navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/)?.[0] || ''}`.trim(),
-      );
+      await sendFeedback(kind, message.trim(), deviceLabel());
       setState({ busy: false, sent: true, error: '' });
     } catch (err) {
       setState({ busy: false, sent: false, error: err.limit ? err.message : t('sendFeedback.failed') });

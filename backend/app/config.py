@@ -17,6 +17,9 @@ class Settings:
     minio_bucket: str = os.getenv("MINIO_BUCKET", "speak-audio")
     # Oldest mobile app version still allowed to talk to this server, e.g. "1.2.0". Empty: any version.
     min_app_version: str = os.getenv("MIN_APP_VERSION", "").strip()
+    # The old login (the password itself, in a Basic header, on every request). On while apps
+    # move their saved logins to session tokens; set to false once they all have (see auth.py).
+    allow_basic_auth: bool = os.getenv("ALLOW_BASIC_AUTH", "true").lower() != "false"
 
 
 settings = Settings()

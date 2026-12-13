@@ -60,6 +60,9 @@ def init_db(retries: int = 30, delay: float = 2.0) -> None:
                     )
                 )
                 conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_until timestamptz"))
+            # Signed-in devices that have not been used for too long.
+            with engine.begin() as conn:
+                conn.execute(text("DELETE FROM auth_sessions WHERE expires_at < now()"))
             return
         except Exception as exc:  # noqa: BLE001
             if attempt == retries:

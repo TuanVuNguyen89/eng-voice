@@ -20,7 +20,7 @@ const fd = new FormData();
 fd.append('text', `I like ${SECRET} very much`);
 await fetch(`${APP}/api/sessions/${s.id}/turns`, {
   method: 'POST',
-  headers: { Authorization: `Basic ${user.token}` },
+  headers: { Authorization: `Bearer ${user.token}` },
   body: fd,
 });
 await fake({ fail_review: true });

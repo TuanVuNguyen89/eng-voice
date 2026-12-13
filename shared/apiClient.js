@@ -3,7 +3,12 @@
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
-// Basic auth token = base64("username:password"), UTF-8 safe (btoa alone fails on non-Latin characters).
+// Session tokens (from register / signIn) start with this. Anything else saved as a login is the
+// old Basic token, base64("username:password"), which upgradeSession() swaps for a session token.
+export const isSessionToken = (token) => typeof token === 'string' && token.startsWith('sao_');
+
+// The old Basic token, UTF-8 safe (btoa alone fails on non-Latin characters). Only for tests and
+// for reading logins saved before session tokens.
 export function makeToken(username, password) {
   const bytes = new TextEncoder().encode(`${username}:${password}`);
   let binary = '';
@@ -27,7 +32,10 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
   let token = null; // kept in memory; each app decides where to save it
   let onAuthLost = null;
 
-  const authHeaders = (extra = {}) => (token ? { ...extra, Authorization: `Basic ${token}` } : { ...extra });
+  const authHeaders = (extra = {}) =>
+    token
+      ? { ...extra, Authorization: `${isSessionToken(token) ? 'Bearer' : 'Basic'} ${token}` }
+      : { ...extra };
 
   async function request(path, options = {}) {
     const res = await fetch(`${origin}/api${path}`, {
@@ -72,8 +80,22 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
     // audio_url and other server paths start with /api/: this makes them absolute where needed.
     absoluteUrl: (path) => `${origin}${path}`,
 
-    register: (username, password) => postJson('/auth/register', { username, password }),
-    login: () => request('/auth/login', { method: 'POST' }),
+    // Both return { username, token }: keep the token (setToken, and save it to stay signed in).
+    // device: where the learner signs in, e.g. 'web Chrome/147' or 'ios 0.2.0'.
+    register: (username, password, device = '') => postJson('/auth/register', { username, password, device }),
+    signIn: (username, password, device = '') => postJson('/auth/session', { username, password, device }),
+    // Swaps the old Basic token set with setToken() for a session token: { username, token }.
+    upgradeSession: (device = '') => postJson('/auth/session', { device }),
+    // Who the token belongs to; 401 when it no longer works.
+    me: () => request('/auth/me'),
+    // Ends this device's session on the server.
+    logout: () => request('/auth/logout', { method: 'POST' }),
+    // A new password: every other device is signed out, this one stays. { ended }.
+    changePassword: (currentPassword, newPassword) =>
+      postJson('/auth/password', { current_password: currentPassword, new_password: newPassword }),
+    // The devices signed in to this account (current: this one), most recently used first.
+    getDevices: () => request('/auth/sessions'),
+    logoutOthers: () => request('/auth/logout-others', { method: 'POST' }),
     // Deletes the signed-in account, its conversations and recordings. Cannot be undone.
     deleteAccount: () => request('/account', { method: 'DELETE' }),
     // kind: 'bug' | 'idea' | 'other'; app: where it came from, e.g. 'web Chrome/131' or 'ios 0.2.0'.

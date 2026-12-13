@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import exists, func, select
@@ -13,12 +13,21 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import limits, observability, placement, srs, storage, vocab
+from . import auth, limits, observability, placement, srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat, explain_vi, placement as rate_placement, review_note, roleplay
-from .models import Feedback, MasteredSentence, Message, PlacementResult, Session, User, VocabItem
+from .models import (
+    AuthSession,
+    Feedback,
+    MasteredSentence,
+    Message,
+    PlacementResult,
+    Session,
+    User,
+    VocabItem,
+)
 from .progress import average, summarize, turn_score
 from .review import build as build_review, collect as collect_review, normalize_note
 from .stt import STTError, transcribe
@@ -41,9 +50,20 @@ def on_startup() -> None:
     storage.ensure_bucket()
 
 
+Device = Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)]
+
+
 class Credentials(BaseModel):
     username: str
     password: str
+    device: Device = ""  # where the learner signs in, e.g. "web Chrome/147" or "ios 0.2.0"
+
+
+class SignIn(BaseModel):
+    # Without username and password: swaps the Basic login in the Authorization header for a token.
+    username: str | None = None
+    password: str | None = None
+    device: Device = ""
 
 
 class CreateSession(BaseModel):
@@ -168,17 +188,98 @@ def register(body: Credentials, request: Request, db: DBSession = Depends(get_db
     if db.scalar(select(User).where(User.username == username)):
         raise HTTPException(409, "That username is already taken")
     limits.check_register(request)
-    db.add(User(username=username, password_hash=hash_password(body.password)))
+    user = User(username=username, password_hash=hash_password(body.password))
+    db.add(user)
     db.commit()
-    return {"username": username}
+    return {"username": username, "token": auth.new_session(db, user, body.device)}
 
 
-# ----- protected: every route below needs a valid Basic Authorization header -----
+@app.post("/api/auth/session", status_code=201)
+def sign_in(
+    request: Request,
+    body: SignIn | None = None,
+    authorization: str | None = Header(default=None),
+    db: DBSession = Depends(get_db),
+):
+    """Signs a device in and returns its session token (send it as "Authorization: Bearer ...")."""
+    if body and body.username is not None and body.password is not None:
+        user = auth.check_password(request, db, body.username.strip(), body.password)
+    else:
+        # An app moving its saved Basic login to a token.
+        creds = auth.parse_basic(authorization)
+        if not creds or not settings.allow_basic_auth:
+            raise HTTPException(401, "Please log in")
+        user = auth.check_password(request, db, *creds)
+    return {"username": user.username, "token": auth.new_session(db, user, body.device if body else "")}
+
+
+# ----- protected: every route below needs a session token (or, for now, a Basic login) -----
+
+
+@app.get("/api/auth/me")
+def me(user: User = Depends(current_user)):
+    return {"username": user.username}
 
 
 @app.post("/api/auth/login")
 def login(user: User = Depends(current_user)):
+    """What apps before session tokens called to check a saved login; same as GET /api/auth/me."""
     return {"username": user.username}
+
+
+@app.post("/api/auth/logout", status_code=204)
+def logout(request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Signs this device out: its token stops working at once."""
+    s = request.state.auth_session
+    if s is not None:
+        db.delete(s)
+        db.commit()
+
+
+class NewPassword(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@app.post("/api/auth/password")
+def change_password(
+    body: NewPassword, request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
+    """A new password: every other device is signed out; this one stays signed in."""
+    auth.check_password(request, db, user.username, body.current_password)  # wrong tries count
+    auth.validate_password(body.new_password)
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    forget_user(user.id)  # old Basic logins stop working
+    current = request.state.auth_session
+    return {"ended": auth.end_sessions(db, user, keep=current.id if current else None)}
+
+
+@app.get("/api/auth/sessions")
+def list_devices(request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The devices signed in to this account, most recently used first."""
+    current = request.state.auth_session
+    rows = db.scalars(
+        select(AuthSession).where(AuthSession.user_id == user.id).order_by(AuthSession.last_used_at.desc())
+    ).all()
+    return [
+        {
+            "id": str(s.id),
+            "device": s.device,
+            "created_at": s.created_at.isoformat(),
+            "last_used_at": s.last_used_at.isoformat(),
+            "current": current is not None and s.id == current.id,
+        }
+        for s in rows
+        if s.expires_at > dt.datetime.now(dt.UTC)
+    ]
+
+
+@app.post("/api/auth/logout-others")
+def logout_others(request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Signs every other device out (a lost phone, a shared school computer)."""
+    current = request.state.auth_session
+    return {"ended": auth.end_sessions(db, user, keep=current.id if current else None)}
 
 
 @app.get("/api/usage")

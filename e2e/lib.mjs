@@ -92,13 +92,14 @@ export async function register(prefix = 'e2e') {
     body: JSON.stringify({ username, password }),
   });
   if (!r.ok) throw new Error(`register ${r.status} ${await r.text()}`);
-  return { username, password, token: Buffer.from(`${username}:${password}`).toString('base64') };
+  const { token } = await r.json(); // a session token, "sao_…"
+  return { username, password, token, basic: Buffer.from(`${username}:${password}`).toString('base64') };
 }
 export async function api(user, path, init = {}) {
   const r = await fetch(`${APP}/api${path}`, {
     ...init,
     headers: {
-      Authorization: `Basic ${user.token}`,
+      Authorization: user.token.startsWith('sao_') ? `Bearer ${user.token}` : `Basic ${user.token}`,
       'Content-Type': 'application/json',
       ...(init.headers || {}),
     },

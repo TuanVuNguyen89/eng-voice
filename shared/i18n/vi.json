@@ -510,7 +510,8 @@
     "minute": "Bạn đang hơi nhanh đó. Nghỉ một chút rồi thử lại sau một phút nhé.",
     "day": "Hôm nay bạn luyện nhiều lắm rồi! AI của Sao cần nghỉ ngơi. Mai quay lại nhé.",
     "register": "Mạng này đã tạo quá nhiều tài khoản mới. Thử lại sau nhé.",
-    "dayFree": "Bạn đã dùng hết lượt luyện AI miễn phí hôm nay rồi! Mai quay lại luyện tiếp nhé."
+    "dayFree": "Bạn đã dùng hết lượt luyện AI miễn phí hôm nay rồi! Mai quay lại luyện tiếp nhé.",
+    "login": "Bạn nhập sai mật khẩu nhiều lần quá. Đợi 15 phút rồi thử lại nhé."
   },
   "sendFeedback": {
     "row": "Góp ý",
@@ -546,5 +547,37 @@
     "until": "Đến {{date}}",
     "hint": "Mỗi câu trả lời, nhận xét hay giải thích của AI tốn 1 lượt. Câu nói nhận giọng qua máy chủ Sao tốn 2 lượt. Làm mới lúc nửa đêm.",
     "loading": "Đang kiểm tra…"
+  },
+  "account": {
+    "password": "Mật khẩu",
+    "passwordHint": "Đổi ngay nếu có người khác có thể biết.",
+    "change": "Đổi",
+    "changeTitle": "Đổi mật khẩu",
+    "current": "Mật khẩu hiện tại",
+    "new": "Mật khẩu mới",
+    "confirm": "Nhập lại mật khẩu mới",
+    "mismatch": "Hai mật khẩu mới chưa giống nhau.",
+    "short": "Mật khẩu mới cần ít nhất 6 ký tự.",
+    "same": "Mật khẩu mới đang trùng với mật khẩu hiện tại.",
+    "wrongCurrent": "Mật khẩu hiện tại chưa đúng.",
+    "save": "Đổi mật khẩu",
+    "saving": "Đang đổi…",
+    "cancel": "Huỷ",
+    "close": "Đóng",
+    "changed": "Đã đổi mật khẩu.",
+    "changedOthers_one": "Đã đăng xuất {{count}} thiết bị khác.",
+    "changedOthers_other": "Đã đăng xuất {{count}} thiết bị khác.",
+    "failed": "Chưa đổi được. Kiểm tra kết nối rồi thử lại nhé.",
+    "devices": "Thiết bị đang đăng nhập",
+    "devicesOnlyThis": "Chỉ có thiết bị này.",
+    "devicesOthers_one": "Thiết bị này và {{count}} thiết bị khác.",
+    "devicesOthers_other": "Thiết bị này và {{count}} thiết bị khác.",
+    "devicesLoading": "Đang kiểm tra…",
+    "logoutOthers": "Đăng xuất thiết bị khác",
+    "loggedOutOthers_one": "Đã đăng xuất {{count}} thiết bị.",
+    "loggedOutOthers_other": "Đã đăng xuất {{count}} thiết bị.",
+    "thisDevice": "Thiết bị này",
+    "unknownDevice": "Một thiết bị",
+    "lastUsed": "Dùng lần cuối {{when}}"
   }
 }

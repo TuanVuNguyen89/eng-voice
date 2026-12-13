@@ -75,7 +75,7 @@ for (const lang of ['en', 'vi']) {
     fd.append('text', `Sentence number ${i}`);
     const r = await fetch(`http://localhost:8080/api/sessions/${s.id}/turns`, {
       method: 'POST',
-      headers: { Authorization: `Basic ${user.token}` },
+      headers: { Authorization: `Bearer ${user.token}` },
       body: fd,
     });
     statuses.push(r.status);
@@ -100,7 +100,7 @@ for (const lang of ['en', 'vi']) {
     fd.append('text', 'I like football');
     return fetch(`http://localhost:8080/api/sessions/${s.id}/turns`, {
       method: 'POST',
-      headers: { Authorization: `Basic ${user.token}` },
+      headers: { Authorization: `Bearer ${user.token}` },
       body: fd,
     });
   };

@@ -128,7 +128,7 @@ const fd = new FormData();
 fd.append('text', 'I goes to school every day');
 await fetch(`http://localhost:8080/api/sessions/${sess.id}/turns`, {
   method: 'POST',
-  headers: { Authorization: `Basic ${user.token}` },
+  headers: { Authorization: `Bearer ${user.token}` },
   body: fd,
 });
 await page.getByRole('tab', { name: 'Sentences' }).click();

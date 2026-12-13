@@ -130,3 +130,18 @@ class Feedback(Base):
     message: Mapped[str] = mapped_column(Text)
     app: Mapped[str] = mapped_column(String(64), default="")  # "web" or "ios 0.2.0", for bugs
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class AuthSession(Base):
+    """One signed-in device. The app holds the token; only its SHA-256 is stored here, so a leaked
+    database does not let anyone sign in. Deleting the row signs that device out."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    device: Mapped[str] = mapped_column(String(64), default="")  # "web Chrome/147", "ios 0.2.0"
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_used_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))

@@ -539,10 +539,11 @@
     "minute": "You're going a little fast. Take a breath and try again in a minute.",
     "day": "You've practised a lot today! Sao's AI needs a rest. Come back tomorrow.",
     "register": "Too many new accounts from this network. Try again later.",
-    "dayFree": "You've used all of today's free AI practice. Come back tomorrow for more!"
+    "dayFree": "You've used all of today's free AI practice. Come back tomorrow for more!",
+    "login": "Too many wrong passwords. Wait 15 minutes and try again."
   },
   "sendFeedback": {
-    "row": "Feedback",
+    "row": "Send feedback",
     "rowHint": "Found a bug or have an idea? Tell us.",
     "open": "Send",
     "title": "Send feedback",
@@ -575,5 +576,37 @@
     "until": "Until {{date}}",
     "hint": "Each AI reply, correction or explanation uses 1. A sentence spoken through Sao's server uses 2. Resets at midnight.",
     "loading": "Checking…"
+  },
+  "account": {
+    "password": "Password",
+    "passwordHint": "Change it if someone else might know it.",
+    "change": "Change",
+    "changeTitle": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "New password again",
+    "mismatch": "The two new passwords are not the same.",
+    "short": "The new password needs at least 6 characters.",
+    "same": "The new password is the same as the current one.",
+    "wrongCurrent": "The current password is not right.",
+    "save": "Change password",
+    "saving": "Changing…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "changed": "Your password is changed.",
+    "changedOthers_one": "{{count}} other device was signed out.",
+    "changedOthers_other": "{{count}} other devices were signed out.",
+    "failed": "Could not change it. Check your connection and try again.",
+    "devices": "Signed-in devices",
+    "devicesOnlyThis": "Only this device.",
+    "devicesOthers_one": "This device and {{count}} other.",
+    "devicesOthers_other": "This device and {{count}} others.",
+    "devicesLoading": "Checking…",
+    "logoutOthers": "Sign out others",
+    "loggedOutOthers_one": "Signed out {{count}} device.",
+    "loggedOutOthers_other": "Signed out {{count}} devices.",
+    "thisDevice": "This device",
+    "unknownDevice": "A device",
+    "lastUsed": "Last used {{when}}"
   }
 }

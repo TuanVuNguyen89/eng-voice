@@ -232,6 +232,7 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `AI_PER_MINUTE` | Số lượt gọi AI tối đa mỗi người mỗi phút (chống spam). `0` = không giới hạn | `30` |
 | `AI_PER_DAY_FREE` | Số lượt gọi AI tối đa mỗi ngày của gói **Miễn phí**, tính theo giờ Việt Nam. Mỗi câu nói nhận giọng qua máy chủ tốn 2 lượt (nhận giọng + trả lời). `0` = không giới hạn | `60` |
 | `AI_PER_DAY_PREMIUM` | Như trên, cho gói **Premium** (tên cũ: `AI_PER_DAY`) | `300` |
+| `ALLOW_BASIC_AUTH` | Còn nhận cách đăng nhập cũ (mật khẩu gửi kèm mọi request) hay không. Để `true` trong lúc app trên các máy tự đổi login đã lưu sang session token; đặt `false` khi đã chuyển xong | `true` |
 | `REGISTER_PER_HOUR` | Số tài khoản mới tối đa mỗi giờ từ một IP (cả lớp dùng chung WiFi trường là chung một IP). `0` = không giới hạn | `60` |
 | `SENTRY_DSN` | DSN Sentry của backend, để nhận báo cáo lỗi. Bỏ trống = tắt | *(trống)* |
 | `SENTRY_DSN_WEB` | DSN Sentry của bản web (một project riêng trên Sentry). Bỏ trống = tắt | *(trống)* |
@@ -247,7 +248,7 @@ eng-voice/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            # toàn bộ API endpoint
-│   │   ├── auth.py            # đăng ký, đăng nhập HTTP Basic, băm PBKDF2
+│   │   ├── auth.py            # đăng nhập bằng session token (hết hạn sau 60 ngày không dùng), băm PBKDF2, giới hạn nhập sai mật khẩu
 │   │   ├── config.py          # đọc biến môi trường
 │   │   ├── llm.py             # prompt và gọi model: chấm lỗi, viết tổng kết
 │   │   ├── stt.py             # gửi file ghi âm tới /audio/transcriptions

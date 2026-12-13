@@ -44,6 +44,9 @@ export function loadAuth() {
   return read(KEYS.auth, null) || read(KEYS.auth, null, sessionStorage);
 }
 
+// True when the saved login is kept across visits (it was saved with "Remember me").
+export const authRemembered = () => read(KEYS.auth, null) !== null;
+
 export function saveAuth(auth, remember = false) {
   write(KEYS.auth, null);
   write(KEYS.auth, null, sessionStorage);

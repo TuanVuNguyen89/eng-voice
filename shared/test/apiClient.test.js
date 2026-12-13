@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { createApi, makeToken } from '../apiClient.js';
+import { createApi, isSessionToken, makeToken } from '../apiClient.js';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -41,6 +41,33 @@ test('requests go to origin + /api with the Basic auth header once a token is se
   assert.equal(calls[1].init.headers.Authorization, 'Basic abc');
 });
 
+test('a session token goes as Bearer; an old saved login as Basic', async () => {
+  const calls = fakeFetch(200, []);
+  const api = createApi({});
+  api.setToken('sao_xyz');
+  await api.getTopics();
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer sao_xyz');
+  assert.equal(isSessionToken('sao_xyz'), true);
+  assert.equal(isSessionToken(makeToken('a', 'b')), false);
+  assert.equal(isSessionToken(undefined), false);
+});
+
+test('signIn sends the credentials and the device; upgradeSession only the device', async () => {
+  const calls = fakeFetch(201, { username: 'ana', token: 'sao_1' });
+  const api = createApi({});
+  assert.deepEqual(await api.signIn('ana', 'pw', 'web Chrome/1'), { username: 'ana', token: 'sao_1' });
+  assert.equal(calls[0].url, '/api/auth/session');
+  assert.deepEqual(JSON.parse(calls[0].init.body), {
+    username: 'ana',
+    password: 'pw',
+    device: 'web Chrome/1',
+  });
+  api.setToken(makeToken('ana', 'pw'));
+  await api.upgradeSession('ios 1.0');
+  assert.deepEqual(JSON.parse(calls[1].init.body), { device: 'ios 1.0' });
+  assert.match(calls[1].init.headers.Authorization, /^Basic /);
+});
+
 test('JSON bodies carry a Content-Type header', async () => {
   const calls = fakeFetch(201, { id: '1' });
   await createApi({}).createSession('travel');
@@ -67,7 +94,7 @@ test('a 401 on a protected call reports the login as lost, but not on /auth/ cal
     lost += 1;
   });
   api.setToken('abc');
-  await assert.rejects(api.login());
+  await assert.rejects(api.me());
   assert.equal(lost, 0);
   await assert.rejects(api.getTopics());
   assert.equal(lost, 1);

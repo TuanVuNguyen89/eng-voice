@@ -265,3 +265,9 @@
     transition: none;
   }
 }
+
+/* Change password */
+.password-form {
+  display: grid;
+  gap: 14px;
+}

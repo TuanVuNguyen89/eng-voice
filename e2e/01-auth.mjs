@@ -106,7 +106,7 @@ check(
   await p2.getByRole('heading', { name: /Practice Speaking/ }).isVisible(),
 );
 
-const expected = bad.filter((b) => !/401 .*\/api\/auth\/login/.test(b));
+const expected = bad.filter((b) => !/401 .*\/api\/auth\/(login|session)/.test(b)); // the wrong password
 check('no unexpected API errors', expected.length === 0, expected.join('; '));
 check('no console errors', errors.length === 0, errors.join(' | '));
 await browser.close();
