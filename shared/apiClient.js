@@ -90,6 +90,12 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
     me: () => request('/auth/me'),
     // Ends this device's session on the server.
     logout: () => request('/auth/logout', { method: 'POST' }),
+    // A new password: every other device is signed out, this one stays. { ended }.
+    changePassword: (currentPassword, newPassword) =>
+      postJson('/auth/password', { current_password: currentPassword, new_password: newPassword }),
+    // The devices signed in to this account (current: this one), most recently used first.
+    getDevices: () => request('/auth/sessions'),
+    logoutOthers: () => request('/auth/logout-others', { method: 'POST' }),
     // Deletes the signed-in account, its conversations and recordings. Cannot be undone.
     deleteAccount: () => request('/account', { method: 'DELETE' }),
     // kind: 'bug' | 'idea' | 'other'; app: where it came from, e.g. 'web Chrome/131' or 'ios 0.2.0'.
