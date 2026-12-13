@@ -19,6 +19,7 @@ from .config import settings
 from .db import get_db, init_db
 from .llm import LLMError, chat, explain_vi, placement as rate_placement, review_note, roleplay
 from .models import (
+    AuthSession,
     Feedback,
     MasteredSentence,
     Message,
@@ -233,6 +234,52 @@ def logout(request: Request, user: User = Depends(current_user), db: DBSession =
     if s is not None:
         db.delete(s)
         db.commit()
+
+
+class NewPassword(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@app.post("/api/auth/password")
+def change_password(
+    body: NewPassword, request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)
+):
+    """A new password: every other device is signed out; this one stays signed in."""
+    auth.check_password(request, db, user.username, body.current_password)  # wrong tries count
+    auth.validate_password(body.new_password)
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    forget_user(user.id)  # old Basic logins stop working
+    current = request.state.auth_session
+    return {"ended": auth.end_sessions(db, user, keep=current.id if current else None)}
+
+
+@app.get("/api/auth/sessions")
+def list_devices(request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The devices signed in to this account, most recently used first."""
+    current = request.state.auth_session
+    rows = db.scalars(
+        select(AuthSession).where(AuthSession.user_id == user.id).order_by(AuthSession.last_used_at.desc())
+    ).all()
+    return [
+        {
+            "id": str(s.id),
+            "device": s.device,
+            "created_at": s.created_at.isoformat(),
+            "last_used_at": s.last_used_at.isoformat(),
+            "current": current is not None and s.id == current.id,
+        }
+        for s in rows
+        if s.expires_at > dt.datetime.now(dt.UTC)
+    ]
+
+
+@app.post("/api/auth/logout-others")
+def logout_others(request: Request, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """Signs every other device out (a lost phone, a shared school computer)."""
+    current = request.state.auth_session
+    return {"ended": auth.end_sessions(db, user, keep=current.id if current else None)}
 
 
 @app.get("/api/usage")
