@@ -539,10 +539,11 @@
     "minute": "You're going a little fast. Take a breath and try again in a minute.",
     "day": "You've practised a lot today! Sao's AI needs a rest. Come back tomorrow.",
     "register": "Too many new accounts from this network. Try again later.",
-    "dayFree": "You've used all of today's free AI practice. Come back tomorrow for more!"
+    "dayFree": "You've used all of today's free AI practice. Come back tomorrow for more!",
+    "login": "Too many wrong passwords. Wait 15 minutes and try again."
   },
   "sendFeedback": {
-    "row": "Feedback",
+    "row": "Send feedback",
     "rowHint": "Found a bug or have an idea? Tell us.",
     "open": "Send",
     "title": "Send feedback",

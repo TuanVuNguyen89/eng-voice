@@ -510,7 +510,8 @@
     "minute": "Bạn đang hơi nhanh đó. Nghỉ một chút rồi thử lại sau một phút nhé.",
     "day": "Hôm nay bạn luyện nhiều lắm rồi! AI của Sao cần nghỉ ngơi. Mai quay lại nhé.",
     "register": "Mạng này đã tạo quá nhiều tài khoản mới. Thử lại sau nhé.",
-    "dayFree": "Bạn đã dùng hết lượt luyện AI miễn phí hôm nay rồi! Mai quay lại luyện tiếp nhé."
+    "dayFree": "Bạn đã dùng hết lượt luyện AI miễn phí hôm nay rồi! Mai quay lại luyện tiếp nhé.",
+    "login": "Bạn nhập sai mật khẩu nhiều lần quá. Đợi 15 phút rồi thử lại nhé."
   },
   "sendFeedback": {
     "row": "Góp ý",
