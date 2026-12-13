@@ -166,6 +166,15 @@ export interface SignedIn {
   token: string;
 }
 
+/** A device signed in to the account (GET /api/auth/sessions). */
+export interface Device {
+  id: string;
+  device: string; // "web Chrome/147.0.0.0", "ios 0.2.0", or "" for an unnamed one
+  created_at: string;
+  last_used_at: string;
+  current: boolean; // the device asking
+}
+
 export type Plan = 'free' | 'premium';
 
 /** GET /api/usage: the learner's plan and today's AI use. */
@@ -187,6 +196,9 @@ export interface Api {
   upgradeSession(device?: string): Promise<SignedIn>;
   me(): Promise<{ username: string }>;
   logout(): Promise<null>;
+  changePassword(currentPassword: string, newPassword: string): Promise<{ ended: number }>;
+  getDevices(): Promise<Device[]>;
+  logoutOthers(): Promise<{ ended: number }>;
   deleteAccount(): Promise<null>;
   sendFeedback(kind: 'bug' | 'idea' | 'other', message: string, app?: string): Promise<{ ok: true }>;
 
