@@ -5,8 +5,10 @@ token: "sao_" + 32 random bytes. Apps send it as "Authorization: Bearer <token>"
 only the token's SHA-256 (auth_sessions), so tokens can be revoked one by one (logging out) or all
 at once (a new password), and expire after SESSION_DAYS without use.
 
-The old way, the password itself in a Basic header on every request, still works while
-ALLOW_BASIC_AUTH is on, so apps can swap a saved Basic login for a token (see the apps' startup).
+The old way, the password itself in a Basic header on every request, still works until
+BASIC_AUTH_UNTIL (unless ALLOW_BASIC_AUTH is false), so apps can swap a saved Basic login for a
+token (see the apps' startup). Each account still using it is logged once ("[auth] old Basic
+login"), to see how many are left.
 
 Wrong passwords are limited per username and per IP (LOGIN_FAILURES in LOGIN_WINDOW seconds), so
 passwords cannot be guessed by trying many.
@@ -91,6 +93,19 @@ def parse_basic(authorization: str | None) -> tuple[str, str] | None:
         return None
     username, password = raw.split(":", 1)
     return username, password
+
+
+def basic_allowed(today: dt.date | None = None) -> bool:
+    """Whether the old Basic login is still accepted (see the module docstring)."""
+    if not settings.allow_basic_auth:
+        return False
+    if not settings.basic_auth_until:
+        return True
+    try:
+        until = dt.date.fromisoformat(settings.basic_auth_until)
+    except ValueError:
+        return False  # a mistyped date errs on the safe side
+    return (today or limits.today()) < until
 
 
 def parse_bearer(authorization: str | None) -> str | None:
@@ -203,6 +218,7 @@ def _basic_user(request: Request, db: DBSession, authorization: str) -> User:
     if not creds:
         raise HTTPException(401, "Please log in")
     user = check_password(request, db, *creds)
+    print(f"[auth] old Basic login used by {user.id}", flush=True)  # once per account (cached below)
     if len(_verified) >= _VERIFIED_MAX:
         _verified.clear()
     _verified[creds_key] = user.id
@@ -224,6 +240,6 @@ def current_user(
             raise HTTPException(401, "Please log in again")
         user, request.state.auth_session = found
         return user
-    if authorization and settings.allow_basic_auth and authorization.lower().startswith("basic "):
+    if authorization and basic_allowed() and authorization.lower().startswith("basic "):
         return _basic_user(request, db, authorization)
     raise HTTPException(401, "Please log in")
