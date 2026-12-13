@@ -229,16 +229,18 @@ export interface Api {
 export interface ApiError extends Error {
   status?: number;
   /** Set on a 429 from the AI limits: which limit was reached. */
-  limit?: 'minute' | 'day' | 'register';
+  limit?: 'minute' | 'day' | 'register' | 'login';
   /** With limit 'day': the plan whose budget ran out. */
   plan?: Plan;
 }
 
+/** True for a session token; false for an old Basic login saved before them. */
+export function isSessionToken(token: unknown): boolean;
 export function makeToken(username: string, password: string): string;
 
 export function createApi<Audio = unknown>(options: {
   origin?: string;
   appendAudio?: (form: FormData, audio: Audio) => void;
   /** The learner's-language text for a 429 from the AI limits. */
-  limitMessage?: (which: 'minute' | 'day' | 'dayFree' | 'register') => string;
+  limitMessage?: (which: 'minute' | 'day' | 'dayFree' | 'register' | 'login') => string;
 }): Api;
