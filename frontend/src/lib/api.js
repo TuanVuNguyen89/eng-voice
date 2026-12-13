@@ -8,12 +8,15 @@ const api = createApi({
   limitMessage: (which) => i18n.t(`limit.${which}`),
 });
 
-export { makeToken } from '@shared/apiClient';
+export { isSessionToken } from '@shared/apiClient';
 export const {
   setToken,
   setAuthLostHandler,
   register,
-  login,
+  signIn,
+  upgradeSession,
+  me,
+  logout,
   deleteAccount,
   sendFeedback,
   getUsage,
