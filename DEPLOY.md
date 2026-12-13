@@ -152,7 +152,12 @@ Mỗi đêm script sẽ chép các file mới lên đó.
 - Token hết hạn sau **60 ngày không dùng**. Đăng xuất là token hết hiệu lực ngay.
 - Trong Cài đặt → Tài khoản, người học tự **đổi mật khẩu** (đổi xong thì mọi thiết bị khác bị đăng xuất) và xem có bao nhiêu thiết bị đang đăng nhập, có nút **đăng xuất các thiết bị khác**.
 - Nhập sai mật khẩu 10 lần trong 15 phút thì tài khoản đó, hoặc IP đó, phải đợi 15 phút.
-- **Giai đoạn chuyển tiếp:** login lưu từ bản cũ (mật khẩu dạng Basic) được tự đổi sang token ở lần mở app tiếp theo. Khoảng 2–4 tuần sau khi mobile đã nhận OTA update, đặt `ALLOW_BASIC_AUTH=false` trong `/opt/eng-voice/.env` rồi `docker compose -f docker-compose.prod.yml up -d backend`. Ai chưa chuyển thì chỉ phải đăng nhập lại.
+- **Giai đoạn chuyển tiếp:** login lưu từ bản cũ (mật khẩu dạng Basic) được tự đổi sang token ở lần mở app tiếp theo. Server **tự ngừng** nhận login cũ từ ngày `BASIC_AUTH_UNTIL` (mặc định **2027-01-10**, giờ Việt Nam), không cần làm gì. Ai chưa chuyển thì chỉ phải đăng nhập lại.
+  - Xem còn bao nhiêu tài khoản dùng login cũ (mỗi tài khoản ghi log một lần mỗi lần backend khởi động):
+    ```bash
+    docker compose -f docker-compose.prod.yml logs --since 72h backend | grep -c "old Basic login"
+    ```
+  - Muốn ngừng sớm: `ALLOW_BASIC_AUTH=false`. Muốn lùi ngày: `BASIC_AUTH_UNTIL=2027-02-01`. Thêm vào `/opt/eng-voice/.env`, rồi chạy `docker compose -f docker-compose.prod.yml up -d backend`.
 - Xem có bao nhiêu phiên đang hoạt động:
   ```bash
   docker compose -f docker-compose.prod.yml exec postgres psql -U speak -d speak -c \
