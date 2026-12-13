@@ -1,9 +1,15 @@
-// Who is signed in. Mirrors frontend/src/App.jsx: re-check a saved login once at start,
-// sign out when the server later refuses it (e.g. the password was changed).
-import { makeToken } from '@shared/apiClient';
+// Who is signed in. Mirrors frontend/src/App.jsx: swap a login saved before session tokens for a
+// token, re-check the saved login once at start, sign out when the server later refuses it
+// (session expired, signed out from another device, new password).
+import { isSessionToken } from '@shared/apiClient';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, isAuthError } from '@/api';
 import { loadAuth, saveAuth, saveRemember } from '@/storage';
+
+// Where the learner signs in, as the server records it: "ios 0.2.0".
+const DEVICE = `${Platform.OS} ${Constants.expoConfig?.version ?? ''}`.trim();
 
 type Status = 'checking' | 'signedOut' | 'signedIn';
 
@@ -25,15 +31,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('checking');
   const [username, setUsername] = useState<string | null>(null);
 
-  const signOut = useCallback(() => {
+  // The server refused the token: forget it.
+  const forget = useCallback(() => {
     api.setToken(null);
     saveAuth(null);
     setUsername(null);
     setStatus('signedOut');
   }, []);
 
+  // Log out: end this device's session on the server too, so the token stops working.
+  const signOut = useCallback(() => {
+    api.logout().catch(() => {}); // offline: the token still expires on its own
+    forget();
+  }, [forget]);
+
   useEffect(() => {
-    api.setAuthLostHandler(signOut);
+    api.setAuthLostHandler(forget);
     (async () => {
       const saved = await loadAuth();
       if (!saved?.token) {
@@ -42,12 +55,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       api.setToken(saved.token);
       try {
-        const me = await api.login();
+        if (!isSessionToken(saved.token)) {
+          // A login saved before session tokens holds the password itself: swap it for a token.
+          // Only remembered logins are saved, so the new one is saved the same way.
+          const s = await api.upgradeSession(DEVICE);
+          api.setToken(s.token);
+          await saveAuth({ username: s.username, token: s.token }, true);
+        }
+        const me = await api.me();
         setUsername(me.username);
         setStatus('signedIn');
       } catch (e) {
         if (isAuthError(e)) {
-          signOut(); // old or changed password
+          forget(); // expired, ended elsewhere, or a new password
         } else {
           // Offline or server down: keep the saved login; screens show their own load errors.
           setUsername(saved.username);
@@ -56,23 +76,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     })();
     return () => api.setAuthLostHandler(null);
-  }, [signOut]);
+  }, [forget]);
 
   const signIn = useCallback<AuthState['signIn']>(async (name, password, { remember, register }) => {
     const clean = name.trim();
-    if (register) await api.register(clean, password);
-    const token = makeToken(clean, password);
-    api.setToken(token);
-    try {
-      const me = await api.login();
-      await saveAuth({ username: me.username, token }, remember);
-      await saveRemember(remember);
-      setUsername(me.username);
-      setStatus('signedIn');
-    } catch (e) {
-      api.setToken(null);
-      throw e;
-    }
+    const s = register
+      ? await api.register(clean, password, DEVICE)
+      : await api.signIn(clean, password, DEVICE);
+    api.setToken(s.token);
+    await saveAuth({ username: s.username, token: s.token }, remember);
+    await saveRemember(remember);
+    setUsername(s.username);
+    setStatus('signedIn');
   }, []);
 
   const value = useMemo(() => ({ status, username, signIn, signOut }), [status, username, signIn, signOut]);

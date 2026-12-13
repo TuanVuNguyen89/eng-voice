@@ -42,7 +42,7 @@ export const DEFAULT_PREFS: Prefs = {
 
 export interface Auth {
   username: string;
-  token: string; // base64("username:password"), see makeToken in @shared/apiClient
+  token: string; // a session token ("sao_…"); older builds saved base64("username:password")
 }
 
 async function read<T>(key: string, fallback: T): Promise<T> {
