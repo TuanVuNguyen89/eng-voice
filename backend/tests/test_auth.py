@@ -58,3 +58,21 @@ def test_wrong_passwords_lock_the_ip_across_usernames():
         auth.record_login_failure(req, f"user{i}", now=i)
     with pytest.raises(HTTPException):
         auth.check_login_allowed(req, "someone-new", now=20)
+
+
+def test_the_old_basic_login_ends_on_its_date(monkeypatch):
+    import datetime as dt
+
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "allow_basic_auth", True)
+    monkeypatch.setattr(settings, "basic_auth_until", "2027-01-10")
+    assert auth.basic_allowed(dt.date(2027, 1, 9))
+    assert not auth.basic_allowed(dt.date(2027, 1, 10))
+    monkeypatch.setattr(settings, "basic_auth_until", "")
+    assert auth.basic_allowed(dt.date(2030, 1, 1))  # no end date
+    monkeypatch.setattr(settings, "basic_auth_until", "10/01/2027")
+    assert not auth.basic_allowed(dt.date(2026, 1, 1))  # a mistyped date: off
+    monkeypatch.setattr(settings, "basic_auth_until", "2027-01-10")
+    monkeypatch.setattr(settings, "allow_basic_auth", False)
+    assert not auth.basic_allowed(dt.date(2026, 12, 13))  # switched off by hand

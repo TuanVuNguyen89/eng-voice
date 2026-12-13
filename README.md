@@ -232,7 +232,8 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `AI_PER_MINUTE` | Số lượt gọi AI tối đa mỗi người mỗi phút (chống spam). `0` = không giới hạn | `30` |
 | `AI_PER_DAY_FREE` | Số lượt gọi AI tối đa mỗi ngày của gói **Miễn phí**, tính theo giờ Việt Nam. Mỗi câu nói nhận giọng qua máy chủ tốn 2 lượt (nhận giọng + trả lời). `0` = không giới hạn | `60` |
 | `AI_PER_DAY_PREMIUM` | Như trên, cho gói **Premium** (tên cũ: `AI_PER_DAY`) | `300` |
-| `ALLOW_BASIC_AUTH` | Còn nhận cách đăng nhập cũ (mật khẩu gửi kèm mọi request) hay không. Để `true` trong lúc app trên các máy tự đổi login đã lưu sang session token; đặt `false` khi đã chuyển xong | `true` |
+| `BASIC_AUTH_UNTIL` | Ngày (giờ Việt Nam) server **tự ngừng** nhận cách đăng nhập cũ (mật khẩu gửi kèm mọi request). Trước ngày đó, app tự đổi login đã lưu sang session token. Để trống = không có hạn | `2027-01-10` |
+| `ALLOW_BASIC_AUTH` | `false` = ngừng nhận cách đăng nhập cũ ngay, không chờ `BASIC_AUTH_UNTIL` | `true` |
 | `REGISTER_PER_HOUR` | Số tài khoản mới tối đa mỗi giờ từ một IP (cả lớp dùng chung WiFi trường là chung một IP). `0` = không giới hạn | `60` |
 | `SENTRY_DSN` | DSN Sentry của backend, để nhận báo cáo lỗi. Bỏ trống = tắt | *(trống)* |
 | `SENTRY_DSN_WEB` | DSN Sentry của bản web (một project riêng trên Sentry). Bỏ trống = tắt | *(trống)* |

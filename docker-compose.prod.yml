@@ -50,8 +50,10 @@ services:
       AI_PER_DAY_FREE: ${AI_PER_DAY_FREE:-60}
       AI_PER_DAY_PREMIUM: ${AI_PER_DAY_PREMIUM:-${AI_PER_DAY:-300}}
       REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-60}
-      # The old login (the password on every request): false once every app uses session tokens.
+      # The old login (the password on every request): accepted until BASIC_AUTH_UNTIL (Vietnam
+      # date; empty = no end). ALLOW_BASIC_AUTH=false stops it at once.
       ALLOW_BASIC_AUTH: ${ALLOW_BASIC_AUTH:-true}
+      BASIC_AUTH_UNTIL: ${BASIC_AUTH_UNTIL-2027-01-10}
       # Error reports (optional): Sentry DSNs for the backend and for the web app.
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}

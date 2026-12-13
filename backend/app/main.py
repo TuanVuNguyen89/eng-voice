@@ -207,7 +207,7 @@ def sign_in(
     else:
         # An app moving its saved Basic login to a token.
         creds = auth.parse_basic(authorization)
-        if not creds or not settings.allow_basic_auth:
+        if not creds or not auth.basic_allowed():
             raise HTTPException(401, "Please log in")
         user = auth.check_password(request, db, *creds)
     return {"username": user.username, "token": auth.new_session(db, user, body.device if body else "")}
