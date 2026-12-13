@@ -50,6 +50,8 @@ services:
       AI_PER_DAY_FREE: ${AI_PER_DAY_FREE:-60}
       AI_PER_DAY_PREMIUM: ${AI_PER_DAY_PREMIUM:-${AI_PER_DAY:-300}}
       REGISTER_PER_HOUR: ${REGISTER_PER_HOUR:-60}
+      # The old login (the password on every request): false once every app uses session tokens.
+      ALLOW_BASIC_AUTH: ${ALLOW_BASIC_AUTH:-true}
       # Error reports (optional): Sentry DSNs for the backend and for the web app.
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}
