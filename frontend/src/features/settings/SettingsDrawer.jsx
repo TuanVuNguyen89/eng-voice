@@ -6,6 +6,7 @@ import Toggle from '../../components/ui/Toggle';
 import { LANGUAGES, resolveLanguage } from '../../i18n';
 import { canRecord } from '../../lib/recording';
 import { hasRecognition } from '../../lib/speech';
+import Devices from './Devices';
 import PlanUsage from './PlanUsage';
 import VoicePicker from './VoicePicker';
 import './settings.css';
@@ -27,6 +28,7 @@ export default function SettingsDrawer({
   onLogout,
   onDeleteAccount,
   onFeedback,
+  onChangePassword,
 }) {
   const { t } = useTranslation();
   const available = {
@@ -149,6 +151,16 @@ export default function SettingsDrawer({
         </Button>
       </div>
       <PlanUsage open={open} />
+      <div className="set">
+        <span className="set-text">
+          {t('account.password')}
+          <small>{t('account.passwordHint')}</small>
+        </span>
+        <Button variant="ghost" icon="edit" onClick={onChangePassword}>
+          {t('account.change')}
+        </Button>
+      </div>
+      <Devices open={open} />
       <div className="set">
         <span className="set-text">
           <button type="button" className="danger-link" onClick={onDeleteAccount}>
