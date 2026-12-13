@@ -146,6 +146,19 @@ BACKUP_KEEP_DAYS=7                       # số ngày giữ backup trên VPS (tu
 
 Mỗi đêm script sẽ chép các file mới lên đó.
 
+## Đăng nhập và phiên
+
+- Đăng nhập xong, app nhận một **session token** và gửi nó kèm mọi request. App không lưu mật khẩu. DB chỉ lưu SHA-256 của token, trong bảng `auth_sessions`.
+- Token hết hạn sau **60 ngày không dùng**. Đăng xuất là token hết hiệu lực ngay.
+- Trong Cài đặt → Tài khoản, người học tự **đổi mật khẩu** (đổi xong thì mọi thiết bị khác bị đăng xuất) và xem có bao nhiêu thiết bị đang đăng nhập, có nút **đăng xuất các thiết bị khác**.
+- Nhập sai mật khẩu 10 lần trong 15 phút thì tài khoản đó, hoặc IP đó, phải đợi 15 phút.
+- **Giai đoạn chuyển tiếp:** login lưu từ bản cũ (mật khẩu dạng Basic) được tự đổi sang token ở lần mở app tiếp theo. Khoảng 2–4 tuần sau khi mobile đã nhận OTA update, đặt `ALLOW_BASIC_AUTH=false` trong `/opt/eng-voice/.env` rồi `docker compose -f docker-compose.prod.yml up -d backend`. Ai chưa chuyển thì chỉ phải đăng nhập lại.
+- Xem có bao nhiêu phiên đang hoạt động:
+  ```bash
+  docker compose -f docker-compose.prod.yml exec postgres psql -U speak -d speak -c \
+    "select u.username, s.device, s.last_used_at from auth_sessions s join users u on u.id = s.user_id order by s.last_used_at desc limit 30"
+  ```
+
 ## Gói Miễn phí / Premium
 
 Mỗi người học có một gói. Gói **Miễn phí** được `AI_PER_DAY_FREE` lượt AI mỗi ngày (mặc định 60), gói **Premium** được `AI_PER_DAY_PREMIUM` lượt (mặc định 300). Người học thấy gói và số lượt đã dùng trong Cài đặt → Tài khoản.
