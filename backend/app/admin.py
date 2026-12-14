@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session as DBSession
 
-from . import auth, limits
+from . import auth, limits, observability
 from .config import settings
 from .db import get_db
 from .models import AdminAction, AuthSession, Feedback, User
@@ -496,4 +496,46 @@ def audit(
         "total": total,
         "page": page,
         "page_size": page_size,
+    }
+
+
+@router.get("/system")
+def system(db: DBSession = Depends(get_db)):
+    """The settings the server runs with (no secrets) and a few sizes."""
+    now = dt.datetime.now(dt.UTC)
+    return {
+        "time": now.isoformat(),
+        "ai": {
+            "enabled": bool(settings.openai_api_key),
+            "model": settings.openai_model,
+            "stt_model": settings.openai_stt_model,
+        },
+        "limits": {
+            "ai_per_minute": limits.PER_MINUTE,
+            "ai_per_day_free": limits.PER_DAY["free"],
+            "ai_per_day_premium": limits.PER_DAY["premium"],
+            "register_per_hour": limits.REGISTER_PER_HOUR,
+            "feedback_per_hour": limits.FEEDBACK_PER_HOUR,
+        },
+        "auth": {
+            "session_days": auth.SESSION_DAYS,
+            "basic_auth_allowed": auth.basic_allowed(),
+            "basic_auth_until": settings.basic_auth_until or None,
+            "active_sessions": db.scalar(
+                select(func.count()).select_from(AuthSession).where(AuthSession.expires_at > now)
+            ),
+        },
+        "error_reports": {
+            "backend": bool(observability.DSN),
+            "web": bool(observability.WEB_DSN),
+            "environment": observability.ENVIRONMENT,
+        },
+        "min_app_version": settings.min_app_version or None,
+        "database": {
+            "size_bytes": _one(db, "SELECT pg_database_size(current_database())"),
+            "users": _one(db, "SELECT count(*) FROM users"),
+            "conversations": _one(db, "SELECT count(*) FROM sessions"),
+            "messages": _one(db, "SELECT count(*) FROM messages"),
+            "notebook_items": _one(db, "SELECT count(*) FROM vocab_items"),
+        },
     }
