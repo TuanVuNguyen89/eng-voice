@@ -43,3 +43,9 @@ def test_wrong_tokens_lock_the_address_for_a_while(monkeypatch):
         admin.require_admin(_request("10.9.9.9"), f"Bearer {TOKEN}")
     assert admin.require_admin(_request("10.9.9.8"), f"Bearer {TOKEN}") is None
     auth._failures.clear()
+
+
+def test_topics_and_role_plays_show_by_name():
+    assert admin._name("daily") == "Daily routine"
+    assert admin._name("cafe") == "Order at a café"
+    assert admin._name("gone-topic") == "gone-topic"
