@@ -380,3 +380,26 @@ def set_plan(user_id: uuid.UUID, body: PlanChange, db: DBSession = Depends(get_d
     )
     db.commit()
     return limits.usage(db, user)
+
+
+class Why(BaseModel):
+    reason: Reason
+
+
+@router.post("/users/{user_id}/sign-out")
+def sign_out_everywhere(user_id: uuid.UUID, body: Why, db: DBSession = Depends(get_db)):
+    """Ends every session of the learner (a lost phone, a shared login)."""
+    user = _get_user(db, user_id)
+    ended = auth.end_sessions(db, user)
+    auth.forget_user(user.id)
+    db.add(
+        AdminAction(
+            action="sign_out",
+            user_id=user.id,
+            username=user.username,
+            detail={"ended": ended},
+            reason=body.reason,
+        )
+    )
+    db.commit()
+    return {"ended": ended}
