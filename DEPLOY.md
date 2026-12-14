@@ -176,11 +176,11 @@ bash vps-agent.sh plan <username> premium 30      # Premium 30 ngày (bỏ số 
 bash vps-agent.sh plan <username> free            # về gói Miễn phí
 ```
 
-Hết hạn thì tự về gói Miễn phí, không cần làm gì thêm. Sau này webhook thanh toán chỉ cần cập nhật 2 cột `users.plan` và `users.plan_until`.
+Cách dễ hơn: đổi gói trên [Admin Hub](#trang-quản-trị-admin-hub), có ghi lý do vào nhật ký. Hết hạn thì tự về gói Miễn phí, không cần làm gì thêm. Sau này webhook thanh toán chỉ cần cập nhật 2 cột `users.plan` và `users.plan_until`.
 
 ## Đọc góp ý của người học
 
-Người học gửi góp ý từ Cài đặt → Góp ý (web và mobile). Góp ý được lưu vào bảng `feedback`:
+Người học gửi góp ý từ Cài đặt → Góp ý (web và mobile). Đọc và đánh dấu đã xử lý trên [Admin Hub](#trang-quản-trị-admin-hub), hoặc đọc thẳng bảng `feedback`:
 
 ```bash
 cd /opt/eng-voice && docker compose -f docker-compose.prod.yml exec postgres \
