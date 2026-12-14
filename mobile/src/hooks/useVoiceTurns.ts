@@ -10,7 +10,7 @@ import { api } from '@/lib/api';
 import type { ChatMessage } from '@/components/talk/MessageBubble';
 import type { Phase } from '@/components/talk/MicDock';
 import { micOpened, turnSent } from '@/lib/haptics';
-import { refreshReminders } from '@/notifications';
+import { refreshReminders } from '@/lib/notifications';
 import { discardRecording, recordingUpload } from '@/recording';
 import {
   createTurnListener,

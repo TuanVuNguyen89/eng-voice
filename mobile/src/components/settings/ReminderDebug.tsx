@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Button from '@/components/ui/Button';
 import { Txt } from '@/components/ui/Text';
-import { scheduledSummary, testReminder } from '@/notifications';
+import { scheduledSummary, testReminder } from '@/lib/notifications';
 import { usePrefs } from '@/state/prefs';
 
 export default function ReminderDebug() {
