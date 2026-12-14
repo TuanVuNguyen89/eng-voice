@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.config import settings
+from app.core.config import settings
 
 
 @pytest.fixture
