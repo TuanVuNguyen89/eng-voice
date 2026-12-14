@@ -6,7 +6,7 @@ import { compareWords } from '@shared/words';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated } from 'react-native';
-import { micOpened, perfect } from '@/haptics';
+import { micOpened, perfect } from '@/lib/haptics';
 import { listenOnce, stopListening } from '@/speech';
 
 export type Reading = ReturnType<typeof compareWords> & { heard: string };
