@@ -19,7 +19,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field, StringConstraints
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session as DBSession
 
 from . import auth, limits
@@ -403,3 +403,61 @@ def sign_out_everywhere(user_id: uuid.UUID, body: Why, db: DBSession = Depends(g
     )
     db.commit()
     return {"ended": ended}
+
+
+# ----- feedback -----
+
+
+@router.get("/feedback")
+def list_feedback(
+    db: DBSession = Depends(get_db),
+    kind: Literal["", "bug", "idea", "other"] = "",
+    status: Literal["", "new", "done"] = "",
+    page: Annotated[int, Query(ge=1, le=10_000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+):
+    query = select(Feedback, User.username).join(User, User.id == Feedback.user_id)
+    if kind:
+        query = query.where(Feedback.kind == kind)
+    if status:
+        query = query.where(Feedback.status == status)
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    rows = db.execute(
+        query.order_by(Feedback.created_at.desc()).limit(page_size).offset((page - 1) * page_size)
+    ).all()
+    counts = _rows(db, "SELECT kind, status, count(*) AS n FROM feedback GROUP BY 1, 2")
+    return {
+        "items": [_feedback_out(f, username) for f, username in rows],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "counts": counts,
+    }
+
+
+class FeedbackChange(BaseModel):
+    status: Literal["new", "done"] | None = None
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+
+
+@router.patch("/feedback/{feedback_id}")
+def handle_feedback(feedback_id: uuid.UUID, body: FeedbackChange, db: DBSession = Depends(get_db)):
+    f = db.get(Feedback, feedback_id)
+    if f is None:
+        raise HTTPException(404, "No such feedback")
+    if body.status is not None:
+        f.status = body.status
+        f.handled_at = dt.datetime.now(dt.UTC) if body.status == "done" else None
+    if body.note is not None:
+        f.admin_note = body.note
+    user = db.get(User, f.user_id)
+    db.add(
+        AdminAction(
+            action="feedback",
+            user_id=f.user_id,
+            username=user.username if user else "",
+            detail={"feedback_id": str(f.id), **body.model_dump(exclude_none=True)},
+        )
+    )
+    db.commit()
+    return _feedback_out(f, user.username if user else None)
