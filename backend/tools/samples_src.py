@@ -1,5 +1,5 @@
 # Source for practice sentences and opening questions.
-# Run `python backend/samples_src.py` to merge them into app/topics.json.
+# Run `python backend/tools/build_topics.py` to merge them into app/content/topics.json.
 #
 # SAMPLES: topic id -> [(level, focus, text)]
 #   level: 1 = easy, 2 = medium, 3 = hard
