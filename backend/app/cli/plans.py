@@ -1,8 +1,8 @@
 """Set a learner's plan by hand, until payments do it:
 
-python -m app.plans <username>                    show the plan and today's use
-python -m app.plans <username> premium [days]     premium, for `days` days (no end without it)
-python -m app.plans <username> free               back to free
+python -m app.cli.plans <username>                    show the plan and today's use
+python -m app.cli.plans <username> premium [days]     premium, for `days` days (no end without it)
+python -m app.cli.plans <username> free               back to free
 """
 
 import datetime as dt
@@ -10,9 +10,9 @@ import sys
 
 from sqlalchemy import select
 
-from . import limits
-from .db import SessionLocal
-from .models import User
+from ..core.db import SessionLocal
+from ..models import User
+from ..services import limits
 
 
 def main(argv: list[str]) -> int:
