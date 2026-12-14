@@ -11,7 +11,7 @@ import AudioClip from '@/components/learning/AudioClip';
 import FeedbackCard from '@/components/learning/FeedbackCard';
 import ListenButton from '@/components/learning/ListenButton';
 import { Txt } from '@/components/ui/Text';
-import { fonts, useTheme } from '@/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export type ChatMessage = Message & { pending?: boolean; failed?: boolean };
 

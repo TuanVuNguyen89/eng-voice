@@ -18,7 +18,7 @@ import { PrefsProvider, usePrefs } from '@/state/prefs';
 import { ProgressProvider } from '@/state/progress';
 import { VocabProvider } from '@/state/vocab';
 import { WorkspaceProvider } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 // Keep the splash screen up until fonts, settings and the saved login are checked, so nothing flashes.
 SplashScreen.preventAutoHideAsync();

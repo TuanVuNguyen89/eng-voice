@@ -17,7 +17,7 @@ import { useSay } from '@/hooks/useSay';
 import { hasRecognition, listenOnce, stopListening, stopSpeaking } from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
 import { useProgress } from '@/state/progress';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 type Stage = 'intro' | 'test' | 'sending' | 'result';
 

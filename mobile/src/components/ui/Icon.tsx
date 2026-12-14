@@ -2,7 +2,7 @@
 import { ICONS } from '@shared/icons';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const SIZES = { sm: 15, md: 18, lg: 22, xl: 26 } as const;
 

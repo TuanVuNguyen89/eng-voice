@@ -1,7 +1,7 @@
 // A quiet tappable line under a title ("Daily life ⌄", "New conversation"), in the Meadow's small links.
 import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function SmallLink({
   children,

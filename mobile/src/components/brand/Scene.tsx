@@ -6,7 +6,7 @@ import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensi
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 import Mascot, { type Mood } from '@/components/brand/Mascot';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const HEIGHTS = { tall: 0.5, low: 0.36, footer: 0.3 } as const;
 

@@ -11,7 +11,7 @@ import Button from '@/components/ui/Button';
 import Field from '@/components/ui/Field';
 import Segmented from '@/components/ui/Segmented';
 import { Title, Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 type Kind = 'bug' | 'idea' | 'other';
 const KINDS: Kind[] = ['bug', 'idea', 'other'];

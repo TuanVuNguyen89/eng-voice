@@ -1,6 +1,6 @@
 // A search box with a magnifier; the placeholder doubles as its screen-reader label.
 import { TextInput, View } from 'react-native';
-import { fonts, shape, useTheme } from '@/theme';
+import { fonts, shape, useTheme } from '@/lib/theme';
 import Icon from './Icon';
 
 export default function SearchField({

@@ -20,7 +20,7 @@ import { Title, Txt } from '@/components/ui/Text';
 import { dateText } from '@/lib/format';
 import { useProgress } from '@/state/progress';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 /** A short note from Sao about the learner's practice, from their own numbers. */
 function SaoNote({ data, focus }: { data: Progress; focus?: string }) {

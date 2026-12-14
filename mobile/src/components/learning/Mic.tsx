@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, View } from 'react-native';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 function Ring({ size, delay }: { size: number; delay: number }) {
   const { colors } = useTheme();

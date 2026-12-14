@@ -8,7 +8,7 @@ import { Pressable, View } from 'react-native';
 import Panel from '@/components/ui/Panel';
 import { Txt } from '@/components/ui/Text';
 import { dayText } from '@/lib/format';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const PLOT = 120; // px
 

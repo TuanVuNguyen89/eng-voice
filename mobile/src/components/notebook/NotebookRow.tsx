@@ -11,7 +11,7 @@ import Icon from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
 import { dueText } from '@/lib/format';
 import { useVocab } from '@/state/vocab';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function NotebookRow({
   item,

@@ -10,7 +10,7 @@ import Panel from '@/components/ui/Panel';
 import { Title, Txt } from '@/components/ui/Text';
 import { englishVoices, speak, type Voice } from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function Voices() {
   const { t } = useTranslation();

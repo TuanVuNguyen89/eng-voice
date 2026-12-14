@@ -20,7 +20,7 @@ import { Title, Txt } from '@/components/ui/Text';
 import { dueText } from '@/lib/format';
 import { useVocab } from '@/state/vocab';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const KINDS = ['all', 'word', 'phrase', 'fix'] as const;
 type Kind = (typeof KINDS)[number];

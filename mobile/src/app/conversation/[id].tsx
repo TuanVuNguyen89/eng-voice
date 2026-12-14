@@ -16,7 +16,7 @@ import { Title, Txt } from '@/components/ui/Text';
 import { dateText } from '@/lib/format';
 import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function ConversationScreen() {
   const { t } = useTranslation();

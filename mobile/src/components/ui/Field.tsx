@@ -1,7 +1,7 @@
 // A labelled text input (login, adding to the notebook, typed answers).
 import type { ComponentRef, Ref } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
-import { fonts, shape, useTheme } from '@/theme';
+import { fonts, shape, useTheme } from '@/lib/theme';
 import { Txt } from './Text';
 
 export default function Field({

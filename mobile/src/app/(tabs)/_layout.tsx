@@ -11,7 +11,7 @@ import AppHeader from '@/components/layout/AppHeader';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import UpdateRequired from '@/components/UpdateRequired';
 import { useVocab } from '@/state/vocab';
-import { fonts, useTheme } from '@/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 const TABS: { name: string; label: string; icon: IconName }[] = [
   { name: 'index', label: 'nav.talk', icon: 'chat' },

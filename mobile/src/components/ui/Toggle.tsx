@@ -1,6 +1,6 @@
 // An on/off switch in Meadow colors, labelled for screen readers.
 import { Switch } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function Toggle({
   value,

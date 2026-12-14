@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Icon from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import ListenButton from './ListenButton';
 import SaveButton from './SaveButton';
 

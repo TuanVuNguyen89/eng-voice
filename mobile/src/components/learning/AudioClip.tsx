@@ -8,7 +8,7 @@ import Icon, { type IconName } from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
 import { downloadRecording } from '@/lib/recording';
 import { stopSpeaking } from '@/lib/speech';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const clock = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds || 0));

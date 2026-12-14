@@ -28,7 +28,7 @@ import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';
 import { saveMasteredCache, type ThemePref, type UiLang } from '@/lib/storage';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 // Reminders are local notifications: the app has them, the web preview does not.

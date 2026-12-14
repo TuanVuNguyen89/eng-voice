@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import Icon from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
 import { useVocab } from '@/state/vocab';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const MAX_TEXT = 300; // the server's limits (backend/app/main.py, VocabIn)
 const MAX_NOTE = 500;

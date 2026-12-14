@@ -1,6 +1,6 @@
 // The big centred sentence to read aloud, in Practice and the notebook review.
 import { Text } from 'react-native';
-import { fonts, useTheme } from '@/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export const BIG_SENTENCE = {
   fontFamily: fonts.semibold,

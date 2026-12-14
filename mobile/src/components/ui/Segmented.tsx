@@ -1,6 +1,6 @@
 // A row of choices where one is on (Sentences / My mistakes / Sound pairs, EN / VI…).
 import { Pressable, View } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import { Txt } from './Text';
 
 export interface Option<T extends string> {

@@ -1,6 +1,6 @@
 // A white card with a thin border and a soft shadow, the Meadow's container for lists and numbers.
 import { View, type ViewProps } from 'react-native';
-import { shape, useTheme } from '@/theme';
+import { shape, useTheme } from '@/lib/theme';
 
 export default function Panel({ style, padded = true, ...rest }: ViewProps & { padded?: boolean }) {
   const { colors, dark } = useTheme();

@@ -5,7 +5,7 @@ import { scoreRows } from '@shared/placement';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 function List({ title, items }: { title: string; items: string[] }) {
   const { colors } = useTheme();

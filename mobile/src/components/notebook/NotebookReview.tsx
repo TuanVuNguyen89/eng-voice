@@ -18,7 +18,7 @@ import { Title, Txt } from '@/components/ui/Text';
 import { intervalText } from '@/lib/format';
 import { useReadAloud } from '@/hooks/useReadAloud';
 import { useVocab } from '@/state/vocab';
-import { useTheme, type Colors } from '@/theme';
+import { useTheme, type Colors } from '@/lib/theme';
 
 const MAX_REPEATS = 2; // a card answered "Again" comes back at most this many times in one session
 

@@ -4,7 +4,7 @@ import type { ScoredWord } from '@shared/words';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 import { useSay } from '@/hooks/useSay';
-import { fonts, useTheme } from '@/theme';
+import { fonts, useTheme } from '@/lib/theme';
 
 export default function ScoredSentence({
   words,

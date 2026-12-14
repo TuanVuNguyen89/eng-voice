@@ -1,6 +1,6 @@
 // The Meadow button: black (primary), outlined (ghost), blue link (text) or red (danger).
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
-import { shape, useTheme } from '@/theme';
+import { shape, useTheme } from '@/lib/theme';
 import Icon, { type IconName } from './Icon';
 import { Txt } from './Text';
 

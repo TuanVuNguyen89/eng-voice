@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView } from 'react-native';
 import { Txt } from '@/components/ui/Text';
 import { useSay } from '@/hooks/useSay';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function WordsRow({ words }: { words: string[] }) {
   const { t } = useTranslation();
