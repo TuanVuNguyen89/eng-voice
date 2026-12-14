@@ -22,7 +22,7 @@ import Stepper from '@/components/ui/Stepper';
 import { Title, Txt } from '@/components/ui/Text';
 import Toggle from '@/components/ui/Toggle';
 import { useSay } from '@/hooks/useSay';
-import { LANGUAGES, resolveLanguage } from '@/i18n';
+import { LANGUAGES, resolveLanguage } from '@/lib/i18n';
 import { englishVoices, type Voice } from '@/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';

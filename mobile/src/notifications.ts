@@ -6,7 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 import { api } from '@/lib/api';
-import i18n from '@/i18n';
+import i18n from '@/lib/i18n';
 import { planReminders } from '@/reminderPlan';
 
 const CHANNEL = 'practice-reminders';

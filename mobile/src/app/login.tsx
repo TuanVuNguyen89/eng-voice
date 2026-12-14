@@ -13,7 +13,7 @@ import Field from '@/components/ui/Field';
 import Panel from '@/components/ui/Panel';
 import Segmented from '@/components/ui/Segmented';
 import { Title, Txt } from '@/components/ui/Text';
-import { LANGUAGES, resolveLanguage } from '@/i18n';
+import { LANGUAGES, resolveLanguage } from '@/lib/i18n';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 import { loadRemember, type UiLang } from '@/storage';

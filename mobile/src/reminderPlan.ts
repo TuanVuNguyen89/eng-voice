@@ -5,7 +5,7 @@
 // repeating reminder, so today's can be skipped once the learner has practised and the wording
 // can follow the streak. The app schedules them again whenever it is opened or a turn is sent.
 
-import i18n from '@/i18n';
+import i18n from '@/lib/i18n';
 
 export const DAYS = 14;
 

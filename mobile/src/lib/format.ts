@@ -4,7 +4,7 @@
 import type { GroupKey } from '@shared/history';
 import { dueIn, intervalIn, type Schedule } from '@shared/vocab';
 import type { TFunction } from 'i18next';
-import i18n from '@/i18n';
+import i18n from '@/lib/i18n';
 
 const LOCALES: Record<string, string> = { en: 'en-US', vi: 'vi-VN' };
 const locale = () => LOCALES[i18n.language] || LOCALES.en;

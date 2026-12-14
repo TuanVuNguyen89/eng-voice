@@ -11,7 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { useReminders } from '@/hooks/useReminders';
-import { setLanguage } from '@/i18n';
+import { setLanguage } from '@/lib/i18n';
 import { prepareAudio } from '@/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';

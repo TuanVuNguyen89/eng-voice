@@ -7,7 +7,7 @@ import { ExpoSpeechRecognitionModule as Recognizer, type SetCategoryOptions } fr
 import { Platform } from 'react-native';
 
 import { silenceBeforeSend } from '@shared/turnLogic';
-import i18n from '@/i18n';
+import i18n from '@/lib/i18n';
 
 // ---------------------------------------------------------------------------------------------
 // Audio session (iOS)

@@ -1,7 +1,7 @@
 // The mobile app's API client: the shared createApi() pointed at the real server.
 // For a local backend, start Expo with EXPO_PUBLIC_API_ORIGIN=http://<your computer's IP>:8080.
 import { createApi, type ApiError } from '@shared/apiClient';
-import i18n from '@/i18n';
+import i18n from '@/lib/i18n';
 
 export const API_ORIGIN = process.env.EXPO_PUBLIC_API_ORIGIN || 'https://eng.ntuanvu89.id.vn';
 
