@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
-import { downloadRecording } from '@/recording';
+import { downloadRecording } from '@/lib/recording';
 import { stopSpeaking } from '@/speech';
 import { useTheme } from '@/theme';
 
