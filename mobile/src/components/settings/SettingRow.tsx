@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function SettingRow({
   label,

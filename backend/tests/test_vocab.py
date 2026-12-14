@@ -1,6 +1,6 @@
 import pytest
 
-from app.vocab import key
+from app.services.vocab import key
 
 
 @pytest.mark.parametrize(

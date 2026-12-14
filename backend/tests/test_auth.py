@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app import auth
+from app.services import auth
 
 
 def _request(ip="1.2.3.4"):
@@ -63,7 +63,7 @@ def test_wrong_passwords_lock_the_ip_across_usernames():
 def test_the_old_basic_login_ends_on_its_date(monkeypatch):
     import datetime as dt
 
-    from app.config import settings
+    from app.core.config import settings
 
     monkeypatch.setattr(settings, "allow_basic_auth", True)
     monkeypatch.setattr(settings, "basic_auth_until", "2027-01-10")

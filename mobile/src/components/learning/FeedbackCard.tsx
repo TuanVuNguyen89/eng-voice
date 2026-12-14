@@ -8,7 +8,7 @@ import Icon from '@/components/ui/Icon';
 import Panel from '@/components/ui/Panel';
 import ScorePill from '@/components/ui/ScorePill';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import { CorrectionRow, WordRow } from './FixRows';
 
 const toScore = (raw: unknown) =>

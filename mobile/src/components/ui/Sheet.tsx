@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { shape, useTheme } from '@/theme';
+import { shape, useTheme } from '@/lib/theme';
 import Button from './Button';
 import { Txt } from './Text';
 

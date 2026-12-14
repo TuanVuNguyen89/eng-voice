@@ -12,7 +12,7 @@ import LoadError from '@/components/ui/LoadError';
 import Segmented from '@/components/ui/Segmented';
 import { useProgress } from '@/state/progress';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const MODES = ['sentences', 'mistakes', 'pairs'] as const;
 type Mode = (typeof MODES)[number];

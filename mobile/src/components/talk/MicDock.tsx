@@ -6,7 +6,7 @@ import { Animated, Pressable, TextInput, View } from 'react-native';
 import Mic from '@/components/learning/Mic';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
-import { fonts, shape, useTheme } from '@/theme';
+import { fonts, shape, useTheme } from '@/lib/theme';
 
 export type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 

@@ -3,7 +3,7 @@ import type { Device } from '@shared/apiClient';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import SettingRow from '@/components/settings/SettingRow';
 import Button from '@/components/ui/Button';
 

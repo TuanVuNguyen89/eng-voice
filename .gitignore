@@ -1,7 +1,26 @@
+# Secrets
 .env
 .env.*
 !.env.example
+
+# Dependencies and builds
 node_modules/
 frontend/dist/
+
+# Python caches
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+
+# OS and editor
+.DS_Store
+
+# Local only, never in the repo:
+# - end-to-end tests: need the Docker stack and a fake AI, run on a developer's machine
+#   (see docs/testing/e2e.md)
+e2e/
+# - AI assistant settings and design scratch work
+.claude/
+design/
+design-system/

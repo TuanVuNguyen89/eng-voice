@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api, privacyUrl } from '@/api';
+import { api, privacyUrl } from '@/lib/api';
 import ReminderDebug from '@/components/settings/ReminderDebug';
 import Devices from '@/components/settings/Devices';
 import PlanUsage from '@/components/settings/PlanUsage';
@@ -22,13 +22,13 @@ import Stepper from '@/components/ui/Stepper';
 import { Title, Txt } from '@/components/ui/Text';
 import Toggle from '@/components/ui/Toggle';
 import { useSay } from '@/hooks/useSay';
-import { LANGUAGES, resolveLanguage } from '@/i18n';
-import { englishVoices, type Voice } from '@/speech';
+import { LANGUAGES, resolveLanguage } from '@/lib/i18n';
+import { englishVoices, type Voice } from '@/lib/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';
-import { saveMasteredCache, type ThemePref, type UiLang } from '@/storage';
-import { useTheme } from '@/theme';
+import { saveMasteredCache, type ThemePref, type UiLang } from '@/lib/storage';
+import { useTheme } from '@/lib/theme';
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 // Reminders are local notifications: the app has them, the web preview does not.

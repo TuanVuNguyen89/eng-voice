@@ -16,7 +16,7 @@ import { Txt } from '@/components/ui/Text';
 import { useMastered } from '@/hooks/useMastered';
 import { useReadAloud } from '@/hooks/useReadAloud';
 import { useSay } from '@/hooks/useSay';
-import { shape, useTheme } from '@/theme';
+import { shape, useTheme } from '@/lib/theme';
 import ReadControls from './ReadControls';
 import Verdict from './Verdict';
 

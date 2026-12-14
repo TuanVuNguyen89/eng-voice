@@ -274,6 +274,6 @@ case "${1:-}" in
   poll) poll_cmd ;;
   backup) backup_cmd "${2:-all}" ;;
   restore) restore_cmd "${2:-}" ;;
-  plan) shift; compose exec -T backend python -m app.plans "$@" ;;
+  plan) shift; compose exec -T backend python -m app.cli.plans "$@" ;;
   *) echo "usage: bash vps-agent.sh install | poll | backup [db] | restore <file> | plan <username> [free|premium [days]]"; exit 1 ;;
 esac

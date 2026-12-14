@@ -1,6 +1,6 @@
 // The learner's settings (voice, speed, hands-free, theme, topic), loaded once and saved on change.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { DEFAULT_PREFS, loadPrefs, savePrefs, type Prefs } from '@/storage';
+import { DEFAULT_PREFS, loadPrefs, savePrefs, type Prefs } from '@/lib/storage';
 
 interface PrefsState {
   prefs: Prefs;

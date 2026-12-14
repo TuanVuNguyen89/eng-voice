@@ -4,7 +4,7 @@
 import type { PlacementResult, Progress } from '@shared/apiClient';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import { useAuth } from '@/state/auth';
 
 export interface ProgressState {

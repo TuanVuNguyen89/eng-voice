@@ -1,6 +1,6 @@
 import datetime as dt
 
-from app import limits
+from app.services import limits
 
 
 def test_burst_window_allows_the_limit_then_refuses_until_it_slides():

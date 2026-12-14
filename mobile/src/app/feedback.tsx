@@ -6,12 +6,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import Button from '@/components/ui/Button';
 import Field from '@/components/ui/Field';
 import Segmented from '@/components/ui/Segmented';
 import { Title, Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 type Kind = 'bug' | 'idea' | 'other';
 const KINDS: Kind[] = ['bug', 'idea', 'other'];

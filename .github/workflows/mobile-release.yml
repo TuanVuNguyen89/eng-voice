@@ -5,7 +5,7 @@ name: mobile-release
 #     TestFlight and the Google Play internal track (the tag must match `version` in app.config.ts)
 #   - Actions → mobile-release → Run workflow → pick a profile, e.g. preview for an installable test build
 # The job only queues the builds (--no-wait); follow them on expo.dev, which also emails when they finish.
-# Needs the EXPO_TOKEN secret and EAS_PROJECT_ID in mobile/app.config.ts: see "Phát hành app mobile" in README.md.
+# Needs the EXPO_TOKEN secret and EAS_PROJECT_ID in mobile/app.config.ts: see docs/mobile/release.md.
 on:
   push:
     tags: ['mobile-v*']

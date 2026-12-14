@@ -8,7 +8,7 @@ import Button from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
 import { useProgress } from '@/state/progress';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function AppHeader() {
   const { t } = useTranslation();

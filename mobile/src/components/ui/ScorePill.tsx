@@ -1,7 +1,7 @@
 // A score out of 100, green (85+), amber (60+) or red, with a label for screen readers.
 import { scoreTone } from '@shared/score';
 import { View } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import { Txt } from './Text';
 
 export default function ScorePill({ score, label }: { score: number | null; label?: string }) {

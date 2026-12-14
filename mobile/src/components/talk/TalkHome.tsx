@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import SmallLink from '@/components/ui/SmallLink';
 import { Title, Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function TalkHome({
   username,

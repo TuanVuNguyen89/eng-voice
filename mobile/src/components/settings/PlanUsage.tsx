@@ -4,10 +4,10 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import SettingRow from '@/components/settings/SettingRow';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function PlanUsage() {
   const { t, i18n } = useTranslation();

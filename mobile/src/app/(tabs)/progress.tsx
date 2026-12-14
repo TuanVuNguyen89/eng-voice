@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import Mascot from '@/components/brand/Mascot';
 import Scene from '@/components/brand/Scene';
 import ActivityChart from '@/components/progress/ActivityChart';
@@ -17,10 +17,10 @@ import LoadError from '@/components/ui/LoadError';
 import Panel from '@/components/ui/Panel';
 import Stat from '@/components/ui/Stat';
 import { Title, Txt } from '@/components/ui/Text';
-import { dateText } from '@/format';
+import { dateText } from '@/lib/format';
 import { useProgress } from '@/state/progress';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 /** A short note from Sao about the learner's practice, from their own numbers. */
 function SaoNote({ data, focus }: { data: Progress; focus?: string }) {

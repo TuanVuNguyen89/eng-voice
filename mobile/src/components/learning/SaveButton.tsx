@@ -1,5 +1,5 @@
 // "Save" next to a correction, a tip or a phrase: adds it to the notebook for review.
-// kind/text/prompt/note: see backend/app/vocab.py. Shows "Saved" once it is in the notebook.
+// kind/text/prompt/note: see backend/app/services/vocab.py. Shows "Saved" once it is in the notebook.
 import type { VocabKind } from '@shared/apiClient';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import Icon from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
 import { useVocab } from '@/state/vocab';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const MAX_TEXT = 300; // the server's limits (backend/app/main.py, VocabIn)
 const MAX_NOTE = 500;

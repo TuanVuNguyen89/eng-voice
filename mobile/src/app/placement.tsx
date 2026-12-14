@@ -7,17 +7,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import LevelResult from '@/components/progress/LevelResult';
 import Button from '@/components/ui/Button';
 import Field from '@/components/ui/Field';
 import LoadError from '@/components/ui/LoadError';
 import { Title, Txt } from '@/components/ui/Text';
 import { useSay } from '@/hooks/useSay';
-import { hasRecognition, listenOnce, stopListening, stopSpeaking } from '@/speech';
+import { hasRecognition, listenOnce, stopListening, stopSpeaking } from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
 import { useProgress } from '@/state/progress';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 type Stage = 'intro' | 'test' | 'sending' | 'result';
 

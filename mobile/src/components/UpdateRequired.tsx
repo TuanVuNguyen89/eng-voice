@@ -5,7 +5,7 @@ import { Platform, View } from 'react-native';
 import Mascot from '@/components/brand/Mascot';
 import Scene from '@/components/brand/Scene';
 import { Title, Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function UpdateRequired({ minimum }: { minimum: string }) {
   const { t } = useTranslation();

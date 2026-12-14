@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import ScorePill from '@/components/ui/ScorePill';
 import { Txt } from '@/components/ui/Text';
 import type { Reading } from '@/hooks/useReadAloud';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function Verdict({
   result,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { playableOn, sniffAudio } from '../src/audioFormat.ts';
+import { playableOn, sniffAudio } from '../src/lib/audioFormat.ts';
 
 const bytes = (...parts) =>
   new Uint8Array(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)));

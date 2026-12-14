@@ -13,7 +13,7 @@ import LoadError from '@/components/ui/LoadError';
 import SearchField from '@/components/ui/SearchField';
 import { Title, Txt } from '@/components/ui/Text';
 import { useWorkspace, type TopicTarget } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 function Chip({
   icon,

@@ -17,10 +17,10 @@ import Panel from '@/components/ui/Panel';
 import SearchField from '@/components/ui/SearchField';
 import Segmented from '@/components/ui/Segmented';
 import { Title, Txt } from '@/components/ui/Text';
-import { dueText } from '@/format';
+import { dueText } from '@/lib/format';
 import { useVocab } from '@/state/vocab';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const KINDS = ['all', 'word', 'phrase', 'fix'] as const;
 type Kind = (typeof KINDS)[number];

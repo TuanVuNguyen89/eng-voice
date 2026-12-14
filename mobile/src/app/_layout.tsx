@@ -11,14 +11,14 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { useReminders } from '@/hooks/useReminders';
-import { setLanguage } from '@/i18n';
-import { prepareAudio } from '@/speech';
+import { setLanguage } from '@/lib/i18n';
+import { prepareAudio } from '@/lib/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
 import { ProgressProvider } from '@/state/progress';
 import { VocabProvider } from '@/state/vocab';
 import { WorkspaceProvider } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 // Keep the splash screen up until fonts, settings and the saved login are checked, so nothing flashes.
 SplashScreen.preventAutoHideAsync();

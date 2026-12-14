@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from app import stt
-from app.config import settings
+from app.core.config import settings
+from app.services import stt
 
 
 def test_sends_the_recording_and_returns_the_text(ai):

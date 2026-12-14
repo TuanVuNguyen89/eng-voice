@@ -1,5 +1,5 @@
 // The vocabulary notebook on the client: which items are due, what to suggest after speaking,
-// and how to label intervals. The schedule itself is computed by the server (backend/app/srs.py).
+// and how to label intervals. The schedule itself is computed by the server (backend/app/services/srs.py).
 
 export const GRADES = ['again', 'hard', 'good', 'easy'];
 export const REVIEW_BATCH = 20; // cards in one review session

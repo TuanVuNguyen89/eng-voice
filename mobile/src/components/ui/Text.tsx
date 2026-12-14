@@ -1,7 +1,7 @@
 // Text in the Meadow type scale. Every string on screen goes through <Txt> or <Title>,
 // so sizes, weights and colors stay consistent and follow the theme.
 import { Text, type TextProps } from 'react-native';
-import { fonts, useTheme, type Colors } from '@/theme';
+import { fonts, useTheme, type Colors } from '@/lib/theme';
 
 const SIZES = {
   caption: { fontSize: 12, lineHeight: 16 },

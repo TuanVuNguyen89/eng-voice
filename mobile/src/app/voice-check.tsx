@@ -20,9 +20,9 @@ import {
   supportsRecording,
   type TurnListener,
   type Voice,
-} from '@/speech';
+} from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 const LINE = "Hi! I'm Sao. Tell me about your day, and take your time.";
 

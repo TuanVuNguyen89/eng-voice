@@ -4,7 +4,7 @@ import { useLastNotificationResponse } from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
-import { clearReminders, syncReminders } from '@/notifications';
+import { clearReminders, syncReminders } from '@/lib/notifications';
 
 export function useReminders({
   ready,

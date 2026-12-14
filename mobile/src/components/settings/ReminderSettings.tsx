@@ -12,8 +12,8 @@ import {
   openNotificationSettings,
   reminderPermission,
   type Permission,
-} from '@/notifications';
-import { formatTime } from '@/reminderPlan';
+} from '@/lib/notifications';
+import { formatTime } from '@/lib/reminderPlan';
 import { usePrefs } from '@/state/prefs';
 import SettingRow from './SettingRow';
 

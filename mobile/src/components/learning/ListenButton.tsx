@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 import Icon from '@/components/ui/Icon';
 import { useSay } from '@/hooks/useSay';
-import { shape, useTheme } from '@/theme';
+import { shape, useTheme } from '@/lib/theme';
 
 export default function ListenButton({ text }: { text: string }) {
   const { t } = useTranslation();

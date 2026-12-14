@@ -14,7 +14,7 @@ import {
   prepareAudio,
   speak,
   stopListening,
-} from '../src/speech.ts';
+} from '../src/lib/speech.ts';
 
 const starts = () => rec.calls.filter((c) => c[0] === 'start');
 const result = (transcript, isFinal = false) => rec.emit('result', { isFinal, results: [{ transcript }] });

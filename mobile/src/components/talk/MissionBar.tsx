@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import Panel from '@/components/ui/Panel';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function MissionBar({
   scenario,

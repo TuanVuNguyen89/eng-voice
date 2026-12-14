@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { privacyUrl } from '@/api';
+import { privacyUrl } from '@/lib/api';
 import Logo from '@/components/brand/Logo';
 import Scene from '@/components/brand/Scene';
 import Badge from '@/components/ui/Badge';
@@ -13,13 +13,13 @@ import Field from '@/components/ui/Field';
 import Panel from '@/components/ui/Panel';
 import Segmented from '@/components/ui/Segmented';
 import { Title, Txt } from '@/components/ui/Text';
-import { LANGUAGES, resolveLanguage } from '@/i18n';
+import { LANGUAGES, resolveLanguage } from '@/lib/i18n';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
-import { loadRemember, type UiLang } from '@/storage';
-import { useTheme } from '@/theme';
+import { loadRemember, type UiLang } from '@/lib/storage';
+import { useTheme } from '@/lib/theme';
 
-const MIN_PASSWORD = 6; // same rule as backend/app/auth.py
+const MIN_PASSWORD = 6; // same rule as backend/app/services/auth.py
 
 export default function Login() {
   const { t, i18n } = useTranslation();

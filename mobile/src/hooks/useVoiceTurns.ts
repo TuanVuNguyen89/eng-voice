@@ -6,12 +6,12 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, AppState } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import type { ChatMessage } from '@/components/talk/MessageBubble';
 import type { Phase } from '@/components/talk/MicDock';
-import { micOpened, turnSent } from '@/haptics';
-import { refreshReminders } from '@/notifications';
-import { discardRecording, recordingUpload } from '@/recording';
+import { micOpened, turnSent } from '@/lib/haptics';
+import { refreshReminders } from '@/lib/notifications';
+import { discardRecording, recordingUpload } from '@/lib/recording';
 import {
   createTurnListener,
   hasRecognition,
@@ -19,7 +19,7 @@ import {
   speak,
   stopSpeaking,
   type TurnListener,
-} from '@/speech';
+} from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
 
 export type RolePlay = Scenario & { goals_done: number[] };

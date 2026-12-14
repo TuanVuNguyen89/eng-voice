@@ -10,7 +10,7 @@ import { useAuth } from '@/state/auth';
 import { useProgress } from '@/state/progress';
 import { useVocab } from '@/state/vocab';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function TalkTab() {
   const { t } = useTranslation();

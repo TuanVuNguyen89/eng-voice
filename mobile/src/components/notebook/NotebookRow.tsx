@@ -9,9 +9,9 @@ import ListenButton from '@/components/learning/ListenButton';
 import Button from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
-import { dueText } from '@/format';
+import { dueText } from '@/lib/format';
 import { useVocab } from '@/state/vocab';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function NotebookRow({
   item,

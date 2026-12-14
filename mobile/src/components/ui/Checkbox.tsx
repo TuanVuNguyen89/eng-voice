@@ -1,6 +1,6 @@
 // A tick box with its label, the whole row tappable ("Remember me").
 import { Pressable, View } from 'react-native';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import Icon from './Icon';
 import { Txt } from './Text';
 

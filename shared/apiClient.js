@@ -128,7 +128,7 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
 
     listSessions: () => request('/sessions'),
     createSession: (topicId) => postJson('/sessions', { topic_id: topicId }),
-    // Role-plays: Sao plays a part and the learner has goals to reach (see backend/app/scenarios.json).
+    // Role-plays: Sao plays a part and the learner has goals to reach (see backend/app/content/scenarios.json).
     getScenarios: () => request('/scenarios'),
     createRolePlay: (scenarioId) => postJson('/sessions', { scenario_id: scenarioId }),
     getSession: (id) => request(`/sessions/${id}`),

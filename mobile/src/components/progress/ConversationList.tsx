@@ -10,8 +10,8 @@ import Panel from '@/components/ui/Panel';
 import ScorePill from '@/components/ui/ScorePill';
 import SearchField from '@/components/ui/SearchField';
 import { Txt } from '@/components/ui/Text';
-import { whenText } from '@/format';
-import { useTheme } from '@/theme';
+import { whenText } from '@/lib/format';
+import { useTheme } from '@/lib/theme';
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   const { colors } = useTheme();

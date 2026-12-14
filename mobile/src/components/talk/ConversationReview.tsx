@@ -4,7 +4,7 @@ import type { ExplainLang, SessionReview } from '@shared/apiClient';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import Mascot from '@/components/brand/Mascot';
 import { CorrectionRow, PhraseRow, WordRow } from '@/components/learning/FixRows';
 import Icon from '@/components/ui/Icon';
@@ -12,7 +12,7 @@ import LoadError from '@/components/ui/LoadError';
 import Panel from '@/components/ui/Panel';
 import Stat from '@/components/ui/Stat';
 import { Txt } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (

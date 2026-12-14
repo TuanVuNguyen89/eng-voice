@@ -6,17 +6,17 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import ConversationReview from '@/components/talk/ConversationReview';
 import MessageBubble from '@/components/talk/MessageBubble';
 import Button from '@/components/ui/Button';
 import LoadError from '@/components/ui/LoadError';
 import Panel from '@/components/ui/Panel';
 import { Title, Txt } from '@/components/ui/Text';
-import { dateText } from '@/format';
+import { dateText } from '@/lib/format';
 import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function ConversationScreen() {
   const { t } = useTranslation();

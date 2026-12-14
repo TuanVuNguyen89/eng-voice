@@ -14,7 +14,7 @@ import { Txt } from '@/components/ui/Text';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { useVoiceTurns } from '@/hooks/useVoiceTurns';
 import { usePrefs } from '@/state/prefs';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import ConversationReview from './ConversationReview';
 import MessageBubble, { LiveBubble, TypingBubble } from './MessageBubble';
 import MicDock, { type Phase } from './MicDock';

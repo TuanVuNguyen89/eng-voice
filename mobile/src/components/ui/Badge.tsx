@@ -1,7 +1,7 @@
 // The grey pill above a title ("Sao · AI speaking partner"), optionally with Sao and a status dot.
 import { View } from 'react-native';
 import Mascot from '@/components/brand/Mascot';
-import { useTheme } from '@/theme';
+import { useTheme } from '@/lib/theme';
 import { Txt } from './Text';
 
 export default function Badge({
