@@ -8,6 +8,7 @@ never sees what learners said or typed in conversations, their recordings or the
 Every change (a plan, signing a learner out, handling feedback) is written to admin_actions.
 """
 
+import datetime as dt
 import hmac
 import json
 import time
@@ -20,6 +21,7 @@ from sqlalchemy.orm import Session as DBSession
 
 from . import auth, limits
 from .config import settings
+from .db import get_db
 from .models import Feedback
 
 MIN_TOKEN_LEN = 32
@@ -96,4 +98,118 @@ def _feedback_out(f: Feedback, username: str | None) -> dict:
         "admin_note": f.admin_note,
         "created_at": _iso(f.created_at),
         "handled_at": _iso(f.handled_at),
+    }
+
+
+# ----- overview -----
+
+
+@router.get("/overview")
+def overview(db: DBSession = Depends(get_db)):
+    today = limits.today()
+    start = today - dt.timedelta(days=29)
+    p = {"today": today, "start": start}
+    act = f"SELECT DISTINCT s.user_id, {vn_day('m.created_at')} AS d FROM {TURNS}"
+
+    def active(days: int) -> int:
+        return _one(
+            db,
+            f"SELECT count(DISTINCT user_id) FROM ({act}) a WHERE d > :today - :n",
+            today=today,
+            n=days,
+        )
+
+    users = {
+        "total": _one(db, "SELECT count(*) FROM users"),
+        "new_7d": _one(db, f"SELECT count(*) FROM users WHERE {vn_day('created_at')} > :t - 7", t=today),
+        "new_30d": _one(db, f"SELECT count(*) FROM users WHERE {vn_day('created_at')} > :t - 30", t=today),
+        "premium": _one(db, f"SELECT count(*) FROM users u WHERE {PREMIUM_NOW}"),
+        "active_today": active(1),
+        "active_7d": active(7),
+        "active_30d": active(30),
+    }
+    free_limit = limits.PER_DAY["free"]
+    practice = {
+        "turns_today": _one(db, f"SELECT count(*) FROM {TURNS} AND {vn_day('m.created_at')} = :t", t=today),
+        "turns_7d": _one(db, f"SELECT count(*) FROM {TURNS} AND {vn_day('m.created_at')} > :t - 7", t=today),
+        "conversations_7d": _one(
+            db,
+            f"SELECT count(DISTINCT s.id) FROM {TURNS} AND {vn_day('m.created_at')} > :t - 7",
+            t=today,
+        ),
+        "ai_today": _one(db, "SELECT sum(count) FROM ai_usage WHERE day = :t", t=today),
+        "ai_7d": _one(db, "SELECT sum(count) FROM ai_usage WHERE day > :t - 7", t=today),
+        "at_free_limit_today": 0
+        if free_limit <= 0
+        else _one(
+            db,
+            f"SELECT count(*) FROM ai_usage a JOIN users u ON u.id = a.user_id "
+            f"WHERE a.day = :t AND a.count >= :lim AND NOT {PREMIUM_NOW}",
+            t=today,
+            lim=free_limit,
+        ),
+    }
+    series = _rows(
+        db,
+        f"""
+        WITH days AS (SELECT generate_series(:start, :today, interval '1 day')::date AS day),
+        su AS (SELECT {vn_day("created_at")} AS day, count(*) AS n FROM users GROUP BY 1),
+        tu AS (SELECT {vn_day("m.created_at")} AS day, count(*) AS n,
+                      count(DISTINCT s.user_id) AS people FROM {TURNS} GROUP BY 1),
+        ai AS (SELECT day, sum(count) AS n FROM ai_usage GROUP BY 1)
+        SELECT days.day, coalesce(su.n, 0) AS signups, coalesce(tu.people, 0) AS active,
+               coalesce(tu.n, 0) AS turns, coalesce(ai.n, 0) AS ai
+        FROM days LEFT JOIN su USING (day) LEFT JOIN tu USING (day) LEFT JOIN ai USING (day)
+        ORDER BY days.day""",
+        **p,
+    )
+    for row in series:
+        row["day"] = row["day"].isoformat()
+        for k in ("signups", "active", "turns", "ai"):
+            row[k] = int(row[k])
+    # Of the learners who signed up in a window, how many came back the next day / within a week.
+    retention = _rows(
+        db,
+        f"""
+        WITH act AS ({act}),
+        joined AS (SELECT id, {vn_day("created_at")} AS d0 FROM users)
+        SELECT
+          count(*) FILTER (WHERE d0 BETWEEN :today - 30 AND :today - 1) AS d1_cohort,
+          count(*) FILTER (WHERE d0 BETWEEN :today - 30 AND :today - 1 AND EXISTS
+            (SELECT 1 FROM act WHERE act.user_id = joined.id AND act.d = d0 + 1)) AS d1_back,
+          count(*) FILTER (WHERE d0 BETWEEN :today - 37 AND :today - 7) AS d7_cohort,
+          count(*) FILTER (WHERE d0 BETWEEN :today - 37 AND :today - 7 AND EXISTS
+            (SELECT 1 FROM act WHERE act.user_id = joined.id AND act.d BETWEEN d0 + 1 AND d0 + 7))
+            AS d7_back
+        FROM joined""",
+        today=today,
+    )[0]
+    topics = _rows(
+        db,
+        f"""SELECT coalesce(s.scenario_id, s.topic_id) AS key, s.scenario_id IS NOT NULL AS roleplay,
+                   count(DISTINCT s.id) AS conversations
+            FROM {TURNS} AND {vn_day("m.created_at")} > :today - 30
+            GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10""",
+        today=today,
+    )
+    levels = _rows(
+        db,
+        """SELECT level, count(*) AS learners FROM (
+             SELECT DISTINCT ON (user_id) user_id, level FROM placement_results
+             ORDER BY user_id, created_at DESC) latest
+           GROUP BY level ORDER BY level""",
+    )
+    return {
+        "today": today.isoformat(),
+        "users": users,
+        "practice": practice,
+        "free_daily_limit": free_limit,
+        "feedback_new": _one(db, "SELECT count(*) FROM feedback WHERE status = 'new'"),
+        "series": series,
+        "retention": {
+            "d1": {"cohort": retention["d1_cohort"], "returned": retention["d1_back"]},
+            "d7": {"cohort": retention["d7_cohort"], "returned": retention["d7_back"]},
+        },
+        "topics": [{**t, "name": _name(t["key"])} for t in topics],
+        "levels": levels,
     }
