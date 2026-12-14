@@ -14,8 +14,9 @@ import json
 import time
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session as DBSession
 
@@ -213,3 +214,69 @@ def overview(db: DBSession = Depends(get_db)):
         "topics": [{**t, "name": _name(t["key"])} for t in topics],
         "levels": levels,
     }
+
+
+# ----- learners -----
+
+USER_STATS = """
+    LEFT JOIN (
+      SELECT s.user_id, count(m.id) FILTER (WHERE m.role = 'user') AS turns,
+             count(DISTINCT s.id) FILTER (WHERE m.role = 'user') AS conversations,
+             max(m.created_at) FILTER (WHERE m.role = 'user') AS last_active_at
+      FROM sessions s LEFT JOIN messages m ON m.session_id = s.id GROUP BY s.user_id
+    ) st ON st.user_id = u.id
+    LEFT JOIN ai_usage au ON au.user_id = u.id AND au.day = :today
+    LEFT JOIN LATERAL (
+      SELECT level FROM placement_results p WHERE p.user_id = u.id ORDER BY created_at DESC LIMIT 1
+    ) pl ON true"""
+SORTS = {
+    "recent": "u.created_at DESC",
+    "active": "st.last_active_at DESC NULLS LAST",
+    "turns": "coalesce(st.turns, 0) DESC, u.created_at DESC",
+}
+
+
+def _user_row(r: dict) -> dict:
+    return {
+        "id": str(r["id"]),
+        "username": r["username"],
+        "plan": _plan(r),
+        "plan_until": _iso(r["plan_until"]) if _plan(r) == "premium" else None,
+        "created_at": _iso(r["created_at"]),
+        "last_active_at": _iso(r["last_active_at"]),
+        "turns": int(r["turns"] or 0),
+        "conversations": int(r["conversations"] or 0),
+        "ai_today": int(r["ai_today"] or 0),
+        "level": r["level"],
+    }
+
+
+@router.get("/users")
+def list_users(
+    db: DBSession = Depends(get_db),
+    q: Annotated[str, Query(max_length=32)] = "",
+    plan: Literal["", "free", "premium"] = "",
+    sort: Literal["recent", "active", "turns"] = "recent",
+    page: Annotated[int, Query(ge=1, le=10_000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+):
+    where = ["(:q = '' OR u.username ILIKE :pattern)"]
+    if plan == "premium":
+        where.append(PREMIUM_NOW)
+    elif plan == "free":
+        where.append(f"NOT {PREMIUM_NOW}")
+    clause = " AND ".join(where)
+    pattern = "%" + q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    params = {"q": q.strip(), "pattern": pattern, "today": limits.today()}
+    total = _one(db, f"SELECT count(*) FROM users u WHERE {clause}", **params)
+    rows = _rows(
+        db,
+        f"""SELECT u.id, u.username, u.created_at, u.plan, u.plan_until, st.turns, st.conversations,
+                   st.last_active_at, au.count AS ai_today, pl.level
+            FROM users u {USER_STATS} WHERE {clause}
+            ORDER BY {SORTS[sort]} LIMIT :limit OFFSET :offset""",
+        **params,
+        limit=page_size,
+        offset=(page - 1) * page_size,
+    )
+    return {"items": [_user_row(r) for r in rows], "total": total, "page": page, "page_size": page_size}
