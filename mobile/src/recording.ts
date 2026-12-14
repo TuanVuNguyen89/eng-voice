@@ -3,7 +3,7 @@
 import { File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import { api, type AudioFile } from '@/lib/api';
-import { playableOn, sniffAudio, type AudioFormat } from '@/audioFormat';
+import { playableOn, sniffAudio, type AudioFormat } from '@/lib/audioFormat';
 
 /** The recording in the shape the API uploads. */
 export const recordingUpload = (uri: string): AudioFile => ({ uri, name: 'turn.wav', type: 'audio/wav' });
