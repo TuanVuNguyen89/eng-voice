@@ -22,6 +22,8 @@ class Settings:
     # on BASIC_AUTH_UNTIL (a date, Vietnam time; empty: no end); ALLOW_BASIC_AUTH=false stops it now.
     allow_basic_auth: bool = os.getenv("ALLOW_BASIC_AUTH", "true").lower() != "false"
     basic_auth_until: str = os.getenv("BASIC_AUTH_UNTIL", "2027-01-10").strip()
+    # The admin console (Admin Hub) calls /api/admin/* with this bearer token. Empty: no admin API.
+    admin_api_token: str = os.getenv("ADMIN_API_TOKEN", "").strip()
 
 
 settings = Settings()
