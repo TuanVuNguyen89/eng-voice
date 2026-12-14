@@ -12,18 +12,19 @@ import datetime as dt
 import hmac
 import json
 import time
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session as DBSession
 
 from . import auth, limits
 from .config import settings
 from .db import get_db
-from .models import Feedback
+from .models import AuthSession, Feedback, User
 
 MIN_TOKEN_LEN = 32
 VN_DAY = "(({col}) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date"
@@ -280,3 +281,68 @@ def list_users(
         offset=(page - 1) * page_size,
     )
     return {"items": [_user_row(r) for r in rows], "total": total, "page": page, "page_size": page_size}
+
+
+def _get_user(db: DBSession, user_id: uuid.UUID) -> User:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(404, "No such learner")
+    return user
+
+
+@router.get("/users/{user_id}")
+def user_detail(user_id: uuid.UUID, db: DBSession = Depends(get_db)):
+    user = _get_user(db, user_id)
+    today = limits.today()
+    row = _rows(
+        db,
+        f"""SELECT u.id, u.username, u.created_at, u.plan, u.plan_until, st.turns, st.conversations,
+                   st.last_active_at, au.count AS ai_today, pl.level
+            FROM users u {USER_STATS} WHERE u.id = :id""",
+        id=user.id,
+        today=today,
+    )[0]
+    usage = _rows(
+        db,
+        """SELECT d::date AS day, coalesce(a.count, 0) AS ai
+           FROM generate_series(:today - 13, :today, interval '1 day') d
+           LEFT JOIN ai_usage a ON a.user_id = :id AND a.day = d::date ORDER BY d""",
+        id=user.id,
+        today=today,
+    )
+    topics = _rows(
+        db,
+        f"""SELECT coalesce(s.scenario_id, s.topic_id) AS key, s.scenario_id IS NOT NULL AS roleplay,
+                   count(DISTINCT s.id) AS conversations, count(*) AS turns
+            FROM {TURNS} AND s.user_id = :id GROUP BY 1, 2 ORDER BY 3 DESC""",
+        id=user.id,
+    )
+    now = dt.datetime.now(dt.UTC)
+    devices = db.scalars(
+        select(AuthSession)
+        .where(AuthSession.user_id == user.id, AuthSession.expires_at > now)
+        .order_by(AuthSession.last_used_at.desc())
+    ).all()
+    feedback = db.scalars(
+        select(Feedback).where(Feedback.user_id == user.id).order_by(Feedback.created_at.desc()).limit(20)
+    ).all()
+    return {
+        **_user_row(row),
+        "daily_limit": limits.daily_limit(user) or None,
+        "usage": [{"day": u["day"].isoformat(), "ai": int(u["ai"])} for u in usage],
+        "topics": [{**t, "name": _name(t["key"])} for t in topics],
+        "placements": _rows(
+            db,
+            "SELECT level, created_at FROM placement_results WHERE user_id = :id ORDER BY created_at DESC",
+            id=user.id,
+        ),
+        "notebook": {
+            "items": _one(db, "SELECT count(*) FROM vocab_items WHERE user_id = :id", id=user.id),
+            "mastered": _one(db, "SELECT count(*) FROM mastered_sentences WHERE user_id = :id", id=user.id),
+        },
+        "devices": [
+            {"device": d.device, "created_at": _iso(d.created_at), "last_used_at": _iso(d.last_used_at)}
+            for d in devices
+        ],
+        "feedback": [_feedback_out(f, user.username) for f in feedback],
+    }
