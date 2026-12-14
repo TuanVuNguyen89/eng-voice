@@ -1,19 +1,19 @@
-"""Regenerate backend/app/topics.json from backend/samples_src.py.
+"""Regenerate backend/app/content/topics.json from backend/tools/samples_src.py.
 
 Edit SAMPLES / STARTERS in samples_src.py, then run from the repo root:
-    python backend/scripts/build_topics.py
+    python backend/tools/build_topics.py
 """
 
 import json
 import sys
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BACKEND))
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
 
 import samples_src as src  # noqa: E402
 
-path = BACKEND / "app" / "topics.json"
+path = TOOLS.parent / "app" / "content" / "topics.json"
 topics = json.loads(path.read_text(encoding="utf-8"))
 
 ids = {t["id"] for t in topics}
