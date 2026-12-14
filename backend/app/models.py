@@ -75,7 +75,7 @@ class MasteredSentence(Base):
 
 
 class VocabItem(Base):
-    """One entry in the learner's notebook, with its spaced-repetition state (see services/srs.py, services/vocab.py)."""
+    """One entry in the learner's notebook, with its spaced-repetition state (services/srs.py, vocab.py)."""
 
     __tablename__ = "vocab_items"
     __table_args__ = (UniqueConstraint("user_id", "text_key"),)
@@ -110,7 +110,7 @@ class PlacementResult(Base):
 
 
 class AiUsage(Base):
-    """How many AI calls a learner made on one day (Vietnam time), for the daily limit (services/limits.py)."""
+    """How many AI calls a learner made on one day (Vietnam time), for the daily limit (services/limits)."""
 
     __tablename__ = "ai_usage"
 
