@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
 
-from . import auth, limits, observability, placement, srs, storage, vocab
+from . import admin, auth, limits, observability, placement, srs, storage, vocab
 from .auth import current_user, forget_user, hash_password, validate_new_account
 from .config import settings
 from .db import get_db, init_db
@@ -42,6 +42,7 @@ MAX_AUDIO_BYTES = 15 * 1024 * 1024
 
 observability.init()  # before the app, so Sentry hooks into FastAPI (only with SENTRY_DSN)
 app = FastAPI(title="Speak English API")
+app.include_router(admin.router)
 
 
 @app.on_event("startup")
