@@ -461,3 +461,39 @@ def handle_feedback(feedback_id: uuid.UUID, body: FeedbackChange, db: DBSession 
     )
     db.commit()
     return _feedback_out(f, user.username if user else None)
+
+
+# ----- audit log and system -----
+
+
+@router.get("/audit")
+def audit(
+    db: DBSession = Depends(get_db),
+    action: Literal["", "plan", "sign_out", "feedback"] = "",
+    page: Annotated[int, Query(ge=1, le=10_000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 50,
+):
+    query = select(AdminAction)
+    if action:
+        query = query.where(AdminAction.action == action)
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    rows = db.scalars(
+        query.order_by(AdminAction.created_at.desc()).limit(page_size).offset((page - 1) * page_size)
+    ).all()
+    return {
+        "items": [
+            {
+                "id": str(a.id),
+                "action": a.action,
+                "user_id": str(a.user_id) if a.user_id else None,
+                "username": a.username,
+                "detail": a.detail,
+                "reason": a.reason,
+                "created_at": _iso(a.created_at),
+            }
+            for a in rows
+        ],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
