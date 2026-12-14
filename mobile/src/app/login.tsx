@@ -19,7 +19,7 @@ import { usePrefs } from '@/state/prefs';
 import { loadRemember, type UiLang } from '@/lib/storage';
 import { useTheme } from '@/lib/theme';
 
-const MIN_PASSWORD = 6; // same rule as backend/app/auth.py
+const MIN_PASSWORD = 6; // same rule as backend/app/services/auth.py
 
 export default function Login() {
   const { t, i18n } = useTranslation();
