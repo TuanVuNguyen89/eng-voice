@@ -130,6 +130,10 @@ class Feedback(Base):
     message: Mapped[str] = mapped_column(Text)
     app: Mapped[str] = mapped_column(String(64), default="")  # "web" or "ios 0.2.0", for bugs
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    # Handled in the admin console: "new" until someone marks it "done", with an optional note.
+    status: Mapped[str] = mapped_column(String(16), default="new", server_default="new")
+    admin_note: Mapped[str] = mapped_column(Text, default="", server_default="")
+    handled_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class AuthSession(Base):
