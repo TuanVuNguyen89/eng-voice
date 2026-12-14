@@ -24,7 +24,7 @@ def get_db():
 
 def init_db(retries: int = 30, delay: float = 2.0) -> None:
     """Create tables once PostgreSQL accepts connections (compose starts it in parallel)."""
-    from . import models  # noqa: F401  (registers the models on Base)
+    from .. import models  # noqa: F401  (registers the models on Base)
 
     for attempt in range(1, retries + 1):
         try:

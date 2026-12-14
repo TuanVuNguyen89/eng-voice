@@ -5,7 +5,7 @@ from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text,
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .db import Base
+from .core.db import Base
 
 
 def utcnow() -> dt.datetime:
@@ -75,7 +75,7 @@ class MasteredSentence(Base):
 
 
 class VocabItem(Base):
-    """One entry in the learner's notebook, with its spaced-repetition state (see srs.py, vocab.py)."""
+    """One entry in the learner's notebook, with its spaced-repetition state (see services/srs.py, services/vocab.py)."""
 
     __tablename__ = "vocab_items"
     __table_args__ = (UniqueConstraint("user_id", "text_key"),)
@@ -98,7 +98,7 @@ class VocabItem(Base):
 
 
 class PlacementResult(Base):
-    """One placement test: the estimated CEFR level and the rating behind it (see placement.py)."""
+    """One placement test: the estimated CEFR level and the rating behind it (see services/placement.py)."""
 
     __tablename__ = "placement_results"
 
@@ -110,7 +110,7 @@ class PlacementResult(Base):
 
 
 class AiUsage(Base):
-    """How many AI calls a learner made on one day (Vietnam time), for the daily limit (limits.py)."""
+    """How many AI calls a learner made on one day (Vietnam time), for the daily limit (services/limits.py)."""
 
     __tablename__ = "ai_usage"
 
