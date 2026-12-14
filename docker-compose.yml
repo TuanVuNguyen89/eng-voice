@@ -61,6 +61,9 @@ services:
       # date; empty = no end). ALLOW_BASIC_AUTH=false stops it at once.
       ALLOW_BASIC_AUTH: ${ALLOW_BASIC_AUTH:-true}
       BASIC_AUTH_UNTIL: ${BASIC_AUTH_UNTIL-2027-01-10}
+      # The admin console (Admin Hub) calls /api/admin/* with this bearer token (32+ characters).
+      # Empty: there is no admin API.
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:-}
       # Error reports (optional): Sentry DSNs for the backend and for the web app.
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}
