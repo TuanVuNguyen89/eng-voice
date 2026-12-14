@@ -1,4 +1,4 @@
-from app import placement as p
+from app.services import placement as p
 
 
 def answers(n_words: int) -> list[dict]:
