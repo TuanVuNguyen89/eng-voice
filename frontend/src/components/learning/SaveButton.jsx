@@ -8,7 +8,7 @@ const MAX_NOTE = 500;
 
 /**
  * "Save" next to a correction, a tip or a phrase: adds it to the notebook for review.
- * kind/text/prompt/note: see backend/app/vocab.py. Shows "Saved" once it is in the notebook.
+ * kind/text/prompt/note: see backend/app/services/vocab.py. Shows "Saved" once it is in the notebook.
  */
 export default function SaveButton({ kind, text, prompt = '', note = '' }) {
   const { t } = useTranslation();
