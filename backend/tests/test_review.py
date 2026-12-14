@@ -1,4 +1,4 @@
-from app import review
+from app.services import review
 
 
 def fb(score=None, corrections=(), tips=()):
