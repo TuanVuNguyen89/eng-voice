@@ -6,7 +6,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, isAuthError } from '@/lib/api';
-import { loadAuth, saveAuth, saveRemember } from '@/storage';
+import { loadAuth, saveAuth, saveRemember } from '@/lib/storage';
 
 // Where the learner signs in, as the server records it: "ios 0.2.0".
 const DEVICE = `${Platform.OS} ${Constants.expoConfig?.version ?? ''}`.trim();

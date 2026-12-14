@@ -27,7 +27,7 @@ import { englishVoices, type Voice } from '@/lib/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';
-import { saveMasteredCache, type ThemePref, type UiLang } from '@/storage';
+import { saveMasteredCache, type ThemePref, type UiLang } from '@/lib/storage';
 import { useTheme } from '@/theme';
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark'];

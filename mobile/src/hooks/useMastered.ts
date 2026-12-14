@@ -6,7 +6,7 @@ import { AppState } from 'react-native';
 import { addLocal, applyServer, cacheFor, nextUpload, type MasteredCache } from '@shared/mastered';
 import { api } from '@/lib/api';
 import { useAuth } from '@/state/auth';
-import { loadMasteredCache, saveMasteredCache } from '@/storage';
+import { loadMasteredCache, saveMasteredCache } from '@/lib/storage';
 
 export function useMastered() {
   const { username } = useAuth();

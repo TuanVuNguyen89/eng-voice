@@ -5,7 +5,7 @@ import vi from '@shared/i18n/vi.json';
 import { getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import type { UiLang } from '@/storage';
+import type { UiLang } from '@/lib/storage';
 
 export const LANGUAGES: { value: UiLang; label: string }[] = [
   { value: 'en', label: 'English' },
