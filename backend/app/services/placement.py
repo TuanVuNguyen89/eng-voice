@@ -2,7 +2,7 @@
 
 Part 1, four sentences to read aloud (A1 to B2), scored by word match.
 Part 2, three open questions, rated by the AI. Without the AI, a rough level comes from the
-reading scores and how much the learner said. Pure functions; the endpoints are in main.py.
+reading scores and how much the learner said. Pure functions; the endpoints are in api/placement.py.
 """
 
 import difflib
