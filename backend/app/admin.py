@@ -18,13 +18,14 @@ from types import SimpleNamespace
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session as DBSession
 
 from . import auth, limits
 from .config import settings
 from .db import get_db
-from .models import AuthSession, Feedback, User
+from .models import AdminAction, AuthSession, Feedback, User
 
 MIN_TOKEN_LEN = 32
 VN_DAY = "(({col}) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date"
@@ -346,3 +347,36 @@ def user_detail(user_id: uuid.UUID, db: DBSession = Depends(get_db)):
         ],
         "feedback": [_feedback_out(f, user.username) for f in feedback],
     }
+
+
+Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class PlanChange(BaseModel):
+    plan: Literal["free", "premium"]
+    days: int | None = Field(default=None, ge=1, le=3650)  # premium only; None = no end
+    reason: Reason
+
+
+@router.post("/users/{user_id}/plan")
+def set_plan(user_id: uuid.UUID, body: PlanChange, db: DBSession = Depends(get_db)):
+    """Gives premium (for some days, or with no end) or puts the learner back on free."""
+    user = _get_user(db, user_id)
+    before = {"plan": limits.plan_of(user), "until": _iso(user.plan_until)}
+    user.plan = body.plan
+    user.plan_until = (
+        dt.datetime.now(dt.UTC) + dt.timedelta(days=body.days)
+        if body.plan == "premium" and body.days
+        else None
+    )
+    db.add(
+        AdminAction(
+            action="plan",
+            user_id=user.id,
+            username=user.username,
+            detail={"from": before, "to": {"plan": body.plan, "until": _iso(user.plan_until)}},
+            reason=body.reason,
+        )
+    )
+    db.commit()
+    return limits.usage(db, user)
