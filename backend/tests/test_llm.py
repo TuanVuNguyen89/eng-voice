@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from app import llm
+from app.services import llm
 
 
 def completion(content) -> httpx.Response:
