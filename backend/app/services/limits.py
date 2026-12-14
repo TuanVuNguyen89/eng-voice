@@ -12,7 +12,7 @@ Registration is also limited per IP address (REGISTER_PER_HOUR, default 60, so a
 on one school network can still sign up), so the daily budget cannot be multiplied by opening
 new accounts.
 
-Plans are set by hand for now (python -m app.plans, or deploy/vps-agent.sh plan); a payment
+Plans are set by hand for now (python -m app.cli.plans, or deploy/vps-agent.sh plan); a payment
 webhook would set the same two columns, users.plan and users.plan_until.
 """
 
@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DBSession
 
-from .models import AiUsage, User
+from ..models import AiUsage, User
 
 PER_MINUTE = int(os.getenv("AI_PER_MINUTE", "30"))
 PER_DAY = {
