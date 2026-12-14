@@ -17,7 +17,7 @@ import LoadError from '@/components/ui/LoadError';
 import Panel from '@/components/ui/Panel';
 import Stat from '@/components/ui/Stat';
 import { Title, Txt } from '@/components/ui/Text';
-import { dateText } from '@/format';
+import { dateText } from '@/lib/format';
 import { useProgress } from '@/state/progress';
 import { useWorkspace } from '@/state/workspace';
 import { useTheme } from '@/theme';
