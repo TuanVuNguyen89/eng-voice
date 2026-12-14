@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from app import srs
+from app.services import srs
 
 NOW = dt.datetime(2026, 12, 10, 14, 30, tzinfo=dt.UTC)
 
