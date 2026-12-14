@@ -4,9 +4,11 @@ import { test } from 'node:test';
 import { ICONS } from '../icons.js';
 import { scenarioStyle, TOPIC_GROUPS, topicStyle } from '../topicStyle.js';
 
-const topics = JSON.parse(readFileSync(new URL('../../backend/app/topics.json', import.meta.url), 'utf8'));
+const topics = JSON.parse(
+  readFileSync(new URL('../../backend/app/content/topics.json', import.meta.url), 'utf8'),
+);
 const scenarios = JSON.parse(
-  readFileSync(new URL('../../backend/app/scenarios.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../backend/app/content/scenarios.json', import.meta.url), 'utf8'),
 );
 const ids = (data) => (Array.isArray(data) ? data : Object.values(data).flat()).map((x) => x.id ?? x);
 
