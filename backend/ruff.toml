@@ -18,12 +18,12 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-"samples_src.py" = ["E501"]  # data: one long line per topic reads better than wrapped strings
-"app/llm.py" = ["E501"]      # the prompt goes to the model exactly as written; wrapping it would change it
+"tools/samples_src.py" = ["E501"]  # data: one long line per topic reads better than wrapped strings
+"app/services/llm.py" = ["E501"]      # the prompt goes to the model exactly as written; wrapping it would change it
 
 [lint.isort]
 combine-as-imports = true
 
 [format]
 quote-style = "double"
-exclude = ["samples_src.py"]  # hand-laid data, see above
+exclude = ["tools/samples_src.py"]  # hand-laid data, see above
