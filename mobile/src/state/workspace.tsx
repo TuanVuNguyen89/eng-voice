@@ -16,7 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Alert } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import i18n from '@/i18n';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';

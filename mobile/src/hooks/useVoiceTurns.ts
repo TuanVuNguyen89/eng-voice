@@ -6,7 +6,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, AppState } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import type { ChatMessage } from '@/components/talk/MessageBubble';
 import type { Phase } from '@/components/talk/MicDock';
 import { micOpened, turnSent } from '@/haptics';

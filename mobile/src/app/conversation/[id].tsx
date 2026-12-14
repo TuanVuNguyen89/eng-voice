@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import ConversationReview from '@/components/talk/ConversationReview';
 import MessageBubble from '@/components/talk/MessageBubble';
 import Button from '@/components/ui/Button';

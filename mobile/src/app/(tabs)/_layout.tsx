@@ -6,7 +6,7 @@ import { Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import AppHeader from '@/components/layout/AppHeader';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import UpdateRequired from '@/components/UpdateRequired';

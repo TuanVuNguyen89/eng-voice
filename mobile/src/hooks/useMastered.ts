@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { addLocal, applyServer, cacheFor, nextUpload, type MasteredCache } from '@shared/mastered';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import { useAuth } from '@/state/auth';
 import { loadMasteredCache, saveMasteredCache } from '@/storage';
 

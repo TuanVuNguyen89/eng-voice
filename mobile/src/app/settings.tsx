@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api, privacyUrl } from '@/api';
+import { api, privacyUrl } from '@/lib/api';
 import ReminderDebug from '@/components/settings/ReminderDebug';
 import Devices from '@/components/settings/Devices';
 import PlanUsage from '@/components/settings/PlanUsage';

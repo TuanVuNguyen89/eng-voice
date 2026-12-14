@@ -2,7 +2,7 @@
 // cache), and downloading saved ones to replay them.
 import { File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
-import { api, type AudioFile } from '@/api';
+import { api, type AudioFile } from '@/lib/api';
 import { playableOn, sniffAudio, type AudioFormat } from '@/audioFormat';
 
 /** The recording in the shape the API uploads. */

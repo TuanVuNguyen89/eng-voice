@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import LoadError from '@/components/ui/LoadError';
 import { Txt } from '@/components/ui/Text';
 import DrillDeck, { type DrillItem } from './DrillDeck';

@@ -5,7 +5,7 @@ import type { Grade, NewVocabItem, VocabItem } from '@shared/apiClient';
 import { vocabKey } from '@shared/vocab';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import { useAuth } from '@/state/auth';
 
 const TICK_MS = 60 * 1000; // how often "due now" is re-checked while the app stays open

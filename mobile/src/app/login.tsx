@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { privacyUrl } from '@/api';
+import { privacyUrl } from '@/lib/api';
 import Logo from '@/components/brand/Logo';
 import Scene from '@/components/brand/Scene';
 import Badge from '@/components/ui/Badge';

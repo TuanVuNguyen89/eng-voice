@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
-import { api } from '@/api';
+import { api } from '@/lib/api';
 import Mascot from '@/components/brand/Mascot';
 import Scene from '@/components/brand/Scene';
 import ActivityChart from '@/components/progress/ActivityChart';
