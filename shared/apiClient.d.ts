@@ -1,4 +1,4 @@
-// Types for apiClient.js, used by the TypeScript mobile app. Shapes match backend/app/main.py.
+// Types for apiClient.js, used by the TypeScript mobile app. Shapes match backend/app/api/.
 
 export interface Feedback {
   score: number | null;
@@ -84,7 +84,7 @@ export interface Drills {
 // The language Sao explains corrections, tips and reviews in. The conversation itself stays English.
 export type ExplainLang = 'en' | 'vi';
 
-// GET /api/sessions/{id}/review, see backend/app/review.py.
+// GET /api/sessions/{id}/review, see backend/app/services/review.py.
 export interface SessionReview {
   turns: number;
   words: number;
@@ -102,7 +102,7 @@ export interface SessionReview {
 export type VocabKind = 'phrase' | 'fix' | 'word';
 export type Grade = 'again' | 'hard' | 'good' | 'easy';
 
-// One notebook entry (see backend/app/vocab.py for what prompt and note hold per kind).
+// One notebook entry (see backend/app/services/vocab.py for what prompt and note hold per kind).
 export interface VocabItem {
   id: string;
   kind: VocabKind;
