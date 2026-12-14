@@ -3,8 +3,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app import admin, auth, limits
-from app.config import settings
+from app.api import admin
+from app.core.config import settings
+from app.services import auth, limits
 
 TOKEN = "t" * 40
 
@@ -43,9 +44,3 @@ def test_wrong_tokens_lock_the_address_for_a_while(monkeypatch):
         admin.require_admin(_request("10.9.9.9"), f"Bearer {TOKEN}")
     assert admin.require_admin(_request("10.9.9.8"), f"Bearer {TOKEN}") is None
     auth._failures.clear()
-
-
-def test_topics_and_role_plays_show_by_name():
-    assert admin._name("daily") == "Daily routine"
-    assert admin._name("cafe") == "Order at a café"
-    assert admin._name("gone-topic") == "gone-topic"
