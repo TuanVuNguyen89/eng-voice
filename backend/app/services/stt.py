@@ -6,7 +6,7 @@ learner and send the audio here instead.
 
 import httpx
 
-from .config import settings
+from ..core.config import settings
 
 
 class STTError(Exception):
