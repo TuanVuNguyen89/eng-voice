@@ -3,7 +3,7 @@
 Each item keeps ease, interval (days), reps (successful reviews in a row) and lapses.
 Grading it again / hard / good / easy gives its next interval; "again" brings it back in
 ten minutes, the others on a later day, from the start of that day in the learner's time zone.
-Pure functions; the endpoints are in main.py.
+Pure functions; the endpoints are in api/notebook.py.
 """
 
 import datetime as dt
