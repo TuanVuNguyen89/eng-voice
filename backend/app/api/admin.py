@@ -10,10 +10,8 @@ Every change (a plan, signing a learner out, handling feedback) is written to ad
 
 import datetime as dt
 import hmac
-import json
 import time
 import uuid
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Annotated, Literal
 
@@ -22,24 +20,15 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session as DBSession
 
-from . import auth, limits, observability
-from .config import settings
-from .db import get_db
-from .models import AdminAction, AuthSession, Feedback, User
+from ..content import name_of
+from ..core import observability
+from ..core.config import settings
+from ..core.db import get_db
+from ..models import AdminAction, AuthSession, Feedback, User
+from ..services import auth, limits
 
 MIN_TOKEN_LEN = 32
 VN_DAY = "(({col}) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date"
-_names: dict[str, str] = {}
-
-
-def _name(key: str) -> str:
-    """A topic's or role-play's display name, from the same files the app uses."""
-    if not _names:
-        here = Path(__file__).parent
-        for file in ("topics.json", "scenarios.json"):
-            for item in json.loads((here / file).read_text(encoding="utf-8")):
-                _names[item["id"]] = item["name"]
-    return _names.get(key, key)
 
 
 def vn_day(col: str) -> str:
@@ -213,7 +202,7 @@ def overview(db: DBSession = Depends(get_db)):
             "d1": {"cohort": retention["d1_cohort"], "returned": retention["d1_back"]},
             "d7": {"cohort": retention["d7_cohort"], "returned": retention["d7_back"]},
         },
-        "topics": [{**t, "name": _name(t["key"])} for t in topics],
+        "topics": [{**t, "name": name_of(t["key"])} for t in topics],
         "levels": levels,
     }
 
@@ -331,7 +320,7 @@ def user_detail(user_id: uuid.UUID, db: DBSession = Depends(get_db)):
         **_user_row(row),
         "daily_limit": limits.daily_limit(user) or None,
         "usage": [{"day": u["day"].isoformat(), "ai": int(u["ai"])} for u in usage],
-        "topics": [{**t, "name": _name(t["key"])} for t in topics],
+        "topics": [{**t, "name": name_of(t["key"])} for t in topics],
         "placements": _rows(
             db,
             "SELECT level, created_at FROM placement_results WHERE user_id = :id ORDER BY created_at DESC",
