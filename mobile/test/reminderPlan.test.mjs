@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { DAYS, formatTime, planReminders } from '../src/reminderPlan.ts';
+import { DAYS, formatTime, planReminders } from '../src/lib/reminderPlan.ts';
 
 const EIGHT_PM = 20 * 60;
 const morning = new Date(2026, 11, 9, 9, 30); // Dec 9, 09:30 local time

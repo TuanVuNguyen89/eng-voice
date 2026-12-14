@@ -13,7 +13,7 @@ import {
   reminderPermission,
   type Permission,
 } from '@/lib/notifications';
-import { formatTime } from '@/reminderPlan';
+import { formatTime } from '@/lib/reminderPlan';
 import { usePrefs } from '@/state/prefs';
 import SettingRow from './SettingRow';
 
