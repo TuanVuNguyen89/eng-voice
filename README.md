@@ -234,6 +234,7 @@ Mọi cấu hình nằm trong file `.env` ở thư mục gốc, tạo từ `.env
 | `AI_PER_DAY_PREMIUM` | Như trên, cho gói **Premium** (tên cũ: `AI_PER_DAY`) | `300` |
 | `BASIC_AUTH_UNTIL` | Ngày (giờ Việt Nam) server **tự ngừng** nhận cách đăng nhập cũ (mật khẩu gửi kèm mọi request). Trước ngày đó, app tự đổi login đã lưu sang session token. Để trống = không có hạn | `2027-01-10` |
 | `ALLOW_BASIC_AUTH` | `false` = ngừng nhận cách đăng nhập cũ ngay, không chờ `BASIC_AUTH_UNTIL` | `true` |
+| `ADMIN_API_TOKEN` | Token để trang quản trị (Admin Hub) gọi `/api/admin/*`: số liệu, người học, đổi gói, góp ý. Ít nhất 32 ký tự, tạo bằng `openssl rand -hex 32`. Bỏ trống = không có admin API | *(trống)* |
 | `REGISTER_PER_HOUR` | Số tài khoản mới tối đa mỗi giờ từ một IP (cả lớp dùng chung WiFi trường là chung một IP). `0` = không giới hạn | `60` |
 | `SENTRY_DSN` | DSN Sentry của backend, để nhận báo cáo lỗi. Bỏ trống = tắt | *(trống)* |
 | `SENTRY_DSN_WEB` | DSN Sentry của bản web (một project riêng trên Sentry). Bỏ trống = tắt | *(trống)* |
