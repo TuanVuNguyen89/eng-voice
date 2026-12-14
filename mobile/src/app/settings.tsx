@@ -23,7 +23,7 @@ import { Title, Txt } from '@/components/ui/Text';
 import Toggle from '@/components/ui/Toggle';
 import { useSay } from '@/hooks/useSay';
 import { LANGUAGES, resolveLanguage } from '@/lib/i18n';
-import { englishVoices, type Voice } from '@/speech';
+import { englishVoices, type Voice } from '@/lib/speech';
 import { useAuth } from '@/state/auth';
 import { usePrefs } from '@/state/prefs';
 import { useWorkspace } from '@/state/workspace';

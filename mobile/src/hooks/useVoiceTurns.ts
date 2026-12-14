@@ -19,7 +19,7 @@ import {
   speak,
   stopSpeaking,
   type TurnListener,
-} from '@/speech';
+} from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
 
 export type RolePlay = Scenario & { goals_done: number[] };

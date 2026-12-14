@@ -20,7 +20,7 @@ import {
   supportsRecording,
   type TurnListener,
   type Voice,
-} from '@/speech';
+} from '@/lib/speech';
 import { usePrefs } from '@/state/prefs';
 import { useTheme } from '@/theme';
 

@@ -7,7 +7,7 @@ import { Pressable, View } from 'react-native';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import { Txt } from '@/components/ui/Text';
 import { downloadRecording } from '@/lib/recording';
-import { stopSpeaking } from '@/speech';
+import { stopSpeaking } from '@/lib/speech';
 import { useTheme } from '@/theme';
 
 const clock = (seconds: number) => {

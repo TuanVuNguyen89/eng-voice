@@ -12,7 +12,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { useReminders } from '@/hooks/useReminders';
 import { setLanguage } from '@/lib/i18n';
-import { prepareAudio } from '@/speech';
+import { prepareAudio } from '@/lib/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
 import { PrefsProvider, usePrefs } from '@/state/prefs';
 import { ProgressProvider } from '@/state/progress';
