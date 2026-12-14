@@ -60,6 +60,17 @@ def init_db(retries: int = 30, delay: float = 2.0) -> None:
                     )
                 )
                 conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_until timestamptz"))
+                # Feedback handled in the admin console.
+                conn.execute(
+                    text(
+                        "ALTER TABLE feedback ADD COLUMN IF NOT EXISTS "
+                        "status varchar(16) NOT NULL DEFAULT 'new'"
+                    )
+                )
+                conn.execute(
+                    text("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS admin_note text NOT NULL DEFAULT ''")
+                )
+                conn.execute(text("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS handled_at timestamptz"))
             # Signed-in devices that have not been used for too long.
             with engine.begin() as conn:
                 conn.execute(text("DELETE FROM auth_sessions WHERE expires_at < now()"))
