@@ -7,6 +7,7 @@ import { ExpoSpeechRecognitionModule as rec } from './fakes/expo-speech-recognit
 import { modes } from './fakes/expo-audio.mjs';
 import { spoken } from './fakes/expo-speech.mjs';
 import {
+  askingForMic,
   createTurnListener,
   englishVoices,
   listenOnce,
@@ -267,6 +268,41 @@ test('no permission: reports not-allowed and never starts', async () => {
   assert.match(micErrorMessage('not-allowed'), /Settings/);
 });
 
+test('the permission dialog is known to be open while it is asked', async () => {
+  rec.permission = { granted: false, canAskAgain: true };
+  let during = null;
+  const ask = rec.requestPermissionsAsync;
+  rec.requestPermissionsAsync = async () => {
+    during = askingForMic();
+    return { granted: true, canAskAgain: true };
+  };
+  try {
+    const { listener } = turn();
+    await listener.start();
+    assert.equal(during, true);
+    assert.equal(askingForMic(), false, 'closed again once answered');
+    assert.equal(starts().length, 1);
+  } finally {
+    rec.requestPermissionsAsync = ask;
+  }
+});
+
+test('a permission check that throws is reported, not left hanging', async () => {
+  const get = rec.getPermissionsAsync;
+  rec.getPermissionsAsync = async () => {
+    throw new Error('boom');
+  };
+  try {
+    const { listener, seen } = turn();
+    await listener.start();
+    assert.deepEqual(seen.errors, ['not-allowed']);
+    assert.equal(listener.isRunning(), false);
+    assert.equal(starts().length, 0);
+  } finally {
+    rec.getPermissionsAsync = get;
+  }
+});
+
 test('no recording on phones that cannot keep one', async () => {
   rec.recording = false;
   const { listener } = turn();
@@ -306,6 +342,18 @@ test('listenOnce: nothing heard, or a microphone problem', async () => {
   await flush();
   rec.emit('error', { error: 'audio-capture', message: '' });
   await assert.rejects(heard, /microphone is busy/);
+});
+
+test('listenOnce rejects when the permission check throws', async () => {
+  const get = rec.getPermissionsAsync;
+  rec.getPermissionsAsync = async () => {
+    throw new Error('boom');
+  };
+  try {
+    await assert.rejects(listenOnce(), /microphone/i);
+  } finally {
+    rec.getPermissionsAsync = get;
+  }
 });
 
 test('listenOnce keeps a partial result when the phone ends without a final one', async () => {

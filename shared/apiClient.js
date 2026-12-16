@@ -102,6 +102,8 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
     sendFeedback: (kind, message, app = '') => postJson('/feedback', { kind, message, app }),
 
     getConfig: () => request('/config'),
+    // Before sign-in too: error reports and the oldest mobile app version still accepted.
+    getClientConfig: () => request('/client-config'),
     getUsage: () => request('/usage'),
     getTopics: () => request('/topics'),
     getDrills: () => request('/drills'),

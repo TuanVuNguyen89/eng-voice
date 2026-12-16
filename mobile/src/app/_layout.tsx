@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { useReminders } from '@/hooks/useReminders';
+import { useUpdateRequired } from '@/hooks/useUpdateRequired';
 import { setLanguage } from '@/lib/i18n';
 import { prepareAudio } from '@/lib/speech';
 import { AuthProvider, useAuth } from '@/state/auth';
@@ -19,6 +20,7 @@ import { ProgressProvider } from '@/state/progress';
 import { VocabProvider } from '@/state/vocab';
 import { WorkspaceProvider } from '@/state/workspace';
 import { useTheme } from '@/lib/theme';
+import UpdateRequired from '@/components/UpdateRequired';
 
 // Keep the splash screen up until fonts, settings and the saved login are checked, so nothing flashes.
 SplashScreen.preventAutoHideAsync();
@@ -50,6 +52,7 @@ function App() {
   const { prefs, loaded: prefsLoaded } = usePrefs();
   const { status } = useAuth();
   const { dark, colors } = useTheme();
+  const updateTo = useUpdateRequired();
   // A font error falls back to system fonts rather than blocking the app.
   const ready = (fontsLoaded || !!fontError) && prefsLoaded && status !== 'checking';
   const signedIn = status === 'signedIn';
@@ -68,6 +71,8 @@ function App() {
   }, [ready]);
 
   if (!ready) return null;
+  // Too old for the server: nothing else, not even the login screen.
+  if (updateTo) return <UpdateRequired minimum={updateTo} />;
 
   return (
     <>

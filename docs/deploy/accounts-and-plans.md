@@ -7,7 +7,8 @@ Các thao tác trên server production (`/opt/eng-voice`).
 - Đăng nhập xong, app nhận một **session token** và gửi nó kèm mọi request. App không lưu mật khẩu. DB chỉ lưu SHA-256 của token, trong bảng `auth_sessions`.
 - Token hết hạn sau **60 ngày không dùng**. Đăng xuất là token hết hiệu lực ngay.
 - Trong Cài đặt → Tài khoản, người học tự **đổi mật khẩu** (đổi xong thì mọi thiết bị khác bị đăng xuất) và xem có bao nhiêu thiết bị đang đăng nhập, có nút **đăng xuất các thiết bị khác**.
-- Nhập sai mật khẩu 10 lần trong 15 phút thì tài khoản đó, hoặc IP đó, phải đợi 15 phút.
+- Nhập sai mật khẩu 10 lần trong 15 phút thì tài khoản đó **từ IP đó** phải đợi 15 phút. Người lạ gõ sai mật khẩu tên của bạn từ máy họ không khoá được bạn.
+- Thêm hai giới hạn rộng hơn, cũng trong 15 phút: một tên đăng nhập sai tổng cộng 50 lần từ mọi IP (chống đoán từ nhiều máy), và một IP sai 50 lần với mọi tên (cả lớp dùng chung WiFi trường là chung một IP).
 - **Giai đoạn chuyển tiếp:** login lưu từ bản cũ (mật khẩu dạng Basic) được tự đổi sang token ở lần mở app tiếp theo. Server **tự ngừng** nhận login cũ từ ngày `BASIC_AUTH_UNTIL` (mặc định **2027-01-10**, giờ Việt Nam), không cần làm gì. Ai chưa chuyển thì chỉ phải đăng nhập lại.
   - Xem còn bao nhiêu tài khoản dùng login cũ (mỗi tài khoản ghi log một lần mỗi lần backend khởi động):
     ```bash

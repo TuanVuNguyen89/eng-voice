@@ -17,8 +17,14 @@ def health():
 
 @router.get("/client-config")
 def client_config():
-    """Settings the apps need before anyone logs in: where to send their error reports."""
-    return {"sentry_dsn": observability.WEB_DSN or None, "environment": observability.ENVIRONMENT}
+    """Settings the apps need before anyone logs in: where to send their error reports, and the
+    oldest mobile app version still accepted (so an old app can ask for an update on its login
+    screen too, in case the login is what changed)."""
+    return {
+        "sentry_dsn": observability.WEB_DSN or None,
+        "environment": observability.ENVIRONMENT,
+        "min_app_version": settings.min_app_version or None,
+    }
 
 
 @router.get("/config")

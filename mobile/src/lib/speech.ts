@@ -92,12 +92,24 @@ export function hasRecognition() {
   }
 }
 
+// While the system's permission dialog is up, the app is briefly "inactive" (iOS) or in the
+// "background" (Android): that is not the learner leaving.
+let asking = 0;
+
+/** Whether the microphone permission dialog is open right now. */
+export const askingForMic = () => asking > 0;
+
 /** Asks for the microphone and speech recognition once; true when both are allowed. */
 export async function ensureMicPermission() {
   const current = await Recognizer.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
-  return (await Recognizer.requestPermissionsAsync()).granted;
+  asking += 1;
+  try {
+    return (await Recognizer.requestPermissionsAsync()).granted;
+  } finally {
+    asking -= 1;
+  }
 }
 
 /** Turns an error code into a sentence the learner can act on, in the app's language. */
@@ -338,7 +350,13 @@ export function createTurnListener({
   const listener: TurnListener = {
     async start() {
       claim(listener);
-      if (!(await ensureMicPermission())) {
+      let allowed: boolean;
+      try {
+        allowed = await ensureMicPermission();
+      } catch {
+        allowed = false; // the phone could not even say: treat it like a refusal, never hang
+      }
+      if (!allowed) {
         release(listener);
         return onError?.('not-allowed');
       }
@@ -410,7 +428,8 @@ export function listenOnce({ onLevel }: { onLevel?: (level: number) => void } = 
 
     (async () => {
       claim(owner);
-      if (!(await ensureMicPermission())) {
+      const allowed = await ensureMicPermission().catch(() => false);
+      if (!allowed) {
         return settle(() => reject(new Error(micErrorMessage('not-allowed'))), false);
       }
       if (settled || active !== owner) return;
