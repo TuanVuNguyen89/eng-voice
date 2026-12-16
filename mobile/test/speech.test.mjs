@@ -7,6 +7,7 @@ import { ExpoSpeechRecognitionModule as rec } from './fakes/expo-speech-recognit
 import { modes } from './fakes/expo-audio.mjs';
 import { spoken } from './fakes/expo-speech.mjs';
 import {
+  askingForMic,
   createTurnListener,
   englishVoices,
   listenOnce,
@@ -265,6 +266,25 @@ test('no permission: reports not-allowed and never starts', async () => {
   assert.deepEqual(seen.errors, ['not-allowed']);
   assert.equal(starts().length, 0);
   assert.match(micErrorMessage('not-allowed'), /Settings/);
+});
+
+test('the permission dialog is known to be open while it is asked', async () => {
+  rec.permission = { granted: false, canAskAgain: true };
+  let during = null;
+  const ask = rec.requestPermissionsAsync;
+  rec.requestPermissionsAsync = async () => {
+    during = askingForMic();
+    return { granted: true, canAskAgain: true };
+  };
+  try {
+    const { listener } = turn();
+    await listener.start();
+    assert.equal(during, true);
+    assert.equal(askingForMic(), false, 'closed again once answered');
+    assert.equal(starts().length, 1);
+  } finally {
+    rec.requestPermissionsAsync = ask;
+  }
 });
 
 test('no recording on phones that cannot keep one', async () => {
