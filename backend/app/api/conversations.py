@@ -13,7 +13,7 @@ from ..content import SCENARIO_BY_ID, SCENARIOS, TOPIC_BY_ID, TOPICS, display_na
 from ..core import observability
 from ..core.config import settings
 from ..core.db import get_db
-from ..models import Message, PlacementResult, Session, User
+from ..models import Message, PlacementResult, Session, User, utcnow
 from ..services import limits, storage
 from ..services.auth import current_user
 from ..services.llm import LLMError, chat, review_note, roleplay
@@ -247,30 +247,21 @@ def add_turn(
 
     topic = TOPIC_BY_ID.get(s.topic_id, TOPICS[0])
     scenario = SCENARIO_BY_ID.get(s.scenario_id) if s.scenario_id else None
-    user_msg = Message(session_id=s.id, role="user", text=text)
-    db.add(user_msg)
-    db.flush()
+    said_at = utcnow()  # the learner spoke before Sao answers, whatever order the rows are written in
 
-    if audio is not None:
-        if data:
-            key = f"{s.id}/{user_msg.id}"
-            storage.put_audio(key, data, audio.content_type or "audio/webm")
-            user_msg.audio_key = key
-
-    if not s.title:
-        s.title = text[:60]
-    db.commit()
-
-    # History from stored messages; the new user message was appended above.
+    # History from the stored messages plus the new sentence, which is saved only once Sao answers.
     history = [{"role": m.role, "content": m.text} for m in s.messages]
     history.append({"role": "user", "content": text})
 
     try:
-        if settings.openai_api_key and scenario:
-            out = roleplay(history, scenario, lang, latest_level(db, user))
-        elif settings.openai_api_key:
-            opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
-            out = chat(history, topic["name"], opening_line, lang, latest_level(db, user))
+        if settings.openai_api_key:
+            level = latest_level(db, user)
+            db.commit()  # hand the connection back to the pool while the AI answers
+            if scenario:
+                out = roleplay(history, scenario, lang, level)
+            else:
+                opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
+                out = chat(history, topic["name"], opening_line, lang, level)
         else:
             turn_index = sum(1 for m in s.messages if m.role == "assistant")
             if scenario:  # its scripted lines, in order: the scene goes on without the AI
@@ -279,8 +270,20 @@ def add_turn(
             else:
                 out = {"reply": offline_reply(topic, turn_index), "feedback": None}
     except LLMError as exc:
+        # Nothing of the turn was saved: give the unit back so the learner can simply try again.
         observability.report("ai", exc)
+        limits.refund(db, user)
         raise HTTPException(502, str(exc)) from exc
+
+    user_msg = Message(session_id=s.id, role="user", text=text, created_at=said_at)
+    db.add(user_msg)
+    db.flush()
+    if data:
+        key = f"{s.id}/{user_msg.id}"
+        storage.put_audio(key, data, audio.content_type or "audio/webm")
+        user_msg.audio_key = key
+    if not s.title:
+        s.title = text[:60]
 
     assistant_msg = Message(session_id=s.id, role="assistant", text=out["reply"])
     db.add(assistant_msg)
