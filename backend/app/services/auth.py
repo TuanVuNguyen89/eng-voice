@@ -10,8 +10,10 @@ BASIC_AUTH_UNTIL (unless ALLOW_BASIC_AUTH is false), so apps can swap a saved Ba
 token (see the apps' startup). Each account still using it is logged once ("[auth] old Basic
 login"), to see how many are left.
 
-Wrong passwords are limited per username and per IP (LOGIN_FAILURES in LOGIN_WINDOW seconds), so
-passwords cannot be guessed by trying many.
+Wrong passwords are limited (counted in LOGIN_WINDOW seconds) so passwords cannot be guessed by
+trying many: LOGIN_FAILURES for one username from one IP, LOGIN_FAILURES_PER_USER for a username
+from all IPs together, LOGIN_FAILURES_PER_IP for one IP across usernames. The per-username bound is
+high on purpose: a stranger typing wrong passwords for someone else's name must not lock them out.
 """
 
 import base64
@@ -42,6 +44,8 @@ TOKEN_PREFIX = "sao_"
 SESSION_DAYS = 60  # a device unused this long signs out; each use moves the end forward
 _TOUCH_EVERY = dt.timedelta(hours=1)  # write last_used_at at most this often per device
 LOGIN_FAILURES = 10
+LOGIN_FAILURES_PER_USER = 50
+LOGIN_FAILURES_PER_IP = 10
 LOGIN_WINDOW = 15 * 60
 LOGIN_MESSAGE = "Too many wrong passwords. Wait 15 minutes and try again."
 
@@ -128,18 +132,24 @@ def forget_user(user_id: uuid.UUID) -> None:
 # ----- wrong passwords -----
 
 
-def _failure_keys(request: Request, username: str) -> list[str]:
-    return [f"user:{username.lower()}", f"ip:{limits.client_ip(request)}"]
+def _failure_keys(request: Request, username: str) -> list[tuple[str, int]]:
+    """Each counter of wrong passwords this try belongs to, with how many it allows."""
+    name, ip = username.lower(), limits.client_ip(request)
+    return [
+        (f"pair:{name}|{ip}", LOGIN_FAILURES),
+        (f"user:{name}", LOGIN_FAILURES_PER_USER),
+        (f"ip:{ip}", LOGIN_FAILURES_PER_IP),
+    ]
 
 
 def check_login_allowed(request: Request, username: str, now: float | None = None) -> None:
-    """429 when this username or this IP had too many wrong passwords lately."""
+    """429 when this username, this IP, or the two together had too many wrong passwords lately."""
     now = time.monotonic() if now is None else now
-    for key in _failure_keys(request, username):
+    for key, limit in _failure_keys(request, username):
         q = _failures[key]
         while q and q[0] <= now - LOGIN_WINDOW:
             q.popleft()
-        if len(q) >= LOGIN_FAILURES:
+        if len(q) >= limit:
             raise limits.LimitReached("login", LOGIN_MESSAGE)
 
 
@@ -147,7 +157,7 @@ def record_login_failure(request: Request, username: str, now: float | None = No
     now = time.monotonic() if now is None else now
     if len(_failures) > 50_000:
         _failures.clear()
-    for key in _failure_keys(request, username):
+    for key, _ in _failure_keys(request, username):
         _failures[key].append(now)
 
 

@@ -34,21 +34,38 @@ def test_basic_header_parsing():
     assert auth.parse_basic("Bearer x") is None
 
 
-def test_wrong_passwords_lock_the_username_for_a_while():
+def test_wrong_passwords_lock_the_username_from_that_ip_for_a_while():
     auth._failures.clear()
     req = _request("10.0.0.1")
     for i in range(auth.LOGIN_FAILURES):
         auth.check_login_allowed(req, "Ana", now=i)
         auth.record_login_failure(req, "Ana", now=i)
     with pytest.raises(HTTPException) as e:
-        auth.check_login_allowed(_request("10.0.0.2"), "ana", now=20)  # same name, other IP
+        auth.check_login_allowed(_request("10.0.0.1"), "ana", now=20)
     assert e.value.status_code == 429 and e.value.headers["X-Limit"] == "login"
-    auth.check_login_allowed(_request("10.0.0.2"), "bob", now=20)  # others are fine
     auth.check_login_allowed(
-        req.__class__(headers={"cf-connecting-ip": "10.0.0.3"}, client=None),
+        req.__class__(headers={"cf-connecting-ip": "10.0.0.1"}, client=None),
         "ana",
         now=auth.LOGIN_WINDOW + 10,
     )
+
+
+def test_a_stranger_cannot_lock_someone_else_out():
+    auth._failures.clear()
+    stranger = _request("10.0.0.66")
+    for i in range(auth.LOGIN_FAILURES):
+        auth.record_login_failure(stranger, "ana", now=i)
+    with pytest.raises(HTTPException):
+        auth.check_login_allowed(stranger, "ana", now=20)
+    auth.check_login_allowed(_request("10.0.0.2"), "ana", now=20)  # Ana, from her own network
+
+
+def test_guessing_one_username_from_many_ips_is_still_limited():
+    auth._failures.clear()
+    for i in range(auth.LOGIN_FAILURES_PER_USER):
+        auth.record_login_failure(_request(f"10.1.{i // 250}.{i % 250}"), "ana", now=i)
+    with pytest.raises(HTTPException):
+        auth.check_login_allowed(_request("10.9.9.9"), "ana", now=100)
 
 
 def test_wrong_passwords_lock_the_ip_across_usernames():
