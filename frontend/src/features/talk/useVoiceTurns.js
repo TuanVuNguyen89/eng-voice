@@ -76,6 +76,8 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
         stream.getTracks().forEach((tr) => tr.stop());
         return;
       }
+      // Never leave an older stream running: only one recording at a time owns the mic.
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
       streamRef.current = stream;
       meter.attach(stream);
       const type = recordingType();
@@ -159,6 +161,8 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
         onPartial: (text) => alive.current && setLive(text),
         onFinal: (text) => handleFinal(text),
         onError: (code) => {
+          turnRef.current += 1; // a recorder still starting for this turn drops its stream
+          stopRecorder(); // the recognizer failed: let go of the recording and the mic too
           if (!alive.current) return;
           setError({ code });
           setPhase('idle');
@@ -177,6 +181,7 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
 
   // recorded: the server listener's own recording; the browser listener records alongside instead.
   async function handleFinal(text, recorded) {
+    turnRef.current += 1; // the turn is over: a recorder still waiting for the mic must not start
     listenerRef.current = null;
     meter.detach();
     const blob = recorded !== undefined ? recorded : await stopRecorder();
@@ -200,18 +205,21 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
     ]);
     setPhase('thinking');
     setError(null);
+    // Stop or Finish while Sao thinks bumps speakRef: the reply is still shown, but not spoken.
+    const token = speakRef.current;
     try {
       const out = await postTurn(settings.current.sessionId, text, blob, settings.current.lang);
       if (!alive.current) return;
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
       if (out.goals_done) setScenario((sc) => sc && { ...sc, goals_done: out.goals_done });
+      if (token !== speakRef.current) return;
       await speakThenListen(out.assistant_message.text);
     } catch (e) {
       if (!alive.current) return;
       setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, pending: false, failed: true } : x)));
       console.warn('[turn]', e.message); // the learner sees only "not saved, try again"
       setError({ message: e.message, unsaved: !e.limit });
-      setPhase('idle');
+      if (token === speakRef.current) setPhase('idle'); // else the learner has moved on already
     }
   }
 
@@ -219,9 +227,10 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
     speakRef.current += 1;
     const token = speakRef.current;
     setPhase('speaking');
-    await speak(text, settings.current.voice);
+    const finished = await speak(text, settings.current.voice);
     if (!alive.current || token !== speakRef.current) return; // cut off or stopped meanwhile
-    if (settings.current.autoListen) startListening();
+    // Cut off by another voice (a word chip, a Listen button): do not start listening over it.
+    if (finished && settings.current.autoListen) startListening();
     else setPhase('idle');
   }
 

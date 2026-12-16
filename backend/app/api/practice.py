@@ -42,6 +42,8 @@ def drills(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
         if not isinstance(fb, dict):
             continue
         for c in fb.get("corrections") or []:
+            if not isinstance(c, dict):  # the model sent a bare string: nothing to drill
+                continue
             said = str(c.get("said") or "").strip()
             better = str(c.get("better") or "").strip()
             key = said.lower()
@@ -49,6 +51,8 @@ def drills(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
                 seen_said.add(key)
                 sentences.append({"said": said, "better": better, "why": str(c.get("why") or "")})
         for t in fb.get("tips") or []:
+            if not isinstance(t, dict):
+                continue
             word = str(t.get("word") or "").strip().lower()
             if word and word not in seen_word:
                 seen_word.add(word)

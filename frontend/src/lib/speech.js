@@ -28,10 +28,11 @@ export function englishVoices() {
     .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
 }
 
-// Speaks once and resolves when finished. Never repeats on its own.
+// Speaks once and resolves when finished: true if it played to the end (or could not play at all),
+// false if something cut it off (stopSpeaking, or another speak() call). Never repeats on its own.
 export function speak(text, { voiceName, rate = 0.95 } = {}) {
   return new Promise((resolve) => {
-    if (!('speechSynthesis' in window) || !text) return resolve();
+    if (!('speechSynthesis' in window) || !text) return resolve(true);
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const voice = speechSynthesis.getVoices().find((v) => v.name === voiceName);
@@ -42,8 +43,9 @@ export function speak(text, { voiceName, rate = 0.95 } = {}) {
       u.lang = 'en-US';
     }
     u.rate = Number(rate) || 1;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
+    u.onend = () => resolve(true);
+    // Chrome reports a cancel as "interrupted", Safari as "canceled".
+    u.onerror = (e) => resolve(e?.error !== 'interrupted' && e?.error !== 'canceled');
     speechSynthesis.speak(u);
   });
 }

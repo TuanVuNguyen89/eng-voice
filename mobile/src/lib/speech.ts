@@ -147,6 +147,12 @@ export type TurnListenerOptions = {
   onError?: (code: string) => void;
   /** Loudness of the learner's voice from 0 to 1, about 10 times a second. */
   onLevel?: (level: number) => void;
+  /**
+   * Called with every recording file the turn will not use (a silent session, a turn split over
+   * several sessions, a stopped turn), so the caller can delete it. The one passed to onFinal is
+   * the caller's to delete.
+   */
+  onDiscard?: (audioUri: string) => void;
 };
 
 /**
@@ -163,6 +169,7 @@ export function createTurnListener({
   onFinal,
   onError,
   onLevel,
+  onDiscard,
 }: TurnListenerOptions): TurnListener {
   let running = false;
   let finishing = false;
@@ -192,8 +199,13 @@ export function createTurnListener({
     subscriptions = [];
   }
 
+  function discard(uris: (string | null)[]) {
+    for (const uri of uris) if (uri) onDiscard?.(uri);
+  }
+
   function closeSession() {
     if (sessionHeard && sessionUri) spokenFiles.push(sessionUri);
+    else discard([sessionUri]); // nothing heard: about a minute of silence nobody will play
     sessionUri = null;
     sessionHeard = false;
   }
@@ -279,6 +291,8 @@ export function createTurnListener({
     if (!running) return;
     const text = current();
     const audio = spokenFiles.length === 1 ? spokenFiles[0] : null;
+    if (!audio) discard(spokenFiles); // speech split over several files: none of them is the turn
+    spokenFiles = [];
     stop();
     onFinal?.(text, audio);
   }
@@ -306,6 +320,11 @@ export function createTurnListener({
     clearTimeout(deliverTimer);
     unsubscribe();
     release(listener);
+    // A stopped (or failed) turn keeps no recording.
+    discard([...spokenFiles, sessionUri]);
+    spokenFiles = [];
+    sessionUri = null;
+    sessionHeard = false;
     if (wasRunning) {
       onLevel?.(0);
       try {

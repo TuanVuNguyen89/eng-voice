@@ -1,7 +1,8 @@
 """How much AI one learner may use, so one person (or a script) cannot run up the OpenAI bill.
 
 Every AI call (a turn, a transcription, a review, an explanation, a placement rating) spends one
-unit. Two limits apply, both set by environment variables (0 turns a limit off):
+unit; a turn the AI failed to answer gets its unit back. Two limits apply, both set by environment
+variables (0 turns a limit off):
 
 - AI_PER_MINUTE (default 30): a burst limit, kept in memory (the backend runs one process).
 - A daily budget per plan, kept in the ai_usage table so a restart does not reset it. Days run
@@ -22,7 +23,7 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DBSession
 
@@ -102,6 +103,16 @@ def spend(db: DBSession, user: User) -> None:
     stmt = pg_insert(AiUsage).values(user_id=user.id, day=today(), count=1)
     db.execute(
         stmt.on_conflict_do_update(index_elements=["user_id", "day"], set_={"count": AiUsage.count + 1})
+    )
+    db.commit()
+
+
+def refund(db: DBSession, user: User) -> None:
+    """Gives back the call `spend` counted today, when the AI failed and the learner got nothing."""
+    db.execute(
+        update(AiUsage)
+        .where(AiUsage.user_id == user.id, AiUsage.day == today(), AiUsage.count > 0)
+        .values(count=AiUsage.count - 1)
     )
     db.commit()
 

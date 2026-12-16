@@ -47,7 +47,7 @@ Mỗi nhóm là một file trong `backend/app/api/`.
 | `GET` | `/api/sessions/{id}/has-turns` | Cuộc trò chuyện đã có lượt nói chưa |
 | `GET` | `/api/sessions/{id}/review?lang=en\|vi` | Tổng kết cuộc trò chuyện. Được lưu lại và dùng lại cho tới khi có lượt nói mới hoặc đổi ngôn ngữ; nếu AI lỗi thì vẫn trả phần đếm được (`ai: false`) và không lưu |
 | `DELETE` | `/api/sessions/{id}` | Xoá cuộc trò chuyện và các file ghi âm của nó |
-| `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn, `lang` = `en` hoặc `vi` cho ngôn ngữ giải thích), nhận câu trả lời và nhận xét |
+| `POST` | `/api/sessions/{id}/turns` | Gửi một lượt nói (form: `text`, `audio` tuỳ chọn, `lang` = `en` hoặc `vi` cho ngôn ngữ giải thích), nhận câu trả lời và nhận xét. Lượt nói chỉ được lưu khi AI trả lời xong; AI lỗi thì trả `502`, không lưu gì và trả lại lượt AI đã trừ |
 | `POST` | `/api/transcribe` | Chuyển một câu ghi âm (form: `audio`) thành chữ, trả `{"text": str}`. Trả 503 khi server không có API key |
 | `GET` | `/api/audio/{key}` | Tải file ghi âm (chỉ chủ sở hữu) |
 
