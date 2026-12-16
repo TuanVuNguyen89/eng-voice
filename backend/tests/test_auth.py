@@ -71,7 +71,7 @@ def test_guessing_one_username_from_many_ips_is_still_limited():
 def test_wrong_passwords_lock_the_ip_across_usernames():
     auth._failures.clear()
     req = _request("10.0.0.9")
-    for i in range(auth.LOGIN_FAILURES):
+    for i in range(auth.LOGIN_FAILURES_PER_IP):
         auth.record_login_failure(req, f"user{i}", now=i)
     with pytest.raises(HTTPException):
         auth.check_login_allowed(req, "someone-new", now=20)

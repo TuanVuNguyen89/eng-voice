@@ -45,7 +45,7 @@ SESSION_DAYS = 60  # a device unused this long signs out; each use moves the end
 _TOUCH_EVERY = dt.timedelta(hours=1)  # write last_used_at at most this often per device
 LOGIN_FAILURES = 10
 LOGIN_FAILURES_PER_USER = 50
-LOGIN_FAILURES_PER_IP = 10
+LOGIN_FAILURES_PER_IP = 50  # a whole class on one school network shares an IP
 LOGIN_WINDOW = 15 * 60
 LOGIN_MESSAGE = "Too many wrong passwords. Wait 15 minutes and try again."
 
