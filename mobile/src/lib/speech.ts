@@ -428,7 +428,8 @@ export function listenOnce({ onLevel }: { onLevel?: (level: number) => void } = 
 
     (async () => {
       claim(owner);
-      if (!(await ensureMicPermission())) {
+      const allowed = await ensureMicPermission().catch(() => false);
+      if (!allowed) {
         return settle(() => reject(new Error(micErrorMessage('not-allowed'))), false);
       }
       if (settled || active !== owner) return;

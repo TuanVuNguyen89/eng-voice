@@ -344,6 +344,18 @@ test('listenOnce: nothing heard, or a microphone problem', async () => {
   await assert.rejects(heard, /microphone is busy/);
 });
 
+test('listenOnce rejects when the permission check throws', async () => {
+  const get = rec.getPermissionsAsync;
+  rec.getPermissionsAsync = async () => {
+    throw new Error('boom');
+  };
+  try {
+    await assert.rejects(listenOnce(), /microphone/i);
+  } finally {
+    rec.getPermissionsAsync = get;
+  }
+});
+
 test('listenOnce keeps a partial result when the phone ends without a final one', async () => {
   const heard = listenOnce();
   await flush();
