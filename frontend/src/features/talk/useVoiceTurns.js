@@ -76,6 +76,8 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
         stream.getTracks().forEach((tr) => tr.stop());
         return;
       }
+      // Never leave an older stream running: only one recording at a time owns the mic.
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
       streamRef.current = stream;
       meter.attach(stream);
       const type = recordingType();
@@ -179,6 +181,7 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
 
   // recorded: the server listener's own recording; the browser listener records alongside instead.
   async function handleFinal(text, recorded) {
+    turnRef.current += 1; // the turn is over: a recorder still waiting for the mic must not start
     listenerRef.current = null;
     meter.detach();
     const blob = recorded !== undefined ? recorded : await stopRecorder();
