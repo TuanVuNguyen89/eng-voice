@@ -205,18 +205,21 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
     ]);
     setPhase('thinking');
     setError(null);
+    // Stop or Finish while Sao thinks bumps speakRef: the reply is still shown, but not spoken.
+    const token = speakRef.current;
     try {
       const out = await postTurn(settings.current.sessionId, text, blob, settings.current.lang);
       if (!alive.current) return;
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
       if (out.goals_done) setScenario((sc) => sc && { ...sc, goals_done: out.goals_done });
+      if (token !== speakRef.current) return;
       await speakThenListen(out.assistant_message.text);
     } catch (e) {
       if (!alive.current) return;
       setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, pending: false, failed: true } : x)));
       console.warn('[turn]', e.message); // the learner sees only "not saved, try again"
       setError({ message: e.message, unsaved: !e.limit });
-      setPhase('idle');
+      if (token === speakRef.current) setPhase('idle'); // else the learner has moved on already
     }
   }
 
