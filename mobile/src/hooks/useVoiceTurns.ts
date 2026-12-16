@@ -57,6 +57,7 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
   // Load the conversation; a brand-new one starts with Sao saying the opening line.
   useEffect(() => {
     alive.current = true;
+    const token = speakRef.current; // the learner may leave the tab before the conversation loads
     api
       .getSession(sessionId)
       .then((s) => {
@@ -64,7 +65,8 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
         setMessages(s.messages);
         setScenario(s.scenario);
         const last = s.messages[s.messages.length - 1];
-        if (fresh && last && last.role === 'assistant') speakThenListen(last.text);
+        const stillHere = token === speakRef.current;
+        if (fresh && stillHere && last && last.role === 'assistant') speakThenListen(last.text);
       })
       .catch((e: Error) => alive.current && setError(e.message));
     return () => {
