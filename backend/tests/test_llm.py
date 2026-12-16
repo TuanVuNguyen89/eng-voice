@@ -87,6 +87,19 @@ def test_review_note_in_vietnamese_keeps_phrases_in_english(ai):
     assert "in Vietnamese (tiếng Việt)" in vi and 'keep each "phrase" in English' in vi
 
 
+def test_chat_drops_corrections_and_tips_that_are_not_objects(ai):
+    ai.handler = lambda r: completion(
+        {
+            "reply": "ok",
+            "corrections": ["use 'went'", {"said": "I goes", "better": "I go", "why": ""}],
+            "pronunciation_tips": [{"word": "three", "tip": "th"}, "say it slowly"],
+        }
+    )
+    fb = llm.chat([{"role": "user", "content": "I goes"}], "Food", "Do you cook?")["feedback"]
+    assert fb["corrections"] == [{"said": "I goes", "better": "I go", "why": ""}]
+    assert fb["tips"] == [{"word": "three", "tip": "th"}]
+
+
 def test_explain_vi_sends_the_item_and_returns_the_explanation(ai):
     ai.handler = lambda r: completion({"vi": "  Dùng 'go' với 'I'.  "})
     out = llm.explain_vi("fix", "I go to school", "I goes to school", "Use go with I.")

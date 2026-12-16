@@ -97,6 +97,9 @@ EXPLAIN_VI_KIND = {
 def _normalize(data: dict) -> dict:
     corrections = data.get("corrections") if isinstance(data.get("corrections"), list) else []
     tips = data.get("pronunciation_tips") if isinstance(data.get("pronunciation_tips"), list) else []
+    # Every reader expects objects ({"said", "better", "why"} / {"word", "tip"}): drop anything else.
+    corrections = [c for c in corrections if isinstance(c, dict)]
+    tips = [t for t in tips if isinstance(t, dict)]
     try:
         score = int(data.get("score"))
     except (TypeError, ValueError):
