@@ -219,9 +219,10 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
     speakRef.current += 1;
     const token = speakRef.current;
     setPhase('speaking');
-    await speak(text, settings.current.voice);
+    const finished = await speak(text, settings.current.voice);
     if (!alive.current || token !== speakRef.current) return; // cut off or stopped meanwhile
-    if (settings.current.autoListen) startListening();
+    // Cut off by another voice (a word chip, a Listen button): do not start listening over it.
+    if (finished && settings.current.autoListen) startListening();
     else setPhase('idle');
   }
 
