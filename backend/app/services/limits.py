@@ -22,7 +22,7 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session as DBSession
 
@@ -102,6 +102,16 @@ def spend(db: DBSession, user: User) -> None:
     stmt = pg_insert(AiUsage).values(user_id=user.id, day=today(), count=1)
     db.execute(
         stmt.on_conflict_do_update(index_elements=["user_id", "day"], set_={"count": AiUsage.count + 1})
+    )
+    db.commit()
+
+
+def refund(db: DBSession, user: User) -> None:
+    """Gives back the call `spend` counted today, when the AI failed and the learner got nothing."""
+    db.execute(
+        update(AiUsage)
+        .where(AiUsage.user_id == user.id, AiUsage.day == today(), AiUsage.count > 0)
+        .values(count=AiUsage.count - 1)
     )
     db.commit()
 
