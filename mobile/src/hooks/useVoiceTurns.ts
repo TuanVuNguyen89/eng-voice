@@ -106,6 +106,7 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
       onPartial: (text) => alive.current && setLive(text),
       onFinal: (text, audio) => handleFinal(text, audio),
       onLevel: (l) => level.setValue(l),
+      onDiscard: discardRecording, // silent, split or stopped turns: their WAV files leave the cache
       onError: (code) => {
         listenerRef.current = null;
         if (!alive.current) return;
