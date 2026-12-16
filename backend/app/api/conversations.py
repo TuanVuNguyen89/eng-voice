@@ -241,6 +241,7 @@ def add_turn(
     text = text.strip()
     if not text:
         raise HTTPException(400, "The sentence is empty")
+    data = read_audio(audio) if audio is not None else b""  # a 413 here costs no AI unit
     if settings.openai_api_key:
         limits.spend(db, user)  # before anything is saved, so a refused turn leaves no trace
 
@@ -251,7 +252,6 @@ def add_turn(
     db.flush()
 
     if audio is not None:
-        data = read_audio(audio)
         if data:
             key = f"{s.id}/{user_msg.id}"
             storage.put_audio(key, data, audio.content_type or "audio/webm")
