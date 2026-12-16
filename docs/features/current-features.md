@@ -61,7 +61,7 @@ Bài nói khoảng 3 phút, mở từ Progress hoặc Practice: đọc to 4 câu
 
 | Tính năng | Mô tả |
 |---|---|
-| Đăng ký, đăng nhập | Tên đăng nhập và mật khẩu. Đăng nhập bằng session token, hết hạn sau 60 ngày không dùng. Nhập sai 10 lần trong 15 phút thì phải đợi 15 phút |
+| Đăng ký, đăng nhập | Tên đăng nhập và mật khẩu. Đăng nhập bằng session token, hết hạn sau 60 ngày không dùng. Nhập sai 10 lần trong 15 phút thì tài khoản đó, từ máy đó, phải đợi 15 phút (người khác không khoá được tài khoản của bạn) |
 | Thiết bị đang đăng nhập | Xem số thiết bị, đăng xuất các thiết bị khác |
 | Đổi mật khẩu | Đổi xong thì các thiết bị khác bị đăng xuất |
 | Gói và lượt dùng | Xem gói (Miễn phí / Premium) và số lượt AI đã dùng hôm nay |
