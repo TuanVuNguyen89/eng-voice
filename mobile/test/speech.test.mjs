@@ -22,13 +22,14 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 // A listener whose callbacks are recorded.
 function turn(options = {}) {
-  const seen = { partials: [], finals: [], errors: [], levels: [] };
+  const seen = { partials: [], finals: [], errors: [], levels: [], discarded: [] };
   const listener = createTurnListener({
     record: true,
     onPartial: (t) => seen.partials.push(t),
     onFinal: (text, audio) => seen.finals.push({ text, audio }),
     onError: (code) => seen.errors.push(code),
     onLevel: (l) => seen.levels.push(l),
+    onDiscard: (uri) => seen.discarded.push(uri),
     ...options,
   });
   return { listener, seen };
@@ -153,6 +154,55 @@ test('a session that heard nothing does not cost the recording', async () => {
   mock.timers.tick(2000);
   endSession('file:///2.wav');
   assert.deepEqual(seen.finals, [{ text: 'good morning', audio: 'file:///2.wav' }]);
+});
+
+test('recordings the turn does not use are handed back to be deleted', async () => {
+  // A silent session, then speech split over two sessions: three files, none delivered.
+  const split = turn();
+  await split.listener.start();
+  session('file:///silent.wav');
+  mock.timers.tick(5000);
+  endSession('file:///silent.wav');
+  assert.deepEqual(split.seen.discarded, ['file:///silent.wav']);
+  session('file:///1.wav');
+  result('I think');
+  mock.timers.tick(1500);
+  endSession('file:///1.wav');
+  session('file:///2.wav');
+  result('it is good', true);
+  mock.timers.tick(2000);
+  endSession('file:///2.wav');
+  assert.equal(split.seen.finals[0].audio, null);
+  assert.deepEqual(split.seen.discarded, ['file:///silent.wav', 'file:///1.wav', 'file:///2.wav']);
+
+  // The delivered recording is the caller's: it is not discarded.
+  const one = turn();
+  await one.listener.start();
+  session('file:///a.wav');
+  result('good morning', true);
+  mock.timers.tick(2000);
+  endSession('file:///a.wav');
+  assert.equal(one.seen.finals[0].audio, 'file:///a.wav');
+  assert.deepEqual(one.seen.discarded, []);
+});
+
+test('stop() and errors discard the recordings of the turn', async () => {
+  const stopped = turn();
+  await stopped.listener.start();
+  session('file:///1.wav');
+  result('I think', true);
+  mock.timers.tick(1500);
+  endSession('file:///1.wav');
+  session('file:///2.wav');
+  stopped.listener.stop();
+  assert.deepEqual(stopped.seen.discarded, ['file:///1.wav', 'file:///2.wav']);
+
+  const failed = turn();
+  await failed.listener.start();
+  session('file:///x.wav');
+  result('hello');
+  rec.emit('error', { error: 'network', message: '' });
+  assert.deepEqual(failed.seen.discarded, ['file:///x.wav']);
 });
 
 test('harmless errors keep it listening; real ones are reported once', async () => {
