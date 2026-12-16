@@ -11,7 +11,7 @@ Mỗi nhóm là một file trong `backend/app/api/`.
 | Method | Endpoint | Mô tả |
 |---|---|---|
 | `GET` | `/api/health` | Health check, trả `{"ok": true}` |
-| `GET` | `/api/client-config` | Cấu hình app cần trước khi đăng nhập (DSN Sentry của bản web) |
+| `GET` | `/api/client-config` | Cấu hình app cần trước khi đăng nhập: DSN Sentry của bản web và `min_app_version` (app mobile kiểm tra ngay cả ở màn đăng nhập) |
 | `GET` | `/api/config` | `{"ai_enabled", "stt_enabled", "min_app_version"}` (không lộ tên model) |
 
 ## Đăng nhập và thiết bị (`auth.py`)
