@@ -75,7 +75,7 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per conversation (the parent keys it)
   }, []);
 
-  /** Stops listening and speaking, and goes back to idle (a turn being sent still finishes). */
+  /** Stops listening and speaking, and goes back to idle (a turn being sent still finishes, silently). */
   const stop = useCallback(() => {
     cancelListening();
     interruptSao();
@@ -148,6 +148,10 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
     setMessages((m) => [...m, temp]);
     setPhase('thinking');
     setError('');
+    // Stop (or leaving the tab or the app) while Sao thinks bumps speakRef: the reply is still
+    // shown when it comes, but Sao does not say it or open the mic.
+    const token = speakRef.current;
+    const movedOn = () => token !== speakRef.current;
     try {
       const out = await api.postTurn(
         sessionId,
@@ -160,13 +164,17 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
       setMessages((m) => [...m.filter((x) => x.id !== tempId), out.user_message, out.assistant_message]);
       const goals = out.goals_done;
       if (goals) setScenario((s) => (s ? { ...s, goals_done: goals } : s));
+      if (movedOn()) {
+        setPhase((p) => (p === 'thinking' ? 'idle' : p));
+        return;
+      }
       await speakThenListen(out.assistant_message.text);
     } catch (e) {
       if (!alive.current) return;
       setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, pending: false, failed: true } : x)));
       // Over the AI limit: that message alone. Otherwise just "not saved, try again".
       setError((e as ApiError).limit ? (e as Error).message : t('talk.unsaved'));
-      setPhase('idle');
+      setPhase((p) => (movedOn() && p !== 'thinking' ? p : 'idle'));
     } finally {
       discardRecording(audio);
     }
