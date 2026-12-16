@@ -159,6 +159,8 @@ export function useVoiceTurns({ sessionId, fresh, voice, autoListen, voiceInput,
         onPartial: (text) => alive.current && setLive(text),
         onFinal: (text) => handleFinal(text),
         onError: (code) => {
+          turnRef.current += 1; // a recorder still starting for this turn drops its stream
+          stopRecorder(); // the recognizer failed: let go of the recording and the mic too
           if (!alive.current) return;
           setError({ code });
           setPhase('idle');
