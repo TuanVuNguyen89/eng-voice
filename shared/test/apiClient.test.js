@@ -100,6 +100,14 @@ test('a 401 on a protected call reports the login as lost, but not on /auth/ cal
   assert.equal(lost, 1);
 });
 
+test('getClientConfig works before sign-in', async () => {
+  const calls = fakeFetch(200, { sentry_dsn: null, environment: 'local', min_app_version: '1.2.0' });
+  const api = createApi({ origin: 'https://example.test' });
+  assert.equal((await api.getClientConfig()).min_app_version, '1.2.0');
+  assert.equal(calls[0].url, 'https://example.test/api/client-config');
+  assert.equal(calls[0].init.headers.Authorization, undefined);
+});
+
 test('a 204 response resolves to null', async () => {
   fakeFetch(204, undefined);
   assert.equal(await createApi({}).deleteSession('s1'), null);

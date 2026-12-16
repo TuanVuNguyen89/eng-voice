@@ -160,6 +160,13 @@ export interface Config {
   min_app_version: string | null;
 }
 
+/** What the apps may read before sign-in. */
+export interface ClientConfig {
+  sentry_dsn: string | null;
+  environment: string;
+  min_app_version: string | null;
+}
+
 /** register / signIn: the token to send from now on (setToken) and to save. */
 export interface SignedIn {
   username: string;
@@ -203,6 +210,7 @@ export interface Api {
   sendFeedback(kind: 'bug' | 'idea' | 'other', message: string, app?: string): Promise<{ ok: true }>;
 
   getConfig(): Promise<Config>;
+  getClientConfig(): Promise<ClientConfig>;
   getUsage(): Promise<Usage>;
   getTopics(): Promise<Topic[]>;
   getDrills(): Promise<Drills>;
