@@ -350,7 +350,13 @@ export function createTurnListener({
   const listener: TurnListener = {
     async start() {
       claim(listener);
-      if (!(await ensureMicPermission())) {
+      let allowed: boolean;
+      try {
+        allowed = await ensureMicPermission();
+      } catch {
+        allowed = false; // the phone could not even say: treat it like a refusal, never hang
+      }
+      if (!allowed) {
         release(listener);
         return onError?.('not-allowed');
       }

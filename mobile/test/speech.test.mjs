@@ -287,6 +287,22 @@ test('the permission dialog is known to be open while it is asked', async () => 
   }
 });
 
+test('a permission check that throws is reported, not left hanging', async () => {
+  const get = rec.getPermissionsAsync;
+  rec.getPermissionsAsync = async () => {
+    throw new Error('boom');
+  };
+  try {
+    const { listener, seen } = turn();
+    await listener.start();
+    assert.deepEqual(seen.errors, ['not-allowed']);
+    assert.equal(listener.isRunning(), false);
+    assert.equal(starts().length, 0);
+  } finally {
+    rec.getPermissionsAsync = get;
+  }
+});
+
 test('no recording on phones that cannot keep one', async () => {
   rec.recording = false;
   const { listener } = turn();
