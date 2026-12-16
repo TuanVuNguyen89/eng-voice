@@ -13,6 +13,7 @@ import { micOpened, turnSent } from '@/lib/haptics';
 import { refreshReminders } from '@/lib/notifications';
 import { discardRecording, recordingUpload } from '@/lib/recording';
 import {
+  askingForMic,
   createTurnListener,
   hasRecognition,
   micErrorMessage,
@@ -86,10 +87,13 @@ export function useVoiceTurns({ sessionId, fresh }: { sessionId: string; fresh: 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the helpers only touch refs
   }, []);
 
-  // Leaving the tab or the app ends listening and speaking, like closing the web page would.
+  // Leaving the tab or the app ends listening and speaking, like closing the web page would. The
+  // mic permission dialog also takes the app out of "active" for a moment: that is not leaving.
   useFocusEffect(useCallback(() => stop, [stop]));
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => state !== 'active' && stop());
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' && !askingForMic()) stop();
+    });
     return () => sub.remove();
   }, [stop]);
 
