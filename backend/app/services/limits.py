@@ -1,7 +1,8 @@
 """How much AI one learner may use, so one person (or a script) cannot run up the OpenAI bill.
 
 Every AI call (a turn, a transcription, a review, an explanation, a placement rating) spends one
-unit. Two limits apply, both set by environment variables (0 turns a limit off):
+unit; a turn the AI failed to answer gets its unit back. Two limits apply, both set by environment
+variables (0 turns a limit off):
 
 - AI_PER_MINUTE (default 30): a burst limit, kept in memory (the backend runs one process).
 - A daily budget per plan, kept in the ai_usage table so a restart does not reset it. Days run
