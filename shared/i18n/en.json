@@ -468,7 +468,10 @@
     "voiceSample": "Hi, I'm Sao. Let's practise English together.",
     "signedInAs": "Signed in as {{username}}",
     "goal": "Daily goal",
-    "goalHint": "Sentences to say each day"
+    "goalHint": "Sentences to say each day",
+    "learnGroup": "Learning",
+    "on": "On",
+    "off": "Off"
   },
   "time": {
     "due": {
@@ -590,7 +593,8 @@
     "usedNoLimit": "{{used}} AI uses today",
     "until": "Until {{date}}",
     "hint": "Each AI reply, correction or explanation uses 1. A sentence spoken through Sao's server uses 2. Resets at midnight.",
-    "loading": "Checking…"
+    "loading": "Checking…",
+    "what": "What's an AI turn?"
   },
   "account": {
     "password": "Password",
