@@ -25,7 +25,9 @@
     "settings": "Settings",
     "streak_one": "{{count}}-day streak",
     "streak_other": "{{count}}-day streak",
-    "talkToSao": "Talk to Sao"
+    "talkToSao": "Talk to Sao",
+    "account": "Account",
+    "profile": "Profile"
   },
   "mascot": {
     "idle": "Sao is waiting for you",
@@ -471,7 +473,9 @@
     "goalHint": "Sentences to say each day",
     "learnGroup": "Learning",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "accent": "Make Sao work your way",
+    "helpGroup": "Help"
   },
   "time": {
     "due": {
@@ -660,5 +664,12 @@
     "streak_one": "{{count}}-day streak",
     "streak_other": "{{count}}-day streak",
     "close": "Nice!"
+  },
+  "profile": {
+    "title": "Your profile",
+    "streak": "day streak",
+    "sentences": "sentences in total",
+    "level": "level",
+    "noLevel": "No level yet."
   }
 }
