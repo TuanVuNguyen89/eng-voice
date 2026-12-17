@@ -134,3 +134,35 @@ audio.rec {
   height: 32px;
   max-width: 100%;
 }
+
+/* today's sentences against the daily goal (GoalRing) */
+.goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.goal-ring {
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg);
+}
+.goal-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+.goal-track {
+  stroke: var(--line);
+}
+.goal-fill {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--ease);
+}
+.goal.done {
+  font-weight: 600;
+  color: var(--green);
+}
+.goal.done .goal-fill {
+  stroke: var(--green);
+}

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Scene from '../../components/brand/Scene';
+import GoalRing from '../../components/learning/GoalRing';
 import TopicLabel from '../../components/learning/TopicLabel';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
@@ -13,6 +14,7 @@ export default function TalkHome({
   username,
   topic,
   todayTurns,
+  dailyGoal,
   dueCount,
   error,
   onStart,
@@ -46,7 +48,7 @@ export default function TalkHome({
                 <span className="sr-only">, {t('talk.changeTopic')}</span>
               </button>
             )}
-            {todayTurns !== undefined && <span>{t('home.today', { count: todayTurns })}</span>}
+            {todayTurns !== undefined && <GoalRing count={todayTurns} goal={dailyGoal} />}
             {dueCount > 0 && (
               <button type="button" className="small-link press" onClick={onReview}>
                 {t('home.toReview', { count: dueCount })}
