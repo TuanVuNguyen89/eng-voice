@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DBSession
 
 from ..core.db import get_db
@@ -45,7 +46,12 @@ def register(body: Credentials, request: Request, db: DBSession = Depends(get_db
     limits.check_register(request)
     user = User(username=username, password_hash=hash_password(body.password))
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Two sign-ups for the same name at once: the check above passed for both.
+        db.rollback()
+        raise HTTPException(409, "That username is already taken") from None
     return {"username": username, "token": auth.new_session(db, user, body.device)}
 
 

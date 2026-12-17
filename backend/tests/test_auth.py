@@ -93,3 +93,30 @@ def test_the_old_basic_login_ends_on_its_date(monkeypatch):
     monkeypatch.setattr(settings, "basic_auth_until", "2027-01-10")
     monkeypatch.setattr(settings, "allow_basic_auth", False)
     assert not auth.basic_allowed(dt.date(2026, 12, 13))  # switched off by hand
+
+
+def test_two_sign_ups_for_the_same_name_at_once_give_409_not_500():
+    from sqlalchemy.exc import IntegrityError
+
+    from app.api.auth import Credentials, register
+
+    class RacingDB:
+        rolled_back = False
+
+        def scalar(self, _query):
+            return None  # the other sign-up has not committed yet
+
+        def add(self, _row):
+            pass
+
+        def commit(self):
+            raise IntegrityError("INSERT INTO users", {}, Exception("duplicate key"))
+
+        def rollback(self):
+            self.rolled_back = True
+
+    db = RacingDB()
+    with pytest.raises(HTTPException) as err:
+        register(Credentials(username="minh", password="a-good-password"), _request("9.9.9.9"), db)
+    assert err.value.status_code == 409
+    assert db.rolled_back
