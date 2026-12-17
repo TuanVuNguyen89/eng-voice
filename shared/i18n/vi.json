@@ -82,6 +82,7 @@
     "sentences_other": "{{count}} câu",
     "roles": "Sao là {{sao}}. Bạn là {{you}}.",
     "changeTopic": "đổi chủ đề",
+    "switchTopic": "Đổi chủ đề",
     "newConversation": "Cuộc trò chuyện mới",
     "tryWords": "Thử dùng:",
     "type": "Gõ chữ",

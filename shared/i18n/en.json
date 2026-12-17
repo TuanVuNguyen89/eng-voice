@@ -86,6 +86,7 @@
     "sentences_other": "{{count}} sentences",
     "roles": "Sao is {{sao}}. You are {{you}}.",
     "changeTopic": "change topic",
+    "switchTopic": "Change topic",
     "newConversation": "New conversation",
     "tryWords": "Try:",
     "type": "Type",
