@@ -44,6 +44,8 @@ export const {
   getSession,
   deleteSession,
   hasTurns,
+  getLatestSession,
+  endSession,
   getReview,
   postTurn,
   transcribe,

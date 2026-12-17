@@ -217,6 +217,7 @@ function Shell({ username, onLogout }) {
         onPickTopic={() => setPicker('talk')}
         onReview={() => goTo('notebook')}
         onTurn={progress.reload}
+        onContinue={continueConversation}
       />
     );
   } else if (tab === 'practice') {

@@ -26,6 +26,7 @@ export default function TalkPage({
   onPickTopic,
   onReview,
   onTurn,
+  onContinue,
 }) {
   const { t } = useTranslation();
   const { session } = conversation;
@@ -45,6 +46,7 @@ export default function TalkPage({
         onStart={onStart}
         onPickTopic={onPickTopic}
         onReview={onReview}
+        onContinue={onContinue}
       />
     );
   }
@@ -62,7 +64,7 @@ export default function TalkPage({
       onSpoke={conversation.setSpoke}
       onTurn={onTurn}
       onRestart={conversation.restart}
-      onLeave={conversation.leave}
+      onFinish={conversation.finish}
       onPickTopic={onPickTopic}
     />
   );

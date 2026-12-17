@@ -5,10 +5,13 @@ import TopicLabel from '../../components/learning/TopicLabel';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
+import ResumeCard from './ResumeCard';
+import { useLatestConversation } from './useLatestConversation';
 
 /**
  * Talk's start screen: one question, one black button, and a line of small links (the topic,
- * today's count, cards to review). Sao waits on the hill.
+ * today's count, cards to review). Sao waits on the hill. Under them, the unfinished
+ * conversation to pick up, if there is one.
  */
 export default function TalkHome({
   username,
@@ -20,8 +23,10 @@ export default function TalkHome({
   onStart,
   onPickTopic,
   onReview,
+  onContinue,
 }) {
   const { t } = useTranslation();
+  const resume = useLatestConversation();
   return (
     <>
       <Scene sao={{ x: 20, y: 12, size: 96 }} say={t('home.hello', { name: username })} />
@@ -56,6 +61,12 @@ export default function TalkHome({
               </button>
             )}
           </div>
+          {resume.latest && (
+            <ResumeCard session={resume.latest} onContinue={onContinue} onDismiss={resume.dismiss} />
+          )}
+          <p className="resume-gone" role="status">
+            {resume.dismissed ? t('resume.dismissed') : ''}
+          </p>
           {error && (
             <p className="notice" role="alert">
               {error}

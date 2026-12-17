@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { createRolePlay, createSession, deleteSession, hasTurns } from '../../lib/api';
+import { createRolePlay, createSession, deleteSession, endSession, hasTurns } from '../../lib/api';
 
 // A conversation the learner never spoke in is not kept: it is dropped when they move on.
 async function discardIfEmpty(id) {
@@ -69,5 +69,19 @@ export function useConversation() {
     setSpoke(false);
   }, []);
 
-  return { session, spoke, setSpoke, error, start, startRolePlay, restart, open, leave };
+  /**
+   * Done with this conversation (after its review): it is ended on the server first, so the
+   * start screen does not offer it again; then back to the start screen.
+   * again: start the same topic or role-play once more instead.
+   */
+  const finish = useCallback(
+    async ({ again = false } = {}) => {
+      const id = sessionRef.current?.id;
+      if (id) await endSession(id).catch(() => {}); // at worst it is offered once more
+      return again ? restart() : leave();
+    },
+    [leave, restart],
+  );
+
+  return { session, spoke, setSpoke, error, start, startRolePlay, restart, open, leave, finish };
 }
