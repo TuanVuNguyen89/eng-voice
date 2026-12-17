@@ -671,5 +671,16 @@
     "sentences": "sentences in total",
     "level": "level",
     "noLevel": "No level yet."
+  },
+  "resume": {
+    "title": "Pick up where you left off",
+    "turns_one": "{{count}} sentence",
+    "turns_other": "{{count}} sentences",
+    "goals": "Goals {{done}}/{{total}}",
+    "sao": "Sao",
+    "go": "Continue",
+    "goLabel": "Continue the conversation: {{name}}",
+    "dismiss": "Hide this conversation",
+    "dismissed": "Hidden. You can still find it in Progress."
   }
 }

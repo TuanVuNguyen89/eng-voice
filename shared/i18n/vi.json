@@ -640,5 +640,16 @@
     "sentences": "câu đã nói",
     "level": "trình độ",
     "noLevel": "Bạn chưa có trình độ."
+  },
+  "resume": {
+    "title": "Nói tiếp cuộc trò chuyện dở",
+    "turns_one": "{{count}} câu",
+    "turns_other": "{{count}} câu",
+    "goals": "Mục tiêu {{done}}/{{total}}",
+    "sao": "Sao",
+    "go": "Nói tiếp",
+    "goLabel": "Nói tiếp cuộc trò chuyện: {{name}}",
+    "dismiss": "Ẩn cuộc trò chuyện này",
+    "dismissed": "Đã ẩn. Bạn vẫn tìm lại được trong Tiến độ."
   }
 }
