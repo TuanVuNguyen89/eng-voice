@@ -26,6 +26,9 @@ export default function App() {
     setToken(null);
     saveAuth(null);
     setAuth(null);
+    // The next person to sign in starts on the home page, not on the last one's screen.
+    window.history.replaceState(null, '', '/');
+    document.title = 'Speak English with Sao';
   }
 
   // Log out: end this device's session on the server too, so the token stops working.

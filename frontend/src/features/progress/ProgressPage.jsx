@@ -17,10 +17,19 @@ import './progress.css';
  * The Progress screen: the learner's level, a note from Sao, their numbers, the last 14 days,
  * and every saved conversation (which opens in place, and can be continued in Talk).
  * progress: from useProgress(); placement: { latest, history } of the level test.
+ * openId: the conversation open in place (its own address, /progress/c/<id>); onOpen(id | null).
  */
-export default function ProgressPage({ progress, placement, lang, onTakeTest, onContinue }) {
+export default function ProgressPage({
+  progress,
+  placement,
+  lang,
+  openId,
+  onOpen,
+  onCloseConversation,
+  onTakeTest,
+  onContinue,
+}) {
   const { t, i18n } = useTranslation();
-  const [openId, setOpenId] = useState(null);
   const [showLevel, setShowLevel] = useState(false);
   const latest = placement?.latest;
   const data = progress.data;
@@ -30,12 +39,7 @@ export default function ProgressPage({ progress, placement, lang, onTakeTest, on
       <>
         <Scene height="low" />
         <div className="screen-scroll">
-          <ConversationDetail
-            id={openId}
-            lang={lang}
-            onBack={() => setOpenId(null)}
-            onContinue={onContinue}
-          />
+          <ConversationDetail id={openId} lang={lang} onBack={onCloseConversation} onContinue={onContinue} />
         </div>
       </>
     );
@@ -94,7 +98,7 @@ export default function ProgressPage({ progress, placement, lang, onTakeTest, on
           </section>
         )}
 
-        <ConversationList onOpen={setOpenId} onDeleted={progress.reload} />
+        <ConversationList onOpen={onOpen} onDeleted={progress.reload} />
       </div>
       <Scene height="footer" />
     </div>
