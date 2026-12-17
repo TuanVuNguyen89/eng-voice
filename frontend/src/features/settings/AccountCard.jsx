@@ -4,8 +4,8 @@ import Button from '../../components/ui/Button';
 import { getUsage } from '../../lib/api';
 
 /**
- * The top of Settings: who is signed in, their plan, today's AI use against the plan's daily
- * budget, and Log out.
+ * The top of Profile: who is signed in, their plan, today's AI use against the plan's daily
+ * budget, and Log out when onLogout is given.
  */
 export default function AccountCard({ open, username, onLogout }) {
   const { t, i18n } = useTranslation();
@@ -45,9 +45,11 @@ export default function AccountCard({ open, username, onLogout }) {
             <small className="muted">{t('plan.loading')}</small>
           )}
         </span>
-        <Button variant="ghost" icon="logout" onClick={onLogout}>
-          {t('settings.logout')}
-        </Button>
+        {onLogout && (
+          <Button variant="ghost" icon="logout" onClick={onLogout}>
+            {t('settings.logout')}
+          </Button>
+        )}
       </div>
       {usage && (
         <div className="plan">

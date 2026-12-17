@@ -3,13 +3,24 @@ import { TABS } from '../../app/tabs';
 import Logo from '../brand/Logo';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
+import UserMenu from './UserMenu';
 
 /**
- * The top bar: logo, the four screens in the middle (desktop), streak, the avatar that opens
- * Settings, and the black "Talk to Sao" button. On phones the screens move to <BottomTabs>.
+ * The top bar: logo, the four screens in the middle (desktop), streak, the avatar with its menu
+ * (Profile, Settings, Log out), and the black "Talk to Sao" button. On phones the screens move to <BottomTabs>.
  * dueCount: notebook cards due for review, shown on the Notebook link.
  */
-export default function TopNav({ tab, onTab, streak, username, dueCount, onSettings, onTalk }) {
+export default function TopNav({
+  tab,
+  onTab,
+  streak,
+  username,
+  dueCount,
+  onProfile,
+  onSettings,
+  onLogout,
+  onTalk,
+}) {
   const { t } = useTranslation();
   return (
     <header className="topnav">
@@ -41,16 +52,13 @@ export default function TopNav({ tab, onTab, streak, username, dueCount, onSetti
             <span className="sr-only">{t('nav.streak', { count: streak })}</span>
           </span>
         )}
-        <button
-          type="button"
-          className="avatar press"
-          onClick={onSettings}
-          aria-haspopup="dialog"
-          aria-label={t('nav.settings')}
-          title={t('nav.settings')}
-        >
-          {(username || '?').slice(0, 1).toUpperCase()}
-        </button>
+        <UserMenu
+          username={username}
+          current={tab}
+          onProfile={onProfile}
+          onSettings={onSettings}
+          onLogout={onLogout}
+        />
         {/* On Talk itself the screen has its own big button: this one keeps its place, unseen. */}
         <Button className="topnav-cta" onClick={onTalk} hidden={tab === 'talk'}>
           {t('nav.talkToSao')}

@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import Icon from '../../components/ui/Icon';
-import Modal from '../../components/ui/Modal';
+import PageHeader from '../../components/layout/PageHeader';
 import Segmented from '../../components/ui/Segmented';
 import Toggle from '../../components/ui/Toggle';
 import { LANGUAGES, resolveLanguage } from '../../i18n';
 import { canRecord } from '../../lib/recording';
 import { hasRecognition } from '../../lib/speech';
-import AccountCard from './AccountCard';
-import Devices from './Devices';
 import { Row, Section } from './SetRow';
 import VoicePicker from './VoicePicker';
 import './settings.css';
@@ -15,24 +13,11 @@ import './settings.css';
 const GOALS = [5, 10, 20]; // sentences a day
 
 /**
- * Settings, sliding in from the right: the account at the top, then rounded groups of rows
- * (learning, Sao's voice, the app, the account), and deleting the account on its own at the end.
- * update(patch) saves a change at once. voiceInput: the recognizer in use (null: none works here).
+ * The Settings screen (from the avatar's menu): rounded groups of rows for learning, Sao's
+ * voice, the app, and help. update(patch) saves a change at once.
+ * voiceInput: the recognizer in use (null: none works here).
  */
-export default function SettingsDrawer({
-  open,
-  onClose,
-  prefs,
-  update,
-  voices,
-  config,
-  username,
-  voiceInput,
-  onLogout,
-  onDeleteAccount,
-  onFeedback,
-  onChangePassword,
-}) {
+export default function SettingsPage({ prefs, update, voices, config, voiceInput, onFeedback }) {
   const { t } = useTranslation();
   const available = {
     auto: true,
@@ -42,14 +27,13 @@ export default function SettingsDrawer({
   const languages = LANGUAGES.map((l) => ({ ...l, lang: l.value }));
 
   return (
-    <Modal open={open} onClose={onClose} title={t('settings.title')} variant="drawer">
-      <div className="settings">
-        <AccountCard open={open} username={username} onLogout={onLogout} />
+    <div className="screen-scroll">
+      <div className="page page-narrow settings" data-stagger>
+        <PageHeader title={t('settings.title')} accent={t('settings.accent')} />
 
         <Section title={t('settings.learnGroup')}>
           <Row icon="target" tone="flame" title={t('settings.goal')} hint={t('settings.goalHint')}>
             <Segmented
-              size="sm"
               label={t('settings.goal')}
               value={prefs.dailyGoal}
               onChange={(v) => update({ dailyGoal: v })}
@@ -64,7 +48,6 @@ export default function SettingsDrawer({
             stack
           >
             <Segmented
-              size="sm"
               label={t('settings.explain')}
               value={prefs.explainLang}
               onChange={(v) => update({ explainLang: v })}
@@ -123,7 +106,6 @@ export default function SettingsDrawer({
             stack
           >
             <Segmented
-              size="sm"
               label={t('settings.voiceInput')}
               value={prefs.voiceInput}
               onChange={(v) => update({ voiceInput: v })}
@@ -139,7 +121,6 @@ export default function SettingsDrawer({
         <Section title={t('settings.appGroup')}>
           <Row icon="globe" tone="blue" title={t('settings.language')}>
             <Segmented
-              size="sm"
               label={t('settings.language')}
               value={resolveLanguage(prefs.uiLang)}
               onChange={(v) => update({ uiLang: v })}
@@ -148,7 +129,6 @@ export default function SettingsDrawer({
           </Row>
           <Row icon="moon" tone="violet" title={t('settings.theme')}>
             <Segmented
-              size="sm"
               label={t('settings.theme')}
               value={prefs.theme}
               onChange={(v) => update({ theme: v })}
@@ -160,15 +140,7 @@ export default function SettingsDrawer({
           </Row>
         </Section>
 
-        <Section title={t('settings.accountGroup')}>
-          <Row
-            icon="edit"
-            tone="amber"
-            title={t('account.changeTitle')}
-            hint={t('account.passwordHint')}
-            onClick={onChangePassword}
-          />
-          <Devices open={open} />
+        <Section title={t('settings.helpGroup')}>
           <Row
             icon="chat"
             tone="green"
@@ -178,24 +150,14 @@ export default function SettingsDrawer({
           />
           <a className="set set-link press" href="/privacy">
             <span className="set-icon tone-gray" aria-hidden="true">
-              <Icon name="eye" size="sm" />
+              <Icon name="eye" />
             </span>
             <span className="set-text">{t('settings.privacy')}</span>
-            <Icon name="right" size="sm" className="set-chev" />
+            <Icon name="right" className="set-chev" />
           </a>
         </Section>
-
-        <Section>
-          <Row
-            icon="trash"
-            danger
-            title={t('settings.delete')}
-            hint={t('settings.deleteHint')}
-            onClick={onDeleteAccount}
-          />
-        </Section>
       </div>
-    </Modal>
+    </div>
   );
 }
 

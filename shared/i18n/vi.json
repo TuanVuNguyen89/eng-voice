@@ -24,7 +24,9 @@
     "due": "thẻ cần ôn",
     "settings": "Cài đặt",
     "streak_other": "Chuỗi {{count}} ngày",
-    "talkToSao": "Nói với Sao"
+    "talkToSao": "Nói với Sao",
+    "account": "Tài khoản",
+    "profile": "Hồ sơ"
   },
   "mascot": {
     "idle": "Sao đang chờ bạn",
@@ -451,7 +453,9 @@
     "goalHint": "Số câu muốn nói mỗi ngày",
     "learnGroup": "Học tập",
     "on": "Đang bật",
-    "off": "Đang tắt"
+    "off": "Đang tắt",
+    "accent": "Chỉnh Sao theo ý bạn",
+    "helpGroup": "Hỗ trợ"
   },
   "time": {
     "due": {
@@ -629,5 +633,12 @@
     "body_other": "Hôm nay bạn đã nói {{count}} câu. Giỏi lắm!",
     "streak_other": "Chuỗi {{count}} ngày liên tiếp",
     "close": "Tuyệt!"
+  },
+  "profile": {
+    "title": "Hồ sơ của bạn",
+    "streak": "ngày liên tiếp",
+    "sentences": "câu đã nói",
+    "level": "trình độ",
+    "noLevel": "Bạn chưa có trình độ."
   }
 }
