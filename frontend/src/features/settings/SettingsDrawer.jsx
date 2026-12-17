@@ -11,6 +11,7 @@ import PlanUsage from './PlanUsage';
 import VoicePicker from './VoicePicker';
 import './settings.css';
 
+const GOALS = [5, 10, 20]; // sentences a day
 /**
  * Settings, sliding in from the right: Sao's voice, voice input, language, explanations, theme,
  * the account. update(patch) saves a change at once.
@@ -114,6 +115,19 @@ export default function SettingsDrawer({
           value={prefs.explainLang}
           onChange={(v) => update({ explainLang: v })}
           options={LANGUAGES.map((l) => ({ ...l, lang: l.value }))}
+        />
+      </div>
+      <div className="set">
+        <span className="set-text">
+          {t('settings.goal')}
+          <small>{t('settings.goalHint')}</small>
+        </span>
+        <Segmented
+          size="sm"
+          label={t('settings.goal')}
+          value={prefs.dailyGoal}
+          onChange={(v) => update({ dailyGoal: v })}
+          options={GOALS.map((n) => ({ value: n, label: String(n) }))}
         />
       </div>
       <div className="set">
