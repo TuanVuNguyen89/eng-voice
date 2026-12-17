@@ -1,18 +1,24 @@
 import { useTranslation } from 'react-i18next';
 import ScorePill from '../../components/ui/ScorePill';
+import { MicHelpSteps } from '../../components/voice/MicHelp';
+import { isMicBlockedError } from '../../hooks/useMicPermission';
 import { voiceErrorText } from '../../i18n';
 
 /**
- * The line under a sentence after reading it: the score and one sentence about it, or the error.
+ * The line under a sentence after reading it: the score and one sentence about it, or the error
+ * (with the steps to turn the microphone on when the browser blocks it).
  * note: an extra sentence (e.g. "You sounded like ship").
  */
 export default function Verdict({ result, error, note }) {
   const { t } = useTranslation();
   if (error) {
     return (
-      <p className="verdict error" role="alert">
-        {voiceErrorText(t, error)}
-      </p>
+      <>
+        <p className="verdict error" role="alert">
+          {voiceErrorText(t, error)}
+        </p>
+        {isMicBlockedError(error) && <MicHelpSteps />}
+      </>
     );
   }
   if (!result) return null;
