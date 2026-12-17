@@ -57,10 +57,12 @@ export default function Conversation({
 
   const spoken = messages.filter((m) => m.role === 'user' && !m.failed).length;
   useEffect(() => onSpoke(spoken > 0), [spoken > 0]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Each saved sentence moves today's count and the streak (top bar, start screen).
+  // Each saved sentence moves today's count and the streak (top bar, start screen). A sentence
+  // is saved once Sao answers it, so count Sao's replies rather than the learner's lines.
+  const replies = messages.filter((m) => m.role === 'assistant').length;
   useEffect(() => {
     if (spoken > 0) onTurn?.();
-  }, [spoken]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [replies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = threadRef.current;
