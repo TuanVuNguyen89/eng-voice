@@ -67,7 +67,10 @@ export default function VoicePicker({ voices, value, rate, onChange }) {
 
   return (
     <div className="set set-stack voice">
-      <div className="voice-head">
+      <div className="set-head">
+        <span className="set-icon tone-violet" aria-hidden="true">
+          <Icon name="volume" size="sm" />
+        </span>
         <span className="set-text" id={`${listId}-label`}>
           {t('settings.voice')}
         </span>

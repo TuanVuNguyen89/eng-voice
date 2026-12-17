@@ -448,7 +448,10 @@
     "voiceSample": "Hi, I'm Sao. Let's practise English together.",
     "signedInAs": "Đang đăng nhập: {{username}}",
     "goal": "Mục tiêu mỗi ngày",
-    "goalHint": "Số câu muốn nói mỗi ngày"
+    "goalHint": "Số câu muốn nói mỗi ngày",
+    "learnGroup": "Học tập",
+    "on": "Đang bật",
+    "off": "Đang tắt"
   },
   "time": {
     "due": {
@@ -561,7 +564,8 @@
     "usedNoLimit": "Hôm nay đã dùng {{used}} lượt AI",
     "until": "Đến {{date}}",
     "hint": "Mỗi câu trả lời, nhận xét hay giải thích của AI tốn 1 lượt. Câu nói nhận giọng qua máy chủ Sao tốn 2 lượt. Làm mới lúc nửa đêm.",
-    "loading": "Đang kiểm tra…"
+    "loading": "Đang kiểm tra…",
+    "what": "Lượt AI là gì?"
   },
   "account": {
     "password": "Mật khẩu",
