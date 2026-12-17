@@ -7,6 +7,7 @@ import ConfirmDialog from '../components/ui/ConfirmDialog';
 import ChangePasswordDialog from '../features/settings/ChangePasswordDialog';
 import FeedbackDialog from '../features/settings/FeedbackDialog';
 import NotebookPage from '../features/notebook/NotebookPage';
+import Welcome from '../features/onboarding/Welcome';
 import PlacementTest from '../features/placement/PlacementTest';
 import PracticePage from '../features/practice/PracticePage';
 import ProgressPage from '../features/progress/ProgressPage';
@@ -35,7 +36,7 @@ export default function Workspace({ username, onLogout }) {
 }
 
 function Shell({ username, onLogout }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const vocab = useVocab();
   const [prefs, setPrefs] = useState(loadPrefs);
   const [topics, setTopics] = useState([]);
@@ -82,6 +83,21 @@ function Shell({ username, onLogout }) {
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
   }, []);
+
+  // The first visit (nothing said yet, no level test, not seen before on this browser): a short
+  // welcome before the first conversation.
+  const showWelcome =
+    !prefs.onboarded && progress.data?.total_turns === 0 && placement !== null && !placement.latest;
+  useEffect(() => {
+    // A learner using the app in Vietnamese most likely wants explanations in Vietnamese too.
+    if (showWelcome && i18n.language === 'vi' && prefs.explainLang !== 'vi') update({ explainLang: 'vi' });
+  }, [showWelcome]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function finishWelcome(next) {
+    update({ onboarded: true });
+    if (next === 'test') setTestOpen(true);
+    if (next === 'talk') startConversation();
+  }
 
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useEffect(() => {
@@ -267,6 +283,15 @@ function Shell({ username, onLogout }) {
           setSettingsOpen(false);
           setPasswordOpen(true);
         }}
+      />
+
+      <Welcome
+        open={showWelcome}
+        username={username}
+        explainLang={prefs.explainLang}
+        voiceInput={voiceInput}
+        onExplainLang={(explainLang) => update({ explainLang })}
+        onDone={finishWelcome}
       />
 
       <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} username={username} />

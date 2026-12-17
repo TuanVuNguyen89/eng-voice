@@ -18,6 +18,7 @@ const DEFAULT_PREFS = {
   voiceInput: 'auto', // speech recognizer: 'auto' | 'browser' | 'server', see @shared/voiceInput
   explainLang: 'en', // language of corrections, tips and reviews: 'en' | 'vi'
   uiLang: null, // interface language: 'en' | 'vi', or null to follow the browser
+  onboarded: false, // the first-visit welcome was finished or skipped on this browser
 };
 
 function read(key, fallback, store = localStorage) {
