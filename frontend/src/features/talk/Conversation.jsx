@@ -36,6 +36,7 @@ export default function Conversation({
   lang,
   aiEnabled,
   onSpoke,
+  onTurn,
   onRestart,
   onLeave,
   onPickTopic,
@@ -56,6 +57,10 @@ export default function Conversation({
 
   const spoken = messages.filter((m) => m.role === 'user' && !m.failed).length;
   useEffect(() => onSpoke(spoken > 0), [spoken > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Each saved sentence moves today's count and the streak (top bar, start screen).
+  useEffect(() => {
+    if (spoken > 0) onTurn?.();
+  }, [spoken]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = threadRef.current;
