@@ -140,6 +140,10 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
     getSession: (id) => request(`/sessions/${id}`),
     deleteSession: (id) => request(`/sessions/${id}`, { method: 'DELETE' }),
     hasTurns: (id) => request(`/sessions/${id}/has-turns`),
+    /** The unfinished conversation to offer on the start screen, or null (204) when there is none. */
+    getLatestSession: () => request('/sessions/latest'),
+    /** The learner is done with a conversation: it is no longer offered on the start screen. */
+    endSession: (id) => request(`/sessions/${id}/end`, { method: 'POST' }),
     // What went well and what to practise next, for the conversation so far.
     // lang: 'en' or 'vi', the language of the coach's explanations (the server's default is English).
     getReview: (id, lang) => request(`/sessions/${id}/review${lang ? `?lang=${lang}` : ''}`),
