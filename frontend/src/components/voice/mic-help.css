@@ -1,0 +1,74 @@
+/* How to turn the microphone back on */
+.mic-help {
+  display: grid;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.mic-help-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--red-soft);
+  color: var(--red);
+}
+.mic-help-steps {
+  display: grid;
+  gap: 10px;
+  counter-reset: step;
+}
+.mic-help-steps li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  counter-increment: step;
+  color: var(--ink-strong);
+}
+.mic-help-steps li::before {
+  content: counter(step);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.mic-help-note {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.mic-help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.mic-help-link:hover {
+  text-decoration: underline;
+}
+.mic-help-more {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  text-align: left;
+}
+.mic-help-more summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+.mic-help-more summary::-webkit-details-marker {
+  display: none;
+}
+.mic-help-more[open] summary {
+  margin-bottom: 4px;
+}
