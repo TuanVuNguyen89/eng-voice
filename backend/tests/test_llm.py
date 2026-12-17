@@ -151,6 +151,11 @@ def test_roleplay_stays_in_character_and_reports_goals(ai):
     assert "in Vietnamese" in system and "about B1" in system
 
 
+def test_roleplay_reads_goal_numbers_written_as_floats(ai):
+    ai.handler = lambda r: completion({"reply": "Sure.", "goals_done": [2.0, "3.0", 1.5, True, "nan", None]})
+    assert llm.roleplay([{"role": "user", "content": "hi"}], SCENARIO)["goals_done"] == [1, 2]
+
+
 def test_roleplay_without_goals_done(ai):
     ai.handler = lambda r: completion({"reply": "Sure.", "goals_done": "all"})
     assert llm.roleplay([{"role": "user", "content": "hi"}], SCENARIO)["goals_done"] == []
