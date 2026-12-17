@@ -472,6 +472,10 @@
   .scene-talk .scene-sao {
     display: none;
   }
+  /* Once the learner is talking, the thread needs the room more than the starter words. */
+  .talk-head.spoke .words-row {
+    display: none;
+  }
   .msg {
     max-width: 94%;
   }
