@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useBackToClose } from '../../hooks/useBackToClose';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import Icon from './Icon';
 
@@ -8,7 +9,8 @@ import Icon from './Icon';
  * A dialog over the page, rendered into <body>.
  * variant: 'dialog' (centred; a bottom sheet on phones) or 'drawer' (slides in from the right).
  * size: 'md' or 'lg' (room for longer content, such as a conversation review).
- * Escape and a click on the backdrop close it; focus moves in, stays in, and returns afterwards.
+ * Escape, a click on the backdrop and the browser's Back close it; focus moves in, stays in, and
+ * returns afterwards.
  * initialFocus: a ref to focus first instead of the dialog itself.
  */
 export default function Modal({
@@ -27,6 +29,7 @@ export default function Modal({
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useFocusTrap(boxRef, open);
+  useBackToClose(open, onClose);
 
   useEffect(() => {
     if (!open) return undefined;
