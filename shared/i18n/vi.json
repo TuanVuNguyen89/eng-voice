@@ -67,7 +67,10 @@
     "start": "Bắt đầu trò chuyện",
     "hello": "Chào {{name}}! Sẵn sàng nói chưa?",
     "today_other": "Hôm nay {{count}} câu",
-    "toReview_other": "{{count}} thẻ cần ôn"
+    "toReview_other": "{{count}} thẻ cần ôn",
+    "goal": "Hôm nay {{count}}/{{goal}} câu",
+    "goalDone": "Xong mục tiêu hôm nay!",
+    "goalLabel": "Mục tiêu hôm nay: {{count}} trên {{goal}} câu"
   },
   "talk": {
     "badge": {
@@ -443,7 +446,9 @@
     "voicesHint": "Chạm vào một giọng để nghe thử. Bạn có thể tải thêm giọng trong Cài đặt của điện thoại.",
     "voicesLoading": "Đang tải danh sách giọng…",
     "voiceSample": "Hi, I'm Sao. Let's practise English together.",
-    "signedInAs": "Đang đăng nhập: {{username}}"
+    "signedInAs": "Đang đăng nhập: {{username}}",
+    "goal": "Mục tiêu mỗi ngày",
+    "goalHint": "Số câu muốn nói mỗi ngày"
   },
   "time": {
     "due": {
@@ -614,5 +619,11 @@
     "levelTalkHint": "Kể về một ngày của bạn",
     "next": "Tiếp",
     "back": "Quay lại"
+  },
+  "celebrate": {
+    "title": "Xong mục tiêu hôm nay!",
+    "body_other": "Hôm nay bạn đã nói {{count}} câu. Giỏi lắm!",
+    "streak_other": "Chuỗi {{count}} ngày liên tiếp",
+    "close": "Tuyệt!"
   }
 }
