@@ -24,6 +24,7 @@ import { deleteAccount, getConfig, getPlacement, getScenarios, getSession, getTo
 import { englishVoices, voiceInputMode } from '../lib/speech';
 import { loadPrefs, saveMasteredCache, savePrefs } from '../lib/storage';
 import { applyTheme } from '../lib/theme';
+import { leaveDialogEntry, popWasDialog } from '../lib/dialogHistory';
 import { useProgress } from '../state/useProgress';
 import { useVocab, VocabProvider } from '../state/vocab';
 import { VoiceProvider } from '../state/voice';
@@ -139,8 +140,8 @@ function Shell({ username, onLogout }) {
   // The screen is the source of truth; the address follows it. Moving between screens adds a
   // history entry, so Back returns. Within Talk (another conversation, or leaving one) the entry is
   // replaced instead: Back should not reopen a conversation the learner has finished.
-  // A dialog has its own entry on top (useBackToClose). Moving on while it is there first steps
-  // back off it, then changes the screen's own entry (pending, applied on that popstate).
+  // Open dialogs have one entry on top (lib/dialogHistory). Moving on while it is there first
+  // steps back off it, then changes the screen's own entry (pending, applied on that popstate).
   const sessionId = conversation.session?.id || null;
   const path = pathOf({ tab, session: tab === 'talk' ? sessionId : null, conversation: progressOpen });
   const pendingNav = useRef(null); // { path, replace } waiting for the dialog's entry to go
@@ -153,11 +154,8 @@ function Shell({ username, onLogout }) {
     if (!routeReady || path === window.location.pathname) return;
     const here = parsePath(window.location.pathname);
     const replace = !here.known || (here.tab === 'talk' && here.session && tab === 'talk');
-    if (window.history.state?.sheet) {
-      pendingNav.current = { path, replace };
-      // Mark the dialog's entry as handled, so its own clean-up does not step back a second time.
-      window.history.replaceState({ ...window.history.state, sheet: null }, '');
-      window.history.back();
+    if (leaveDialogEntry()) {
+      pendingNav.current = { path, replace }; // written once the step back has happened
       return;
     }
     writeAddress(path, replace);
@@ -172,6 +170,7 @@ function Shell({ username, onLogout }) {
       writeAddress(to, replace);
       return;
     }
+    if (popWasDialog()) return; // a dialog closed (or its entry was tidied up): same screen
     const r = parsePath(window.location.pathname);
     goTo(r.tab);
     setProgressOpen(r.conversation);
