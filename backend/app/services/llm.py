@@ -174,11 +174,23 @@ def roleplay(history: list[dict], scenario: dict, lang: str = "en", level: str |
     data = _complete_json([{"role": "system", "content": system}, *history[-16:]], temperature=0.7)
     out = _normalize(data)
     done = data.get("goals_done") if isinstance(data.get("goals_done"), list) else []
-    out["goals_done"] = sorted(
-        {int(n) - 1 for n in done if isinstance(n, (int, float, str)) and str(n).strip().isdigit()}
-        & set(range(len(goals)))
-    )
+    numbers = {_goal_number(n) for n in done} - {None}
+    out["goals_done"] = sorted({n - 1 for n in numbers} & set(range(len(goals))))
     return out
+
+
+def _goal_number(value) -> int | None:
+    """A goal number from the AI: 2, "2", 2.0 or "2.0" all mean goal 2; anything else is None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        try:
+            value = float(value.strip())
+        except ValueError:
+            return None
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else None
+    return value if isinstance(value, int) else None
 
 
 def review_note(transcript: list[dict], topic_name: str, lang: str = "en") -> dict:

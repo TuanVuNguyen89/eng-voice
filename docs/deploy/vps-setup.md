@@ -101,6 +101,8 @@ sudo nginx -t && sudo systemctl reload nginx
 
 **nginx biên (113.190.235.211):** thêm site theo `deploy/edge-nginx-eng.conf`, kiểm tra đường dẫn cert, rồi `sudo nginx -t && sudo systemctl reload nginx`.
 
+Site này chỉ tin header `CF-Connecting-IP` khi request đến từ IP của Cloudflare (`set_real_ip_from`), rồi tự ghi đè header đó. Nhờ vậy, ai gọi thẳng vào 113.190.235.211 cũng không giả được IP để né khoá đăng nhập hay giới hạn đăng ký. Nếu `nginx -t` báo không biết `set_real_ip_from` thì nginx thiếu module `http_realip` (bản nginx của Debian/Ubuntu có sẵn). Cloudflare thỉnh thoảng thêm dải IP mới: xem https://www.cloudflare.com/ips. VPS nginx (port 80) phải chỉ nhận được từ nginx biên, không mở ra Internet.
+
 **Cloudflare:**
 1. DNS → Add record: Type `A`, Name `eng`, IPv4 `113.190.235.211`, **Proxied** (cam).
 2. SSL/TLS → Overview → **Full (strict)**.

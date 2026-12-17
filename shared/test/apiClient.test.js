@@ -86,7 +86,7 @@ test('an error without a JSON body falls back to the status code', async () => {
   await assert.rejects(createApi({}).getTopics(), /Error 502/);
 });
 
-test('a 401 on a protected call reports the login as lost, but not on /auth/ calls', async () => {
+test('a 401 reports the login as lost, but not where it means a wrong password', async () => {
   fakeFetch(401, { detail: 'Wrong username or password' });
   const api = createApi({});
   let lost = 0;
@@ -94,10 +94,25 @@ test('a 401 on a protected call reports the login as lost, but not on /auth/ cal
     lost += 1;
   });
   api.setToken('abc');
-  await assert.rejects(api.me());
+  await assert.rejects(api.signIn('minh', 'wrong'));
+  await assert.rejects(api.changePassword('wrong', 'a-new-password'));
   assert.equal(lost, 0);
   await assert.rejects(api.getTopics());
   assert.equal(lost, 1);
+});
+
+test('a 401 on the device list or /auth/me means this device was signed out', async () => {
+  fakeFetch(401, { detail: 'Please log in again' });
+  const api = createApi({});
+  let lost = 0;
+  api.setAuthLostHandler(() => {
+    lost += 1;
+  });
+  api.setToken('sao_ended');
+  await assert.rejects(api.getDevices());
+  await assert.rejects(api.logoutOthers());
+  await assert.rejects(api.me());
+  assert.equal(lost, 3);
 });
 
 test('getClientConfig works before sign-in', async () => {
