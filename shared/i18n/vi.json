@@ -589,5 +589,30 @@
     "thisDevice": "Thiết bị này",
     "unknownDevice": "Một thiết bị",
     "lastUsed": "Dùng lần cuối {{when}}"
+  },
+  "welcome": {
+    "title": "Chào mừng {{name}}!",
+    "stepOf": "Bước {{n}}/{{total}}",
+    "explainTitle": "Sao nên giải thích bằng tiếng nào?",
+    "explainBody": "Bạn luôn nói chuyện với Sao bằng tiếng Anh. Phần sửa lỗi, mẹo và nhận xét có thể bằng tiếng Việt hoặc tiếng Anh. Bạn đổi lại được trong Cài đặt.",
+    "explainVi": "Dễ hiểu hơn khi mới bắt đầu",
+    "explainEn": "Luyện thêm tiếng Anh",
+    "micTitle": "Thử micro nhé",
+    "micBody": "Bấm nút rồi đọc to câu này:",
+    "micTry": "Bấm và nói",
+    "micAgain": "Thử lại",
+    "listening": "Đang nghe…",
+    "heard": "Sao nghe được:",
+    "typeLater": "Không sao, bạn vẫn dùng được Sao bằng cách gõ chữ, sửa micro sau cũng được.",
+    "noVoice": "Trình duyệt này không nghe được giọng nói. Bạn có thể gõ chữ để trả lời, hoặc mở Sao bằng Chrome hay Edge để nói.",
+    "skipMic": "Để sau",
+    "levelTitle": "Bạn muốn bắt đầu từ đâu?",
+    "levelBody": "Một bài kiểm tra ngắn giúp Sao chọn câu đúng trình độ của bạn. Bạn làm lúc nào cũng được trong mục Tiến độ.",
+    "levelTest": "Làm bài kiểm tra 3 phút",
+    "levelTestHint": "Đọc to vài câu và trả lời vài câu hỏi",
+    "levelTalk": "Nói chuyện với Sao luôn",
+    "levelTalkHint": "Kể về một ngày của bạn",
+    "next": "Tiếp",
+    "back": "Quay lại"
   }
 }

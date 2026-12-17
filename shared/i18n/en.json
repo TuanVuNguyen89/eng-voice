@@ -618,5 +618,30 @@
     "thisDevice": "This device",
     "unknownDevice": "A device",
     "lastUsed": "Last used {{when}}"
+  },
+  "welcome": {
+    "title": "Welcome, {{name}}!",
+    "stepOf": "Step {{n}} of {{total}}",
+    "explainTitle": "Which language should Sao explain in?",
+    "explainBody": "You always talk with Sao in English. Corrections, tips and reviews can be in Vietnamese or English. You can change this later in Settings.",
+    "explainVi": "Easier to understand at the start",
+    "explainEn": "More English practice",
+    "micTitle": "Let's check your microphone",
+    "micBody": "Tap the button and read this sentence out loud:",
+    "micTry": "Tap and speak",
+    "micAgain": "Try again",
+    "listening": "Listening…",
+    "heard": "Sao heard you:",
+    "typeLater": "No problem: you can still use Sao by typing, and fix the mic later.",
+    "noVoice": "This browser can't hear speech. You can type your answers, or open Sao in Chrome or Edge to speak.",
+    "skipMic": "Skip for now",
+    "levelTitle": "Where do you want to start?",
+    "levelBody": "A short test helps Sao pick sentences at your level. You can take it any time from Progress.",
+    "levelTest": "Take the 3-minute test",
+    "levelTestHint": "Read a few sentences aloud and answer a few questions",
+    "levelTalk": "Talk with Sao now",
+    "levelTalkHint": "Start chatting about your day",
+    "next": "Next",
+    "back": "Back"
   }
 }
