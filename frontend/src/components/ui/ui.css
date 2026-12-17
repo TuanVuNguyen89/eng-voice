@@ -447,6 +447,15 @@ select.input {
     max-height: 90%;
     animation: sheet-up 0.38s var(--ease) both;
   }
+  /* Bottom sheets: buttons share the row and are easy to hit with a thumb; with three or more,
+     the main one (last) gets a row of its own on top. */
+  .modal-actions > * {
+    flex: 1 1 0;
+  }
+  .modal-actions:has(> :nth-child(3)) > :last-child {
+    flex-basis: 100%;
+    order: -1;
+  }
 }
 
 /* ---------- stats ---------- */
