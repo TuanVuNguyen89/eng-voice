@@ -6,6 +6,8 @@ import Icon from '../../components/ui/Icon';
 import Modal from '../../components/ui/Modal';
 import { voiceErrorText } from '../../i18n';
 import { listenOnceWith } from '../../lib/speech';
+import { MicHelpSteps } from '../../components/voice/MicHelp';
+import { isMicBlockedError } from '../../hooks/useMicPermission';
 import './welcome.css';
 
 const STEPS = ['explain', 'mic', 'level'];
@@ -29,7 +31,7 @@ export default function Welcome({ open, username, explainLang, voiceInput, onExp
       const text = await listenOnceWith(voiceInput);
       setMic({ state: 'heard', text });
     } catch (e) {
-      setMic({ state: 'failed', error: voiceErrorText(t, e) });
+      setMic({ state: 'failed', error: voiceErrorText(t, e), blocked: isMicBlockedError(e) });
     }
   }
 
@@ -96,6 +98,7 @@ export default function Welcome({ open, username, explainLang, voiceInput, onExp
               <p className="notice" role="alert">
                 {mic.error}
               </p>
+              {mic.blocked && <MicHelpSteps />}
               <p className="muted welcome-calm">{t('welcome.typeLater')}</p>
             </>
           )}

@@ -4,6 +4,8 @@ import { appendAnswer, cleanAnswers, testSteps } from '@shared/placement';
 import Button from '../../components/ui/Button';
 import LoadError from '../../components/ui/LoadError';
 import Modal from '../../components/ui/Modal';
+import { MicHelpSteps } from '../../components/voice/MicHelp';
+import { isMicBlockedError } from '../../hooks/useMicPermission';
 import { voiceErrorText } from '../../i18n';
 import { submitPlacement, getPlacementTest } from '../../lib/api';
 import { listenOnceWith, speak, stopSpeaking } from '../../lib/speech';
@@ -205,6 +207,7 @@ export default function PlacementTest({ open, onClose, voiceInput, lang, onDone 
             {voiceErrorText(t, error)}
           </p>
         )}
+        {isMicBlockedError(error) && <MicHelpSteps />}
         <div className="modal-actions">
           <Button variant="ghost" onClick={() => setIndex((i) => i - 1)} disabled={index === 0 || sending}>
             {t('placement.back')}

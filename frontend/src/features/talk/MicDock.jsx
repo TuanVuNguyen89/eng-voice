@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '../../components/ui/Icon';
 
@@ -8,11 +8,16 @@ const WAVE = [6, 12, 18, 22, 14, 8, 20, 22, 12, 7, 11, 18, 10, 6]; // bar height
  * The controls under a conversation: a glass pill with Type · the big mic · Stop/Finish, a voice
  * wave while listening, and one line of status (or the typing box). meterRef gets the CSS
  * variable --level (0-1) from the microphone, which the wave and the mic ring follow.
+ * While typing, the status line shows only what matters: an error, a blocked microphone, or news
+ * (statusIsNews, e.g. the microphone works again).
  */
 export default function MicDock({
   phase,
   status,
   statusIsError,
+  micBlocked = false,
+  statusIsNews = false,
+  typeAsk = 0,
   meterRef,
   canFinish,
   onMic,
@@ -23,10 +28,15 @@ export default function MicDock({
   const { t } = useTranslation();
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
+  // A blocked microphone, or "Type instead", opens the typing box.
+  useEffect(() => {
+    if (micBlocked || typeAsk > 0) setTyping(true);
+  }, [micBlocked, typeAsk]);
   const busy = phase === 'thinking' || phase === 'transcribing';
   const active = phase === 'listening' || phase === 'speaking' || phase === 'transcribing';
-  const micLabel =
-    { listening: t('talk.mic.send'), speaking: t('talk.mic.cutIn') }[phase] || t('talk.mic.start');
+  const micLabel = micBlocked
+    ? t('talk.mic.blocked')
+    : { listening: t('talk.mic.send'), speaking: t('talk.mic.cutIn') }[phase] || t('talk.mic.start');
 
   function submit(e) {
     e.preventDefault();
@@ -55,8 +65,9 @@ export default function MicDock({
         </button>
         <button
           type="button"
-          className={`mic press ${phase === 'listening' ? 'live' : ''} ${phase}`}
+          className={`mic press ${phase === 'listening' ? 'live' : ''} ${phase} ${micBlocked ? 'blocked' : ''}`}
           onClick={onMic}
+          aria-haspopup={micBlocked ? 'dialog' : undefined}
           disabled={busy}
           aria-label={micLabel}
           title={micLabel}
@@ -64,7 +75,7 @@ export default function MicDock({
           {busy ? (
             <span className="spinner" />
           ) : (
-            <Icon name={phase === 'listening' ? 'send' : 'mic'} size="lg" />
+            <Icon name={micBlocked ? 'micOff' : phase === 'listening' ? 'send' : 'mic'} size="lg" />
           )}
         </button>
         {active ? (
@@ -109,7 +120,7 @@ export default function MicDock({
           </button>
         </form>
       )}
-      {(!typing || statusIsError) && (
+      {(!typing || statusIsError || micBlocked || statusIsNews) && (
         <p className={`dock-status ${statusIsError ? 'error' : ''}`} aria-live="polite">
           {status}
         </p>

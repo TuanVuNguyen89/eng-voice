@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import MicHelp from '../../components/voice/MicHelp';
+import { isMicBlockedError, useMicPermission } from '../../hooks/useMicPermission';
 import Scene from '../../components/brand/Scene';
 import TopicLabel from '../../components/learning/TopicLabel';
 import Badge from '../../components/ui/Badge';
@@ -43,16 +45,26 @@ export default function Conversation({
 }) {
   const { t } = useTranslation();
   const voice = useVoice();
+  const mic = useMicPermission();
   const turns = useVoiceTurns({
     sessionId: session.id,
     fresh: session.fresh,
     voice,
-    autoListen,
+    autoListen: autoListen && !mic.blocked, // no point listening on its own while the mic is blocked
     voiceInput,
     lang,
   });
   const { messages, scenario, phase, live, error } = turns;
   const [reviewing, setReviewing] = useState(false);
+  const [micHelp, setMicHelp] = useState(false);
+  const [typeAsk, setTypeAsk] = useState(0); // counts "Type instead" presses, which open the typing box
+  // The browser said no to the microphone: remember it, and show how to turn it on.
+  const blockedError = isMicBlockedError(error);
+  useEffect(() => {
+    if (!blockedError) return;
+    mic.markBlocked();
+    setMicHelp(true);
+  }, [blockedError]); // eslint-disable-line react-hooks/exhaustive-deps
   const threadRef = useRef(null);
 
   const spoken = messages.filter((m) => m.role === 'user' && !m.failed).length;
@@ -79,11 +91,22 @@ export default function Conversation({
   // Screen readers hear Sao's newest reply once, not every partial transcript.
   const lastReply = [...messages].reverse().find((m) => m.role === 'assistant');
   const [badgeKey, dot] = BADGE[phase];
-  const status = error
-    ? error.unsaved
-      ? t('talk.unsaved')
-      : voiceErrorText(t, error)
-    : t(`talk.status.${phase}`);
+  // A 'not-allowed' error is old news once the microphone is allowed again.
+  const shownError = blockedError && !mic.blocked ? null : error;
+  let status;
+  if (mic.blocked) status = t('talk.status.blocked');
+  else if (shownError) status = shownError.unsaved ? t('talk.unsaved') : voiceErrorText(t, shownError);
+  else if (mic.allowedAgain && (phase === 'idle' || phase === 'speaking')) status = t('micHelp.on');
+  else status = t(`talk.status.${phase}`);
+
+  function pressMic() {
+    if (mic.blocked) {
+      setMicHelp(true);
+      return;
+    }
+    mic.dismissAllowed();
+    turns.pressMic();
+  }
 
   return (
     <>
@@ -165,16 +188,25 @@ export default function Conversation({
         <MicDock
           phase={phase}
           status={status}
-          statusIsError={Boolean(error)}
+          statusIsError={Boolean(shownError) && !mic.blocked}
+          micBlocked={mic.blocked}
+          statusIsNews={mic.allowedAgain && (phase === 'idle' || phase === 'speaking')}
+          typeAsk={typeAsk}
           meterRef={turns.meterRef}
           canFinish={spoken > 0}
-          onMic={turns.pressMic}
+          onMic={pressMic}
           onStop={turns.stop}
           onFinish={openReview}
           onType={turns.sendTyped}
         />
       </div>
 
+      <MicHelp
+        open={micHelp}
+        mic={mic}
+        onClose={() => setMicHelp(false)}
+        onType={() => setTypeAsk((n) => n + 1)}
+      />
       <Modal open={reviewing} onClose={() => setReviewing(false)} title={t('review.title')} size="lg">
         <ConversationReview sessionId={session.id} lang={lang} />
         <div className="modal-actions">

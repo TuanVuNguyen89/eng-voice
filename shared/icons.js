@@ -2,6 +2,8 @@
 // the inner SVG markup; the apps' <Icon> wraps it with the viewBox, stroke and size.
 export const ICONS = {
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
+  micOff:
+    '<path d="m2 2 20 20M18.9 13.2A7 7 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 12 5M15 9.3V5a3 3 0 0 0-5.7-1.3M9 9v3a3 3 0 0 0 5.1 2.1M12 19v3"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   down: '<path d="m6 9 6 6 6-6"/>',

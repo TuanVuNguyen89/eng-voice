@@ -89,12 +89,14 @@
       "listening": "Listening… pause when you're done, or tap send.",
       "transcribing": "Writing down what you said…",
       "thinking": "Sao is thinking…",
-      "speaking": "Sao is speaking. Tap the mic to cut in."
+      "speaking": "Sao is speaking. Tap the mic to cut in.",
+      "blocked": "The microphone is blocked. Tap the mic to see how to turn it on, or type."
     },
     "mic": {
       "start": "Start speaking",
       "send": "Send what you said now",
-      "cutIn": "Stop Sao and start speaking"
+      "cutIn": "Stop Sao and start speaking",
+      "blocked": "Microphone blocked: how to turn it on"
     },
     "sentences_one": "{{count}} sentence",
     "sentences_other": "{{count}} sentences",
@@ -682,5 +684,48 @@
     "goLabel": "Continue the conversation: {{name}}",
     "dismiss": "Hide this conversation",
     "dismissed": "Hidden. You can still find it in Progress."
+  },
+  "micHelp": {
+    "title": "Let Sao hear you",
+    "why": "Your browser is blocking the microphone for this site. Turning it on takes a few taps:",
+    "auto": "Sao notices as soon as it is on.",
+    "typeNote": "No microphone right now? Type instead: Sao answers the same way.",
+    "type": "Type instead",
+    "retry": "Try again",
+    "trying": "Checking…",
+    "still": "Still blocked. Follow the steps above, then try again.",
+    "link": "How to turn on the microphone",
+    "on": "The microphone is on. Tap the mic and talk!",
+    "chrome": {
+      "s1": "Click the icon at the left end of the address bar.",
+      "s2": "Find Microphone and switch it to Allow.",
+      "s3": "Come back to this tab."
+    },
+    "firefox": {
+      "s1": "Click the crossed-out microphone at the left of the address bar.",
+      "s2": "Click × next to “Blocked temporarily” (or “Blocked”).",
+      "s3": "Press Try again and choose Allow."
+    },
+    "safari": {
+      "s1": "In the menu bar, choose Safari → Settings for this website.",
+      "s2": "Set Microphone to Allow.",
+      "s3": "Press Try again."
+    },
+    "ios": {
+      "s1": "Tap aA at the left of the address bar, then Website Settings.",
+      "s2": "Set Microphone to Allow, then tap Done.",
+      "s3": "Still blocked? Open the iPhone's Settings → Safari → Microphone → Allow."
+    },
+    "android": {
+      "s1": "Tap the icon at the left of the address bar, then Permissions.",
+      "s2": "Turn on Microphone.",
+      "s3": "Still off? Open Android's Settings → Apps → Chrome → Permissions → Microphone."
+    },
+    "other": {
+      "s1": "Open this site's settings from the address bar.",
+      "s2": "Allow the microphone.",
+      "s3": "Press Try again."
+    },
+    "afterSteps": "Then try again."
   }
 }

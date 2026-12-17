@@ -316,6 +316,12 @@
 .mic:disabled {
   opacity: 0.8;
 }
+/* the browser blocks the microphone: a crossed-out mic that opens the steps to turn it on */
+.mic.blocked {
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--red) 45%, transparent);
+}
 .mic.live::before,
 .mic.live::after {
   content: '';
