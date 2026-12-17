@@ -15,6 +15,7 @@ export default function TalkPage({
   chatTopic,
   chatScenario,
   todayTurns,
+  dailyGoal,
   dueCount,
   autoListen,
   voiceInput,
@@ -38,6 +39,7 @@ export default function TalkPage({
         username={username}
         topic={topic}
         todayTurns={todayTurns}
+        dailyGoal={dailyGoal}
         dueCount={dueCount}
         error={error}
         onStart={onStart}

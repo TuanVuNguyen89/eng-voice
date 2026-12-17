@@ -6,6 +6,7 @@ import TopNav from '../components/layout/TopNav';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import ChangePasswordDialog from '../features/settings/ChangePasswordDialog';
 import FeedbackDialog from '../features/settings/FeedbackDialog';
+import Celebration from '../features/goal/Celebration';
 import NotebookPage from '../features/notebook/NotebookPage';
 import Welcome from '../features/onboarding/Welcome';
 import PlacementTest from '../features/placement/PlacementTest';
@@ -83,6 +84,19 @@ function Shell({ username, onLogout }) {
     loadVoices();
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
   }, []);
+
+  // Today's goal: celebrate the moment the count reaches it (not on load, when it already had).
+  const [celebrate, setCelebrate] = useState(null); // { count, streak } while the card shows
+  const lastToday = useRef(null);
+  useEffect(() => {
+    const today = progress.data?.today_turns;
+    if (today === undefined) return;
+    const before = lastToday.current;
+    lastToday.current = today;
+    if (before !== null && before < prefs.dailyGoal && today >= prefs.dailyGoal) {
+      setCelebrate({ count: today, streak: progress.data.streak || 0 });
+    }
+  }, [progress.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The first visit (nothing said yet, no level test, not seen before on this browser): a short
   // welcome before the first conversation.
@@ -190,6 +204,7 @@ function Shell({ username, onLogout }) {
         chatTopic={chatTopic}
         chatScenario={chatScenario}
         todayTurns={progress.data?.today_turns}
+        dailyGoal={prefs.dailyGoal}
         dueCount={dueCount}
         autoListen={prefs.autoListen}
         voiceInput={voiceInput}
@@ -284,6 +299,8 @@ function Shell({ username, onLogout }) {
           setPasswordOpen(true);
         }}
       />
+
+      <Celebration done={celebrate} onClose={() => setCelebrate(null)} />
 
       <Welcome
         open={showWelcome}

@@ -70,7 +70,10 @@
     "today_one": "{{count}} sentence today",
     "today_other": "{{count}} sentences today",
     "toReview_one": "{{count}} card to review",
-    "toReview_other": "{{count}} cards to review"
+    "toReview_other": "{{count}} cards to review",
+    "goal": "{{count}}/{{goal}} sentences today",
+    "goalDone": "Today's goal done!",
+    "goalLabel": "Today's goal: {{count}} of {{goal}} sentences"
   },
   "talk": {
     "badge": {
@@ -463,7 +466,9 @@
     "voicesHint": "Tap a voice to hear it. More voices can be downloaded in your phone’s settings.",
     "voicesLoading": "Loading voices…",
     "voiceSample": "Hi, I'm Sao. Let's practise English together.",
-    "signedInAs": "Signed in as {{username}}"
+    "signedInAs": "Signed in as {{username}}",
+    "goal": "Daily goal",
+    "goalHint": "Sentences to say each day"
   },
   "time": {
     "due": {
@@ -643,5 +648,13 @@
     "levelTalkHint": "Start chatting about your day",
     "next": "Next",
     "back": "Back"
+  },
+  "celebrate": {
+    "title": "Today's goal done!",
+    "body_one": "You said {{count}} sentence today. Great work!",
+    "body_other": "You said {{count}} sentences today. Great work!",
+    "streak_one": "{{count}}-day streak",
+    "streak_other": "{{count}}-day streak",
+    "close": "Nice!"
   }
 }
