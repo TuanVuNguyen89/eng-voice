@@ -4,7 +4,7 @@ import random
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session as DBSession, aliased, selectinload
@@ -14,7 +14,7 @@ from ..core import observability
 from ..core.config import settings
 from ..core.db import get_db
 from ..models import Message, PlacementResult, Session, User, utcnow
-from ..services import limits, storage
+from ..services import limits, resume, storage
 from ..services.auth import current_user
 from ..services.llm import LLMError, chat, review_note, roleplay
 from ..services.progress import average, turn_score
@@ -56,6 +56,8 @@ def session_out(s: Session, include_messages: bool = True) -> dict:
         "scenario": scenario_out(s),
         "title": s.title,
         "created_at": s.created_at.isoformat(),
+        "last_active_at": s.last_active_at.isoformat() if s.last_active_at else None,
+        "ended_at": s.ended_at.isoformat() if s.ended_at else None,
     }
     if include_messages:
         data["messages"] = [message_out(m) for m in s.messages]
@@ -111,7 +113,7 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
         .outerjoin(Message, Message.session_id == Session.id)
         .where(Session.user_id == user.id, spoke)
         .group_by(Session.id)
-        .order_by(Session.created_at.desc())
+        .order_by(Session.last_active_at.desc())
     ).all()
 
     # Average score per conversation, from the feedback on the learner's turns.
@@ -166,6 +168,42 @@ def create_session(body: CreateSession, user: User = Depends(current_user), db: 
     return session_out(s)
 
 
+# Before /sessions/{session_id}, which would otherwise take "latest" for an id.
+@router.get("/sessions/latest")
+def latest_session(user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The conversation the start screen offers to continue: the learner's most recent one that is
+    not finished, where they said something, in the last RESUME_DAYS days. 204 when there is none."""
+    UserTurn = aliased(Message)
+    spoke = exists().where(UserTurn.session_id == Session.id, UserTurn.role == "user")
+    s = db.scalar(
+        select(Session)
+        .where(
+            Session.user_id == user.id,
+            Session.ended_at.is_(None),
+            Session.last_active_at >= resume.resume_since(utcnow()),
+            spoke,
+        )
+        .order_by(Session.last_active_at.desc())
+        .limit(1)
+    )
+    if not s:
+        return Response(status_code=204)
+    turns = db.scalar(
+        select(func.count(Message.id)).where(Message.session_id == s.id, Message.role == "user")
+    )
+    last_reply = db.scalar(
+        select(Message.text)
+        .where(Message.session_id == s.id, Message.role == "assistant")
+        .order_by(Message.created_at.desc())
+        .limit(1)
+    )
+    return {
+        **session_out(s, include_messages=False),
+        "turns": turns or 0,
+        "last_reply": resume.preview(last_reply or ""),
+    }
+
+
 @router.get("/sessions/{session_id}")
 def get_session(session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
     return session_out(load_owned_session(db, session_id, user))
@@ -212,6 +250,16 @@ def session_review(
         s.review = out
         db.commit()
     return out
+
+
+@router.post("/sessions/{session_id}/end", status_code=204)
+def end_session(session_id: uuid.UUID, user: User = Depends(current_user), db: DBSession = Depends(get_db)):
+    """The learner is done with this conversation: it is no longer offered on the start screen.
+    Ending it twice keeps the first time."""
+    s = load_owned_session(db, session_id, user, with_messages=False)
+    if s.ended_at is None:
+        s.ended_at = utcnow()
+        db.commit()
 
 
 @router.delete("/sessions/{session_id}", status_code=204)
@@ -288,6 +336,9 @@ def add_turn(
     assistant_msg = Message(session_id=s.id, role="assistant", text=out["reply"])
     db.add(assistant_msg)
     user_msg.feedback = out["feedback"]
+    # Talking again makes it the latest conversation, and an unfinished one even if it was ended.
+    s.last_active_at = utcnow()
+    s.ended_at = None
     if scenario:
         # Goals stay done once reached; without the AI nothing is checked.
         s.goals_done = sorted(set(s.goals_done or []) | set(out.get("goals_done", [])))
