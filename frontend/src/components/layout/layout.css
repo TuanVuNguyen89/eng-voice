@@ -337,3 +337,13 @@
     padding: 0 14px;
   }
 }
+
+.topnav-cta[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+@media (max-width: 720px) {
+  .topnav-cta[hidden] {
+    display: none;
+  }
+}
