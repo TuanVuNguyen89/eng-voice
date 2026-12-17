@@ -12,7 +12,8 @@ import Welcome from '../features/onboarding/Welcome';
 import PlacementTest from '../features/placement/PlacementTest';
 import PracticePage from '../features/practice/PracticePage';
 import ProgressPage from '../features/progress/ProgressPage';
-import SettingsDrawer from '../features/settings/SettingsDrawer';
+import ProfilePage from '../features/profile/ProfilePage';
+import SettingsPage from '../features/settings/SettingsPage';
 import TalkPage from '../features/talk/TalkPage';
 import TopicPicker from '../features/talk/TopicPicker';
 import { useConversation } from '../features/talk/useConversation';
@@ -49,7 +50,6 @@ function Shell({ username, onLogout }) {
   const [tab, setTab] = useState('talk');
   const [enter, setEnter] = useState('enter-up'); // slide direction of the screen coming in
   const [picker, setPicker] = useState(null); // null | 'talk' | 'practice': the topic picker
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
   const [pendingSwitch, setPendingSwitch] = useState(null); // { topicId } | { scenarioId } to confirm
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -120,10 +120,12 @@ function Shell({ username, onLogout }) {
 
   function goTo(next) {
     if (next === tabRef.current) return;
-    setEnter(tabIndex(next) >= tabIndex(tabRef.current) ? 'enter-fwd' : 'enter-back');
+    // Profile and Settings are not tabs: they rise in; the tabs slide by their order.
+    const [from, to] = [tabIndex(tabRef.current), tabIndex(next)];
+    setEnter(to < 0 || from < 0 ? 'enter-up' : to >= from ? 'enter-fwd' : 'enter-back');
     tabRef.current = next;
     setTab(next);
-    if (next === 'talk' || next === 'progress') progress.reload();
+    if (next === 'talk' || next === 'progress' || next === 'profile') progress.reload();
   }
 
   // ----- topics and conversations -----
@@ -229,6 +231,28 @@ function Shell({ username, onLogout }) {
         onTakeTest={() => setTestOpen(true)}
       />
     );
+  } else if (tab === 'settings') {
+    screen = (
+      <SettingsPage
+        prefs={prefs}
+        update={update}
+        voices={voices}
+        config={config}
+        voiceInput={voiceInput}
+        onFeedback={() => setFeedbackOpen(true)}
+      />
+    );
+  } else if (tab === 'profile') {
+    screen = (
+      <ProfilePage
+        username={username}
+        progress={progress}
+        placement={placement}
+        onTakeTest={() => setTestOpen(true)}
+        onChangePassword={() => setPasswordOpen(true)}
+        onDeleteAccount={() => setDeleting({ busy: false, error: '' })}
+      />
+    );
   } else if (tab === 'notebook') {
     screen = <NotebookPage voiceInput={voiceInput} aiEnabled={aiEnabled} />;
   } else {
@@ -252,7 +276,9 @@ function Shell({ username, onLogout }) {
           streak={progress.data?.streak || 0}
           username={username}
           dueCount={dueCount}
-          onSettings={() => setSettingsOpen(true)}
+          onProfile={() => goTo('profile')}
+          onSettings={() => goTo('settings')}
+          onLogout={onLogout}
           onTalk={() => (session ? goTo('talk') : startConversation())}
         />
         <main className="app-main">
@@ -274,30 +300,6 @@ function Shell({ username, onLogout }) {
         activeScenarioId={picker === 'talk' ? session?.scenarioId : null}
         onTopic={pickTopic}
         onScenario={pickScenario}
-      />
-
-      <SettingsDrawer
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        prefs={prefs}
-        update={update}
-        voices={voices}
-        config={config}
-        username={username}
-        voiceInput={voiceInput}
-        onLogout={onLogout}
-        onDeleteAccount={() => {
-          setSettingsOpen(false);
-          setDeleting({ busy: false, error: '' });
-        }}
-        onFeedback={() => {
-          setSettingsOpen(false);
-          setFeedbackOpen(true);
-        }}
-        onChangePassword={() => {
-          setSettingsOpen(false);
-          setPasswordOpen(true);
-        }}
       />
 
       <Celebration done={celebrate} onClose={() => setCelebrate(null)} />

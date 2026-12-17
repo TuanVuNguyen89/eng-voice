@@ -1,11 +1,14 @@
-/* Settings drawer: the account card on top, then rounded groups of rows on a tinted page. */
-.drawer:has(.settings) {
-  background: var(--bg);
+/* The Settings and Profile screens: rounded groups of rows, in a narrow column. */
+.page-narrow {
+  max-width: 680px;
 }
-.settings {
-  display: grid;
-  gap: 18px;
-  padding-bottom: 12px;
+.settings .stats {
+  gap: 10px;
+}
+.profile-level {
+  margin-top: -8px;
+  font-size: 14px;
+  color: var(--mute);
 }
 .set-section {
   display: grid;
@@ -440,4 +443,11 @@
 .password-form {
   display: grid;
   gap: 14px;
+}
+
+/* phones: choices big enough for a thumb */
+@media (max-width: 720px) {
+  .settings .seg button {
+    height: 36px;
+  }
 }
