@@ -33,3 +33,13 @@ export function intervalText(t, days) {
   const { unit, n } = intervalIn(days);
   return t(`time.interval.${unit}`, { count: n });
 }
+
+/** How long ago, in words: "now", "5 minutes ago", "2 hours ago", "yesterday", "3 days ago". */
+export function agoText(lang, iso, now = Date.now()) {
+  const secs = Math.max(0, (now - new Date(iso).getTime()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale(lang), { numeric: 'auto' });
+  if (secs < 60) return rtf.format(0, 'second');
+  if (secs < 3600) return rtf.format(-Math.floor(secs / 60), 'minute');
+  if (secs < 86400) return rtf.format(-Math.floor(secs / 3600), 'hour');
+  return rtf.format(-Math.floor(secs / 86400), 'day');
+}

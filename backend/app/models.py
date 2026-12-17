@@ -37,6 +37,12 @@ class Session(Base):
     topic_id: Mapped[str] = mapped_column(String(64), index=True)
     title: Mapped[str] = mapped_column(String(200), default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # When the learner last said something here: orders the history and picks the conversation the
+    # start screen offers to continue (index ix_sessions_user_active, made in db.init_db).
+    last_active_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Set when the learner is done with it (Done after the review, or dismissed on the start screen);
+    # cleared again if they continue it later.
+    ended_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # The last review (GET /api/sessions/{id}/review), reused while no turn has been added since.
     review: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     # Role-play conversations (scenarios.json): the scenario, and the goals the learner has completed.

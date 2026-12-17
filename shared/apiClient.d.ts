@@ -33,11 +33,19 @@ export interface SessionSummary {
   topic_name: string; // the scenario's name for a role-play
   title: string;
   created_at: string;
+  last_active_at: string; // the learner's last sentence here (or when it was opened)
+  ended_at: string | null; // set once the learner is done with it
   scenario: (Scenario & { goals_done: number[] }) | null; // 0-based indexes into goals
 }
 
 export interface Session extends SessionSummary {
   messages: Message[];
+}
+
+/** The conversation the start screen offers to continue (GET /sessions/latest). */
+export interface LatestSession extends SessionSummary {
+  turns: number; // the learner's sentences
+  last_reply: string; // Sao's last line, shortened
 }
 
 export interface SessionListItem extends SessionSummary {
@@ -238,6 +246,8 @@ export interface Api {
   getSession(id: string): Promise<Session>;
   deleteSession(id: string): Promise<null>;
   hasTurns(id: string): Promise<{ has_turns: boolean }>;
+  getLatestSession(): Promise<LatestSession | null>;
+  endSession(id: string): Promise<null>;
   getReview(id: string, lang?: ExplainLang): Promise<SessionReview>;
 
   postTurn(

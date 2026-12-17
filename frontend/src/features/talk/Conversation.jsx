@@ -38,7 +38,7 @@ export default function Conversation({
   onSpoke,
   onTurn,
   onRestart,
-  onLeave,
+  onFinish,
   onPickTopic,
 }) {
   const { t } = useTranslation();
@@ -181,10 +181,10 @@ export default function Conversation({
           <Button variant="ghost" onClick={() => setReviewing(false)}>
             {t('talk.keepTalking')}
           </Button>
-          <Button variant="ghost" icon="refresh" onClick={onRestart}>
+          <Button variant="ghost" icon="refresh" onClick={() => onFinish({ again: true })}>
             {t('talk.newConversation')}
           </Button>
-          <Button onClick={onLeave}>{t('review.done')}</Button>
+          <Button onClick={() => onFinish()}>{t('review.done')}</Button>
         </div>
       </Modal>
     </>

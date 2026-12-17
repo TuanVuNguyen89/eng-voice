@@ -53,6 +53,24 @@ def init_db(retries: int = 30, delay: float = 2.0) -> None:
                 # Role-play conversations.
                 conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS scenario_id varchar(64)"))
                 conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS goals_done jsonb"))
+                # "Continue where you left off": last activity (from the last message) and an end mark.
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS last_active_at timestamptz"))
+                conn.execute(
+                    text(
+                        "UPDATE sessions s SET last_active_at = COALESCE("
+                        "(SELECT max(m.created_at) FROM messages m WHERE m.session_id = s.id), s.created_at) "
+                        "WHERE last_active_at IS NULL"
+                    )
+                )
+                conn.execute(text("ALTER TABLE sessions ALTER COLUMN last_active_at SET DEFAULT now()"))
+                conn.execute(text("ALTER TABLE sessions ALTER COLUMN last_active_at SET NOT NULL"))
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS ended_at timestamptz"))
+                conn.execute(
+                    text(
+                        "CREATE INDEX IF NOT EXISTS ix_sessions_user_active "
+                        "ON sessions (user_id, last_active_at DESC)"
+                    )
+                )
                 # Plans (free / premium) and their daily AI budgets.
                 conn.execute(
                     text(
