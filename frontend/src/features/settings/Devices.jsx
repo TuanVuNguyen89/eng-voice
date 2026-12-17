@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/ui/Button';
 import { getDevices, logoutOthers } from '../../lib/api';
+import { Row } from './SetRow';
 
 /** Settings → Signed-in devices: how many, and a button to sign the others out. */
 export default function Devices({ open }) {
@@ -42,16 +43,18 @@ export default function Devices({ open }) {
   }
 
   return (
-    <div className="set">
-      <span className="set-text">
-        {t('account.devices')}
-        <small aria-live="polite">{note || summary}</small>
-      </span>
+    <Row
+      icon="laptop"
+      tone="gray"
+      title={t('account.devices')}
+      hint={<span aria-live="polite">{note || summary}</span>}
+      stack={others > 0}
+    >
       {others > 0 && (
         <Button variant="ghost" icon="logout" onClick={signOutOthers} disabled={busy}>
           {t('account.logoutOthers')}
         </Button>
       )}
-    </div>
+    </Row>
   );
 }
