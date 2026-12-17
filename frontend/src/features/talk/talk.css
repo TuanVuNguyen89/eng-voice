@@ -481,10 +481,17 @@
   .msg-bub {
     font-size: 14.5px;
   }
-  .dock-label {
-    display: none;
-  }
+  /* Phones: a small word under each icon, so "Type" and "Stop" are not guesses. */
   .dock-btn {
-    padding: 0 12px;
+    flex-direction: column;
+    gap: 2px;
+    height: 52px;
+    min-width: 60px;
+    padding: 0 8px;
+    border-radius: 18px;
+  }
+  .dock-label {
+    font-size: 11px;
+    line-height: 1;
   }
 }
