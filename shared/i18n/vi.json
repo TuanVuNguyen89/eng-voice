@@ -86,12 +86,14 @@
       "listening": "Đang nghe… nói xong thì ngừng một chút, hoặc bấm gửi.",
       "transcribing": "Đang ghi lại lời bạn nói…",
       "thinking": "Sao đang suy nghĩ…",
-      "speaking": "Sao đang nói. Chạm mic để chen vào."
+      "speaking": "Sao đang nói. Chạm mic để chen vào.",
+      "blocked": "Micro đang bị chặn. Bấm mic để xem cách bật, hoặc gõ chữ."
     },
     "mic": {
       "start": "Bắt đầu nói",
       "send": "Gửi câu vừa nói",
-      "cutIn": "Ngắt lời Sao và bắt đầu nói"
+      "cutIn": "Ngắt lời Sao và bắt đầu nói",
+      "blocked": "Micro đang bị chặn: cách bật lại"
     },
     "sentences_other": "{{count}} câu",
     "roles": "Sao là {{sao}}. Bạn là {{you}}.",
@@ -651,5 +653,48 @@
     "goLabel": "Nói tiếp cuộc trò chuyện: {{name}}",
     "dismiss": "Ẩn cuộc trò chuyện này",
     "dismissed": "Đã ẩn. Bạn vẫn tìm lại được trong Tiến độ."
+  },
+  "micHelp": {
+    "title": "Cho Sao nghe bạn nói",
+    "why": "Trình duyệt đang chặn micro của trang này. Bật lại chỉ mất vài bước:",
+    "auto": "Bật xong là Sao tự nhận ra.",
+    "typeNote": "Chưa bật được micro? Bạn cứ gõ chữ, Sao vẫn trả lời như thường.",
+    "type": "Gõ chữ",
+    "retry": "Thử lại",
+    "trying": "Đang kiểm tra…",
+    "still": "Micro vẫn đang bị chặn. Làm theo các bước trên rồi thử lại nhé.",
+    "link": "Cách bật micro",
+    "on": "Micro đã bật. Bấm mic và nói thôi!",
+    "chrome": {
+      "s1": "Bấm biểu tượng ở đầu bên trái thanh địa chỉ.",
+      "s2": "Tìm mục Micrô và chuyển sang Cho phép.",
+      "s3": "Quay lại tab này là xong."
+    },
+    "firefox": {
+      "s1": "Bấm biểu tượng micro bị gạch ở bên trái thanh địa chỉ.",
+      "s2": "Bấm × cạnh dòng “Đã chặn tạm thời” (hoặc “Đã chặn”).",
+      "s3": "Bấm Thử lại rồi chọn Cho phép."
+    },
+    "safari": {
+      "s1": "Trên thanh menu, chọn Safari → Cài đặt cho trang web này.",
+      "s2": "Đặt Micrô thành Cho phép.",
+      "s3": "Bấm Thử lại."
+    },
+    "ios": {
+      "s1": "Chạm aA ở bên trái thanh địa chỉ, chọn Cài đặt trang web.",
+      "s2": "Đặt Micrô thành Cho phép rồi chạm Xong.",
+      "s3": "Vẫn bị chặn? Mở Cài đặt của iPhone → Safari → Micrô → Cho phép."
+    },
+    "android": {
+      "s1": "Chạm biểu tượng ở bên trái thanh địa chỉ, chọn Quyền.",
+      "s2": "Bật Micrô.",
+      "s3": "Vẫn tắt? Mở Cài đặt Android → Ứng dụng → Chrome → Quyền → Micrô."
+    },
+    "other": {
+      "s1": "Mở cài đặt của trang này từ thanh địa chỉ.",
+      "s2": "Cho phép dùng micro.",
+      "s3": "Bấm Thử lại."
+    },
+    "afterSteps": "Xong rồi thử lại nhé."
   }
 }
