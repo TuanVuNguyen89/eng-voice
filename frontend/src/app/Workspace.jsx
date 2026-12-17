@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { parsePath, pathOf } from '@shared/routes';
 import { dueItems } from '@shared/vocab';
 import BottomTabs from '../components/layout/BottomTabs';
 import TopNav from '../components/layout/TopNav';
@@ -19,7 +20,7 @@ import TopicPicker from '../features/talk/TopicPicker';
 import { useConversation } from '../features/talk/useConversation';
 import { useMastered } from '../hooks/useMastered';
 import { setLanguage } from '../i18n';
-import { deleteAccount, getConfig, getPlacement, getScenarios, getTopics } from '../lib/api';
+import { deleteAccount, getConfig, getPlacement, getScenarios, getSession, getTopics } from '../lib/api';
 import { englishVoices, voiceInputMode } from '../lib/speech';
 import { loadPrefs, saveMasteredCache, savePrefs } from '../lib/storage';
 import { applyTheme } from '../lib/theme';
@@ -47,7 +48,12 @@ function Shell({ username, onLogout }) {
   const [voices, setVoices] = useState([]);
   const [placement, setPlacement] = useState(null); // { latest, history }
   const [loadError, setLoadError] = useState('');
-  const [tab, setTab] = useState('talk');
+  // The screen comes from the address, so a reload or a bookmark lands where the learner was.
+  const [start] = useState(() => parsePath(window.location.pathname));
+  const [tab, setTab] = useState(start.tab);
+  const [progressOpen, setProgressOpen] = useState(start.conversation); // a past conversation
+  // An address with an open conversation (/talk/c/<id>) waits for it to load before syncing.
+  const [routeReady, setRouteReady] = useState(!start.session);
   const [enter, setEnter] = useState('enter-up'); // slide direction of the screen coming in
   const [picker, setPicker] = useState(null); // null | 'talk' | 'practice': the topic picker
   const [testOpen, setTestOpen] = useState(false);
@@ -119,6 +125,7 @@ function Shell({ username, onLogout }) {
   }, [prefs.uiLang]);
 
   function goTo(next) {
+    if (next !== 'progress') setProgressOpen(null); // Progress opens on its list next time
     if (next === tabRef.current) return;
     // Profile and Settings are not tabs: they rise in; the tabs slide by their order.
     const [from, to] = [tabIndex(tabRef.current), tabIndex(next)];
@@ -127,6 +134,73 @@ function Shell({ username, onLogout }) {
     setTab(next);
     if (next === 'talk' || next === 'progress' || next === 'profile') progress.reload();
   }
+
+  // ----- the address bar and the browser's Back / Forward -----
+  // The screen is the source of truth; the address follows it. Moving between screens adds a
+  // history entry, so Back returns. Within Talk (another conversation, or leaving one) the entry is
+  // replaced instead: Back should not reopen a conversation the learner has finished.
+  // A dialog has its own entry on top (useBackToClose). Moving on while it is there first steps
+  // back off it, then changes the screen's own entry (pending, applied on that popstate).
+  const sessionId = conversation.session?.id || null;
+  const path = pathOf({ tab, session: tab === 'talk' ? sessionId : null, conversation: progressOpen });
+  const pendingNav = useRef(null); // { path, replace } waiting for the dialog's entry to go
+  function writeAddress(to, replace) {
+    const idx = window.history.state?.idx ?? 0;
+    if (replace) window.history.replaceState({ idx }, '', to);
+    else window.history.pushState({ idx: idx + 1 }, '', to);
+  }
+  useEffect(() => {
+    if (!routeReady || path === window.location.pathname) return;
+    const here = parsePath(window.location.pathname);
+    const replace = !here.known || (here.tab === 'talk' && here.session && tab === 'talk');
+    if (window.history.state?.sheet) {
+      pendingNav.current = { path, replace };
+      // Mark the dialog's entry as handled, so its own clean-up does not step back a second time.
+      window.history.replaceState({ ...window.history.state, sheet: null }, '');
+      window.history.back();
+      return;
+    }
+    writeAddress(path, replace);
+  }, [path, routeReady]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Back / Forward: show the screen of the address.
+  const onPopRef = useRef(null);
+  onPopRef.current = () => {
+    if (pendingNav.current) {
+      const { path: to, replace } = pendingNav.current;
+      pendingNav.current = null;
+      writeAddress(to, replace);
+      return;
+    }
+    const r = parsePath(window.location.pathname);
+    goTo(r.tab);
+    setProgressOpen(r.conversation);
+    if (r.tab !== 'talk') return;
+    if (r.session && r.session !== sessionId) openById(r.session);
+    else if (!r.session && sessionId) conversation.leave();
+  };
+  useEffect(() => {
+    const onPop = () => onPopRef.current();
+    window.addEventListener('popstate', onPop);
+    if (start.session) openById(start.session).finally(() => setRouteReady(true));
+    else if (!start.known) window.history.replaceState({ idx: 0 }, '', pathOf(start));
+    return () => window.removeEventListener('popstate', onPop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Opens a conversation by its id (an address); a missing one leaves Talk's start screen. */
+  async function openById(id) {
+    try {
+      const s = await getSession(id);
+      conversation.open(s.id, s.topic_id, s.scenario?.id);
+    } catch {
+      /* deleted, or someone else's: the start screen */
+    }
+  }
+
+  // The tab's title names the screen (and the browser's history list with it).
+  useEffect(() => {
+    document.title = `${t(`nav.${tab}`)} · Sao`;
+  }, [tab, i18n.language]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ----- topics and conversations -----
   const findTopic = (id) => topics.find((x) => x.id === id) || topics[0] || null;
@@ -167,6 +241,12 @@ function Shell({ username, onLogout }) {
   function continueConversation(id, topicId, scenarioId) {
     conversation.open(id, topicId, scenarioId);
     goTo('talk');
+  }
+
+  /** Progress's "All conversations": the same as Back when the list is the entry before. */
+  function closeProgressConversation() {
+    if ((window.history.state?.idx ?? 0) > 0) window.history.back();
+    else setProgressOpen(null);
   }
 
   // ----- account -----
@@ -262,6 +342,9 @@ function Shell({ username, onLogout }) {
         progress={progress}
         placement={placement}
         lang={prefs.explainLang}
+        openId={progressOpen}
+        onOpen={setProgressOpen}
+        onCloseConversation={closeProgressConversation}
         onTakeTest={() => setTestOpen(true)}
         onContinue={continueConversation}
       />
