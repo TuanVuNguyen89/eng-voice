@@ -3,6 +3,9 @@
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
+// Calls whose 401 means "wrong password typed", not "this device was signed out".
+const CHECKS_TYPED_PASSWORD = new Set(['/auth/register', '/auth/session', '/auth/password']);
+
 // Session tokens (from register / signIn) start with this. Anything else saved as a login is the
 // old Basic token, base64("username:password"), which upgradeSession() swaps for a session token.
 export const isSessionToken = (token) => typeof token === 'string' && token.startsWith('sao_');
@@ -43,8 +46,9 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
       headers: authHeaders(options.headers || {}),
     });
     if (!res.ok) {
-      // A protected call failing with 401 means the saved login is no longer valid.
-      if (res.status === 401 && token && !path.startsWith('/auth/') && onAuthLost) onAuthLost();
+      // A 401 means the saved login is no longer valid (ended on another device, expired, a new
+      // password), except where the 401 is about a password the learner just typed.
+      if (res.status === 401 && token && !CHECKS_TYPED_PASSWORD.has(path) && onAuthLost) onAuthLost();
       let message = `Error ${res.status}`;
       try {
         const data = await res.json();
