@@ -51,7 +51,8 @@ export default function TopNav({ tab, onTab, streak, username, dueCount, onSetti
         >
           {(username || '?').slice(0, 1).toUpperCase()}
         </button>
-        <Button className="topnav-cta" onClick={onTalk}>
+        {/* On Talk itself the screen has its own big button: this one keeps its place, unseen. */}
+        <Button className="topnav-cta" onClick={onTalk} hidden={tab === 'talk'}>
           {t('nav.talkToSao')}
         </Button>
       </div>

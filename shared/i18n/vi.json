@@ -48,7 +48,16 @@
     "haveAccount": "Đã có tài khoản?",
     "working": "Đang xử lý…",
     "needBoth": "Nhập cả tên đăng nhập và mật khẩu nhé.",
-    "shortPassword": "Mật khẩu cần ít nhất 6 ký tự."
+    "shortPassword": "Mật khẩu cần ít nhất 6 ký tự.",
+    "mode": "Đăng nhập hoặc tạo tài khoản",
+    "show": "Hiện",
+    "hide": "Ẩn",
+    "showPassword": "Hiện mật khẩu",
+    "usernameHint": "3–32 ký tự: chữ, số, dấu _ . -",
+    "badUsername": "Tên đăng nhập gồm 3–32 ký tự: chữ không dấu, số, dấu _ . - (không có khoảng trắng).",
+    "wrong": "Sai tên đăng nhập hoặc mật khẩu. Kiểm tra lại rồi thử nhé.",
+    "taken": "Tên này có người dùng rồi. Thử thêm số hoặc tên lớp của bạn nhé.",
+    "offline": "Không kết nối được tới Sao. Kiểm tra mạng rồi thử lại nhé."
   },
   "home": {
     "badge": "Sao · bạn luyện nói AI",
@@ -82,6 +91,7 @@
     "sentences_other": "{{count}} câu",
     "roles": "Sao là {{sao}}. Bạn là {{you}}.",
     "changeTopic": "đổi chủ đề",
+    "switchTopic": "Đổi chủ đề",
     "newConversation": "Cuộc trò chuyện mới",
     "tryWords": "Thử dùng:",
     "type": "Gõ chữ",

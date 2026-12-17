@@ -24,6 +24,7 @@ export default function TalkPage({
   onStart,
   onPickTopic,
   onReview,
+  onTurn,
 }) {
   const { t } = useTranslation();
   const { session } = conversation;
@@ -57,6 +58,7 @@ export default function TalkPage({
       lang={lang}
       aiEnabled={aiEnabled}
       onSpoke={conversation.setSpoke}
+      onTurn={onTurn}
       onRestart={conversation.restart}
       onLeave={conversation.leave}
       onPickTopic={onPickTopic}

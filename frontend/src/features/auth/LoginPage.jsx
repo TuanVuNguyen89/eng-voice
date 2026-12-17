@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Logo from '../../components/brand/Logo';
 import Scene from '../../components/brand/Scene';
@@ -11,6 +11,17 @@ import { deviceLabel } from '../../lib/device';
 import { loadPrefs, loadRemember, savePrefs, saveRemember } from '../../lib/storage';
 import './auth.css';
 
+const USERNAME = /^[A-Za-z0-9_.-]{3,32}$/; // the server's rule
+
+/** The learner's-language text for a failed log in or sign up. */
+function authError(t, err, registering) {
+  if (!err.status) return t('auth.offline'); // no answer at all: offline or the server is down
+  if (err.status === 401) return t('auth.wrong');
+  if (err.status === 409) return t('auth.taken');
+  if (err.status === 400 && registering) return t('auth.badUsername');
+  return err.message; // 429 limits come translated already
+}
+
 /** Log in or create an account, on the meadow. onAuthed({ username, token }, remember). */
 export default function LoginPage({ onAuthed }) {
   const { t, i18n } = useTranslation();
@@ -20,6 +31,8 @@ export default function LoginPage({ onAuthed }) {
   const [remember, setRemember] = useState(loadRemember);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const formId = useId();
 
   function changeLanguage(lang) {
     savePrefs({ ...loadPrefs(), uiLang: lang });
@@ -30,6 +43,7 @@ export default function LoginPage({ onAuthed }) {
     e.preventDefault();
     const name = username.trim();
     if (!name || !password) return setError(t('auth.needBoth'));
+    if (mode === 'register' && !USERNAME.test(name)) return setError(t('auth.badUsername'));
     if (mode === 'register' && password.length < 6) return setError(t('auth.shortPassword'));
     setError('');
     setBusy(true);
@@ -44,7 +58,7 @@ export default function LoginPage({ onAuthed }) {
       onAuthed({ username: s.username, token: s.token }, remember);
     } catch (err) {
       setToken(null);
-      setError(err.message);
+      setError(authError(t, err, mode === 'register'));
       setBusy(false);
     }
     return undefined;
@@ -70,8 +84,27 @@ export default function LoginPage({ onAuthed }) {
           {t('auth.title')}
           <em>{t('auth.accent')}</em>
         </h1>
-        <form className="login-form panel" onSubmit={submit}>
-          <h2 className="sr-only">{registering ? t('auth.createAccount') : t('auth.login')}</h2>
+        <form
+          className="login-form panel"
+          onSubmit={submit}
+          id={`${formId}-panel`}
+          role="tabpanel"
+          aria-labelledby={`${formId}-${mode}`}
+        >
+          <Segmented
+            tabs
+            id={formId}
+            label={t('auth.mode')}
+            value={mode}
+            onChange={(m) => {
+              setMode(m);
+              setError('');
+            }}
+            options={[
+              { value: 'login', label: t('auth.login') },
+              { value: 'register', label: t('auth.createAccount') },
+            ]}
+          />
           <label className="field">
             {t('auth.username')}
             <input
@@ -79,18 +112,39 @@ export default function LoginPage({ onAuthed }) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-describedby={registering ? `${formId}-hint` : undefined}
             />
+            {registering && (
+              <small className="field-hint" id={`${formId}-hint`}>
+                {t('auth.usernameHint')}
+              </small>
+            )}
           </label>
-          <label className="field">
-            {t('auth.password')}
-            <input
-              className="input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={registering ? 'new-password' : 'current-password'}
-            />
-          </label>
+          <div className="field">
+            <label htmlFor={`${formId}-password`}>{t('auth.password')}</label>
+            <div className="password">
+              <input
+                id={`${formId}-password`}
+                className="input"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={registering ? 'new-password' : 'current-password'}
+              />
+              <button
+                type="button"
+                className="password-toggle press"
+                aria-pressed={showPassword}
+                aria-label={t('auth.showPassword')}
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? t('auth.hide') : t('auth.show')}
+              </button>
+            </div>
+          </div>
           <label className="check">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             {t('auth.remember')}
@@ -103,18 +157,6 @@ export default function LoginPage({ onAuthed }) {
           <Button type="submit" size="lg" disabled={busy}>
             {busy ? t('auth.working') : registering ? t('auth.signUp') : t('auth.login')}
           </Button>
-          <p className="login-foot">
-            {registering ? t('auth.haveAccount') : t('auth.newHere')}{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setMode(registering ? 'login' : 'register');
-                setError('');
-              }}
-            >
-              {registering ? t('auth.login') : t('auth.createAccount')}
-            </button>
-          </p>
           <p className="login-foot">
             <a href="/privacy">{t('settings.privacy')}</a>
           </p>

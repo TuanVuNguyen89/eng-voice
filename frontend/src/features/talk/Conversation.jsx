@@ -36,6 +36,7 @@ export default function Conversation({
   lang,
   aiEnabled,
   onSpoke,
+  onTurn,
   onRestart,
   onLeave,
   onPickTopic,
@@ -56,6 +57,12 @@ export default function Conversation({
 
   const spoken = messages.filter((m) => m.role === 'user' && !m.failed).length;
   useEffect(() => onSpoke(spoken > 0), [spoken > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Each saved sentence moves today's count and the streak (top bar, start screen). A sentence
+  // is saved once Sao answers it, so count Sao's replies rather than the learner's lines.
+  const replies = messages.filter((m) => m.role === 'assistant').length;
+  useEffect(() => {
+    if (spoken > 0) onTurn?.();
+  }, [replies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = threadRef.current;
@@ -87,7 +94,7 @@ export default function Conversation({
         mood={phase === 'transcribing' ? 'thinking' : phase}
       />
       <div className="talk">
-        <header className="talk-head">
+        <header className={`talk-head ${spoken > 0 ? 'spoke' : ''}`}>
           <Badge withSao live={dot}>
             {t(badgeKey)}
           </Badge>
@@ -103,9 +110,8 @@ export default function Conversation({
           <div className="small-links">
             {subject && (
               <button type="button" className="small-link press" onClick={onPickTopic} aria-haspopup="dialog">
-                <TopicLabel topic={subject} scenario={isRolePlay} />
+                <TopicLabel topic={{ ...subject, name: t('talk.switchTopic') }} scenario={isRolePlay} />
                 <Icon name="down" size="sm" />
-                <span className="sr-only">, {t('talk.changeTopic')}</span>
               </button>
             )}
             <button type="button" className="small-link press" onClick={onRestart}>

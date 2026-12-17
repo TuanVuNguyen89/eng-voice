@@ -49,7 +49,16 @@
     "haveAccount": "Already have an account?",
     "working": "Working…",
     "needBoth": "Enter both username and password.",
-    "shortPassword": "The password needs at least 6 characters."
+    "shortPassword": "The password needs at least 6 characters.",
+    "mode": "Log in or sign up",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "usernameHint": "3–32 characters: letters, digits, _ . -",
+    "badUsername": "Usernames are 3–32 characters: letters, digits, _ . - (no spaces).",
+    "wrong": "Wrong username or password. Check them and try again.",
+    "taken": "That username is taken. Try adding a number or your class.",
+    "offline": "Can't reach Sao. Check your connection and try again."
   },
   "home": {
     "badge": "Sao · AI speaking partner",
@@ -86,6 +95,7 @@
     "sentences_other": "{{count}} sentences",
     "roles": "Sao is {{sao}}. You are {{you}}.",
     "changeTopic": "change topic",
+    "switchTopic": "Change topic",
     "newConversation": "New conversation",
     "tryWords": "Try:",
     "type": "Type",
