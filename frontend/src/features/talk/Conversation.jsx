@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MicHelp from '../../components/voice/MicHelp';
 import { isMicBlockedError, useMicPermission } from '../../hooks/useMicPermission';
@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
 import Modal from '../../components/ui/Modal';
 import { voiceErrorText } from '../../i18n';
+import { localRoleplay } from '../../i18n/content';
 import { speak } from '../../lib/speech';
 import { useVoice } from '../../state/voice';
 import ConversationReview from './ConversationReview';
@@ -54,7 +55,8 @@ export default function Conversation({
     voiceInput,
     lang,
   });
-  const { messages, scenario, phase, live, error } = turns;
+  const { messages, phase, live, error } = turns;
+  const scenario = useMemo(() => localRoleplay(t, turns.scenario), [t, turns.scenario]);
   const [reviewing, setReviewing] = useState(false);
   const [micHelp, setMicHelp] = useState(false);
   const [typeAsk, setTypeAsk] = useState(0); // counts "Type instead" presses, which open the typing box
