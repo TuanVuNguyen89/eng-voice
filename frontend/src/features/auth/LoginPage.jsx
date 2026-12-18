@@ -146,8 +146,18 @@ export default function LoginPage({ onAuthed }) {
             </div>
           </div>
           <label className="check">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            {t('auth.remember')}
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              aria-describedby="remember-hint"
+            />
+            <span>
+              {t('auth.remember')}
+              <small id="remember-hint" className="check-hint">
+                {t('auth.rememberHint')}
+              </small>
+            </span>
           </label>
           {error && (
             <p className="notice" role="alert">
