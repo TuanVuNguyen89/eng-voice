@@ -243,8 +243,7 @@
     },
     "search": "Tìm trong sổ tay",
     "noMatch": "Không có mục nào khớp.",
-    "empty": "Sổ tay đang trống.",
-    "emptyBody": "Khi trò chuyện với Sao, bấm Lưu bên cạnh một lỗi sửa, mẹo phát âm hay cụm từ. Hoặc tự thêm của bạn.",
+    "emptyBody": "Khi trò chuyện với Sao, bấm Lưu bên cạnh một lỗi sửa, mẹo phát âm hay cụm từ. Sao sẽ nhắc bạn ôn lại đúng lúc sắp quên.",
     "due": "Cần ôn",
     "dueTitle": "Lần ôn tới: {{when}}",
     "explain": "Giải thích bằng tiếng Việt",
@@ -285,7 +284,16 @@
     "doneTitle": "Ôn xong rồi!",
     "doneCount_other": "Đã ôn {{count}} thẻ",
     "doneBody": "{{remembered}} thẻ nhớ, {{hard}} thẻ khó, {{again}} thẻ cần ôn lại. Sao sẽ nhắc lại mỗi thẻ ngay trước lúc bạn sắp quên.",
-    "backToList": "Về sổ tay"
+    "backToList": "Về sổ tay",
+    "emptyAccent": "Sẵn sàng cho những từ đầu tiên",
+    "emptyTalk": "Trò chuyện với Sao",
+    "emptyAdd": "hoặc tự thêm một từ",
+    "example": {
+      "word": "commute",
+      "phrase": "How's it going?",
+      "fix": "I goed → I went"
+    },
+    "empty": "Sổ tay đang trống."
   },
   "progress": {
     "title": "Tiến độ của bạn",
