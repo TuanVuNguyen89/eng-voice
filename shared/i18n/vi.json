@@ -705,5 +705,118 @@
       "s3": "Bấm Thử lại."
     },
     "afterSteps": "Xong rồi thử lại nhé."
+  },
+  "topicNames": {
+    "daily": "Một ngày của bạn",
+    "food": "Ẩm thực & nấu ăn",
+    "travel": "Du lịch",
+    "work": "Công việc & sự nghiệp",
+    "interview": "Phỏng vấn xin việc",
+    "restaurant": "Gọi món",
+    "directions": "Hỏi đường",
+    "doctor": "Đi khám bệnh",
+    "shopping": "Mua sắm",
+    "hobbies": "Sở thích",
+    "movies": "Phim & truyền hình",
+    "music": "Âm nhạc",
+    "sports": "Thể thao & rèn luyện",
+    "tech": "Công nghệ",
+    "future": "Dự định tương lai",
+    "smalltalk": "Chuyện phiếm",
+    "family": "Gia đình & bạn bè",
+    "weather": "Thời tiết & mùa",
+    "environment": "Môi trường",
+    "tet": "Văn hoá Việt Nam",
+    "books": "Sách & đọc sách",
+    "education": "Học tập & trường lớp",
+    "childhood": "Kỷ niệm tuổi thơ",
+    "social": "Mạng xã hội",
+    "city": "Thành thị hay nông thôn",
+    "stress": "Áp lực & sức khoẻ tinh thần",
+    "money": "Tiền bạc & chi tiêu",
+    "abroad": "Sống ở nước ngoài",
+    "meal": "Một bữa ăn đáng nhớ"
+  },
+  "roleplay": {
+    "cafe": {
+      "name": "Gọi đồ ở quán cà phê",
+      "sao": "nhân viên pha chế",
+      "you": "khách hàng",
+      "goals": [
+        "Gọi một đồ uống và chọn cỡ",
+        "Hỏi mua thêm đồ ăn",
+        "Hỏi giá và thanh toán"
+      ]
+    },
+    "hotel": {
+      "name": "Nhận phòng khách sạn",
+      "sao": "lễ tân",
+      "you": "khách đã đặt phòng",
+      "goals": [
+        "Nói bạn đã đặt phòng và cho biết tên",
+        "Hỏi mấy giờ có bữa sáng",
+        "Hỏi mật khẩu Wi-Fi"
+      ]
+    },
+    "doctor": {
+      "name": "Đi khám bác sĩ",
+      "sao": "bác sĩ",
+      "you": "bệnh nhân thấy không khoẻ",
+      "goals": [
+        "Kể hai triệu chứng",
+        "Nói bạn bị ốm bao lâu rồi",
+        "Hỏi uống thuốc mấy lần"
+      ]
+    },
+    "directions": {
+      "name": "Hỏi đường",
+      "sao": "một người dân thân thiện",
+      "you": "khách du lịch đang tìm ga tàu",
+      "goals": [
+        "Hỏi đường tới ga tàu",
+        "Hỏi xa bao nhiêu hoặc đi mất bao lâu",
+        "Cảm ơn và nhắc lại cách đi"
+      ]
+    },
+    "shop-return": {
+      "name": "Đổi trả đồ ở cửa hàng",
+      "sao": "nhân viên cửa hàng",
+      "you": "khách mua chiếc áo khoác bị chật",
+      "goals": [
+        "Nói chiếc áo có vấn đề gì",
+        "Nói bạn mua khi nào",
+        "Xin hoàn tiền hoặc đổi cỡ khác"
+      ]
+    },
+    "interview": {
+      "name": "Phỏng vấn xin việc",
+      "sao": "người phỏng vấn",
+      "you": "ứng viên",
+      "goals": [
+        "Giới thiệu bản thân và kinh nghiệm",
+        "Nêu một điểm mạnh kèm ví dụ",
+        "Hỏi người phỏng vấn một câu về công việc"
+      ]
+    },
+    "airport": {
+      "name": "Làm thủ tục ở sân bay",
+      "sao": "nhân viên quầy check-in",
+      "you": "hành khách bay tới London",
+      "goals": [
+        "Nói bạn bay đi đâu và đưa hộ chiếu",
+        "Xin ghế cạnh cửa sổ hoặc lối đi",
+        "Hỏi cửa ra máy bay và giờ lên máy bay"
+      ]
+    },
+    "booking": {
+      "name": "Gọi điện đặt bàn",
+      "sao": "nhân viên nhà hàng nghe điện thoại",
+      "you": "khách đặt bữa tối",
+      "goals": [
+        "Nói ngày, giờ và số người",
+        "Cho biết tên và số điện thoại",
+        "Hỏi một câu về món ăn hoặc chỗ đỗ xe"
+      ]
+    }
   }
 }
