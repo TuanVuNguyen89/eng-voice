@@ -773,11 +773,7 @@
       "name": "Order at a café",
       "sao": "the barista",
       "you": "a customer",
-      "goals": [
-        "Order a drink and choose its size",
-        "Ask for something to eat",
-        "Ask how much it is and pay"
-      ]
+      "goals": ["Order a drink and choose its size", "Ask for something to eat", "Ask how much it is and pay"]
     },
     "hotel": {
       "name": "Check in at a hotel",

@@ -742,51 +742,31 @@
       "name": "Gọi đồ ở quán cà phê",
       "sao": "nhân viên pha chế",
       "you": "khách hàng",
-      "goals": [
-        "Gọi một đồ uống và chọn cỡ",
-        "Hỏi mua thêm đồ ăn",
-        "Hỏi giá và thanh toán"
-      ]
+      "goals": ["Gọi một đồ uống và chọn cỡ", "Hỏi mua thêm đồ ăn", "Hỏi giá và thanh toán"]
     },
     "hotel": {
       "name": "Nhận phòng khách sạn",
       "sao": "lễ tân",
       "you": "khách đã đặt phòng",
-      "goals": [
-        "Nói bạn đã đặt phòng và cho biết tên",
-        "Hỏi mấy giờ có bữa sáng",
-        "Hỏi mật khẩu Wi-Fi"
-      ]
+      "goals": ["Nói bạn đã đặt phòng và cho biết tên", "Hỏi mấy giờ có bữa sáng", "Hỏi mật khẩu Wi-Fi"]
     },
     "doctor": {
       "name": "Đi khám bác sĩ",
       "sao": "bác sĩ",
       "you": "bệnh nhân thấy không khoẻ",
-      "goals": [
-        "Kể hai triệu chứng",
-        "Nói bạn bị ốm bao lâu rồi",
-        "Hỏi uống thuốc mấy lần"
-      ]
+      "goals": ["Kể hai triệu chứng", "Nói bạn bị ốm bao lâu rồi", "Hỏi uống thuốc mấy lần"]
     },
     "directions": {
       "name": "Hỏi đường",
       "sao": "một người dân thân thiện",
       "you": "khách du lịch đang tìm ga tàu",
-      "goals": [
-        "Hỏi đường tới ga tàu",
-        "Hỏi xa bao nhiêu hoặc đi mất bao lâu",
-        "Cảm ơn và nhắc lại cách đi"
-      ]
+      "goals": ["Hỏi đường tới ga tàu", "Hỏi xa bao nhiêu hoặc đi mất bao lâu", "Cảm ơn và nhắc lại cách đi"]
     },
     "shop-return": {
       "name": "Đổi trả đồ ở cửa hàng",
       "sao": "nhân viên cửa hàng",
       "you": "khách mua chiếc áo khoác bị chật",
-      "goals": [
-        "Nói chiếc áo có vấn đề gì",
-        "Nói bạn mua khi nào",
-        "Xin hoàn tiền hoặc đổi cỡ khác"
-      ]
+      "goals": ["Nói chiếc áo có vấn đề gì", "Nói bạn mua khi nào", "Xin hoàn tiền hoặc đổi cỡ khác"]
     },
     "interview": {
       "name": "Phỏng vấn xin việc",
