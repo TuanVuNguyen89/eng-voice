@@ -24,6 +24,7 @@ import { deleteAccount, getConfig, getPlacement, getScenarios, getSession, getTo
 import { englishVoices, voiceInputMode } from '../lib/speech';
 import { loadPrefs, saveMasteredCache, savePrefs } from '../lib/storage';
 import { applyTheme } from '../lib/theme';
+import { localRoleplay, localTopic } from '../i18n/content';
 import { leaveDialogEntry, popWasDialog } from '../lib/dialogHistory';
 import { useProgress } from '../state/useProgress';
 import { useVocab, VocabProvider } from '../state/vocab';
@@ -43,8 +44,11 @@ function Shell({ username, onLogout }) {
   const { t, i18n } = useTranslation();
   const vocab = useVocab();
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [topics, setTopics] = useState([]);
-  const [scenarios, setScenarios] = useState([]);
+  const [serverTopics, setTopics] = useState([]);
+  const [serverScenarios, setScenarios] = useState([]);
+  // Named in the interface language (the server's are English).
+  const topics = useMemo(() => serverTopics.map((x) => localTopic(t, x)), [serverTopics, t]);
+  const scenarios = useMemo(() => serverScenarios.map((x) => localRoleplay(t, x)), [serverScenarios, t]);
   const [config, setConfig] = useState(null);
   const [voices, setVoices] = useState([]);
   const [placement, setPlacement] = useState(null); // { latest, history }
