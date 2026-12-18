@@ -129,7 +129,7 @@ export default function ConversationList({ onOpen, onDeleted }) {
                   {s.title && <span className="row-quote">“{s.title}”</span>}
                   <span className="row-sub">
                     {whenText(i18n.language, s.created_at, g.key)} ·{' '}
-                    {t('progress.messages', { count: s.message_count })}
+                    {t('progress.turns', { count: s.turns })}
                   </span>
                 </button>
                 <ScorePill score={s.avg_score} label={t('progress.avg', { score: s.avg_score })} />
