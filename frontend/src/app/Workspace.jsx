@@ -334,7 +334,7 @@ function Shell({ username, onLogout }) {
       />
     );
   } else if (tab === 'notebook') {
-    screen = <NotebookPage voiceInput={voiceInput} aiEnabled={aiEnabled} />;
+    screen = <NotebookPage voiceInput={voiceInput} aiEnabled={aiEnabled} onTalk={() => goTo('talk')} />;
   } else {
     screen = (
       <ProgressPage

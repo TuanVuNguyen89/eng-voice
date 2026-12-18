@@ -255,8 +255,7 @@
     },
     "search": "Search your notebook",
     "noMatch": "Nothing matches.",
-    "empty": "Your notebook is empty.",
-    "emptyBody": "Tap Save next to a correction, a pronunciation tip or a phrase while you talk with Sao. Or add your own.",
+    "emptyBody": "While you talk with Sao, tap Save next to a correction, a pronunciation tip or a phrase. It comes back here for review, right before you would forget it.",
     "due": "Due",
     "dueTitle": "Next review: {{when}}",
     "explain": "Explain in Vietnamese",
@@ -298,7 +297,16 @@
     "doneCount_one": "{{count}} card reviewed",
     "doneCount_other": "{{count}} cards reviewed",
     "doneBody": "{{remembered}} remembered, {{hard}} hard, {{again}} to practise again. Sao brings each one back just before you would forget it.",
-    "backToList": "Back to notebook"
+    "backToList": "Back to notebook",
+    "emptyAccent": "Ready for your first words",
+    "emptyTalk": "Talk with Sao",
+    "emptyAdd": "or add a word yourself",
+    "example": {
+      "word": "commute",
+      "phrase": "How's it going?",
+      "fix": "I goed → I went"
+    },
+    "empty": "Your notebook is empty."
   },
   "progress": {
     "title": "Your Progress",

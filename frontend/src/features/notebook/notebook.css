@@ -113,3 +113,57 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* nothing due: a quiet note instead of a greyed-out button */
+.caught-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+/* the empty notebook: what gets saved, and the way to the first item */
+.notebook-empty {
+  gap: 10px;
+}
+.notebook-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.notebook-examples li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
+  text-align: left;
+}
+.notebook-examples small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.notebook-examples span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.notebook-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+}

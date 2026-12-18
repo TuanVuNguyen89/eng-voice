@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { REVIEW_BATCH, dueItems, nextDue } from '@shared/vocab';
+import Mascot from '../../components/brand/Mascot';
 import Scene from '../../components/brand/Scene';
 import PageHeader from '../../components/layout/PageHeader';
 import Button from '../../components/ui/Button';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import Icon from '../../components/ui/Icon';
 import LoadError from '../../components/ui/LoadError';
 import SearchField from '../../components/ui/SearchField';
 import Segmented from '../../components/ui/Segmented';
@@ -26,8 +28,9 @@ function matches(item, kind, query) {
 /**
  * The Notebook: words, phrases and corrections the learner saved, a review of the cards that are
  * due, and a way to add more. aiEnabled: the server can explain items in Vietnamese.
+ * Empty, it shows what gets saved and the way to the first item: onTalk (a conversation) or Add.
  */
-export default function NotebookPage({ voiceInput, aiEnabled }) {
+export default function NotebookPage({ voiceInput, aiEnabled, onTalk }) {
   const { t } = useTranslation();
   const vocab = useVocab();
   const { items, error, now, load } = vocab;
@@ -63,25 +66,30 @@ export default function NotebookPage({ voiceInput, aiEnabled }) {
   const upcomingAt = items && nextDue(items, now);
   const upcoming = upcomingAt && items.find((i) => Date.parse(i.due_at) === upcomingAt);
   const reviewCount = Math.min(due.length, REVIEW_BATCH);
+  const empty = items?.length === 0;
+  let accent = t('notebook.loading');
+  if (empty) accent = t('notebook.emptyAccent');
+  else if (items) accent = t('notebook.count', { count: items.length });
 
   return (
     <>
       <div className="screen-scroll has-footer">
         <div className="page" data-stagger>
-          <PageHeader
-            title={t('notebook.title')}
-            accent={items ? t('notebook.count', { count: items.length }) : t('notebook.loading')}
-          >
+          <PageHeader title={t('notebook.title')} accent={accent}>
             <Button variant="ghost" icon="plus" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
               {t('notebook.add')}
             </Button>
-            <Button
-              icon="layers"
-              disabled={!due.length}
-              onClick={() => setReviewQueue(due.slice(0, REVIEW_BATCH))}
-            >
-              {due.length ? t('notebook.review', { count: reviewCount }) : t('notebook.caughtUp')}
-            </Button>
+            {due.length > 0 && (
+              <Button icon="layers" onClick={() => setReviewQueue(due.slice(0, REVIEW_BATCH))}>
+                {t('notebook.review', { count: reviewCount })}
+              </Button>
+            )}
+            {items?.length > 0 && !due.length && (
+              <span className="caught-up">
+                <Icon name="check" size="sm" />
+                {t('notebook.caughtUp')}
+              </span>
+            )}
           </PageHeader>
 
           {!due.length && upcoming && (
@@ -91,10 +99,27 @@ export default function NotebookPage({ voiceInput, aiEnabled }) {
 
           {!items && error && <LoadError what={t('notebook.what')} message={error} onRetry={load} />}
 
-          {items && items.length === 0 && (
-            <div className="empty panel">
+          {empty && !adding && (
+            <div className="empty panel notebook-empty">
+              <Mascot mood="happy" size={72} decorative />
               <b>{t('notebook.empty')}</b>
               <p>{t('notebook.emptyBody')}</p>
+              <ul className="notebook-examples" aria-hidden="true">
+                {['word', 'phrase', 'fix'].map((k) => (
+                  <li key={k} className={`nb-kind-${k}`}>
+                    <small>{t(`notebook.kind.${k}`)}</small>
+                    <span lang="en">{t(`notebook.example.${k}`)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="notebook-empty-actions">
+                <Button icon="mic" onClick={onTalk}>
+                  {t('notebook.emptyTalk')}
+                </Button>
+                <Button variant="text" onClick={() => setAdding(true)}>
+                  {t('notebook.emptyAdd')}
+                </Button>
+              </div>
             </div>
           )}
 
