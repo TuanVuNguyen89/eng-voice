@@ -211,7 +211,7 @@ export default function Conversation({
       />
       <Modal open={reviewing} onClose={() => setReviewing(false)} title={t('review.title')} size="lg">
         <ConversationReview sessionId={session.id} lang={lang} />
-        <div className="modal-actions">
+        <div className="modal-actions modal-actions-sticky">
           <Button variant="ghost" onClick={() => setReviewing(false)}>
             {t('talk.keepTalking')}
           </Button>
