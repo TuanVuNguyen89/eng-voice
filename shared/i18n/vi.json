@@ -59,7 +59,8 @@
     "badUsername": "Tên đăng nhập gồm 3–32 ký tự: chữ không dấu, số, dấu _ . - (không có khoảng trắng).",
     "wrong": "Sai tên đăng nhập hoặc mật khẩu. Kiểm tra lại rồi thử nhé.",
     "taken": "Tên này có người dùng rồi. Thử thêm số hoặc tên lớp của bạn nhé.",
-    "offline": "Không kết nối được tới Sao. Kiểm tra mạng rồi thử lại nhé."
+    "offline": "Không kết nối được tới Sao. Kiểm tra mạng rồi thử lại nhé.",
+    "rememberHint": "Bỏ chọn nếu đây là máy dùng chung."
   },
   "home": {
     "badge": "Sao · bạn luyện nói AI",

@@ -60,7 +60,8 @@
     "badUsername": "Usernames are 3–32 characters: letters, digits, _ . - (no spaces).",
     "wrong": "Wrong username or password. Check them and try again.",
     "taken": "That username is taken. Try adding a number or your class.",
-    "offline": "Can't reach Sao. Check your connection and try again."
+    "offline": "Can't reach Sao. Check your connection and try again.",
+    "rememberHint": "Untick it on a shared computer."
   },
   "home": {
     "badge": "Sao · AI speaking partner",
