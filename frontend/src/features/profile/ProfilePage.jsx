@@ -27,7 +27,8 @@ export default function ProfilePage({
   return (
     <div className="screen-scroll">
       <div className="page page-narrow settings" data-stagger>
-        <PageHeader title={t('profile.title')} accent={username} />
+        {/* the name is in the account card just below: not twice */}
+        <PageHeader title={t('profile.title')} accent={t('profile.accent')} />
         <AccountCard open username={username} />
 
         <div className="stats stats-3">

@@ -58,10 +58,7 @@ export default function ConversationDetail({ id, lang, onBack, onContinue }) {
       {detail && (
         <>
           <header>
-            <h1 className="h1 h1-sm">
-              {detail.title || t('progress.untitled')}
-              <em>{sessionTopicName(t, detail)}</em>
-            </h1>
+            <h1 className="h1 h1-sm">{sessionTopicName(t, detail)}</h1>
             <p className="muted">
               {dateText(i18n.language, detail.created_at)} · {t('progress.turns', { count: turns })}
             </p>

@@ -109,7 +109,7 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
     UserTurn = aliased(Message)
     spoke = exists().where(UserTurn.session_id == Session.id, UserTurn.role == "user")
     rows = db.execute(
-        select(Session, func.count(Message.id))
+        select(Session, func.count(Message.id), func.count(Message.id).filter(Message.role == "user"))
         .outerjoin(Message, Message.session_id == Session.id)
         .where(Session.user_id == user.id, spoke)
         .group_by(Session.id)
@@ -118,7 +118,7 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
 
     # Average score per conversation, from the feedback on the learner's turns.
     scores: dict[uuid.UUID, list[float]] = {}
-    ids = [s.id for s, _ in rows]
+    ids = [s.id for s, _, _ in rows]
     if ids:
         for session_id, feedback in db.execute(
             select(Message.session_id, Message.feedback).where(
@@ -132,10 +132,11 @@ def list_sessions(user: User = Depends(current_user), db: DBSession = Depends(ge
     return [
         {
             **session_out(s, include_messages=False),
-            "message_count": n,
+            "message_count": n,  # Sao's lines too; the mobile app shows this
+            "turns": turns,  # the learner's sentences
             "avg_score": average(scores.get(s.id, [])),
         }
-        for s, n in rows
+        for s, n, turns in rows
     ]
 
 

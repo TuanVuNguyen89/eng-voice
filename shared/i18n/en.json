@@ -681,7 +681,8 @@
     "streak": "day streak",
     "sentences": "sentences in total",
     "level": "level",
-    "noLevel": "No level yet."
+    "noLevel": "No level yet.",
+    "accent": "Your learning journey"
   },
   "resume": {
     "title": "Pick up where you left off",

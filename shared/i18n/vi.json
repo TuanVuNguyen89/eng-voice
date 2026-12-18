@@ -650,7 +650,8 @@
     "streak": "ngày liên tiếp",
     "sentences": "câu đã nói",
     "level": "trình độ",
-    "noLevel": "Bạn chưa có trình độ."
+    "noLevel": "Bạn chưa có trình độ.",
+    "accent": "Hành trình học của bạn"
   },
   "resume": {
     "title": "Nói tiếp cuộc trò chuyện dở",

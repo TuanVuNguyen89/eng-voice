@@ -237,3 +237,19 @@
     flex: 1;
   }
 }
+
+/* a conversation in the list: its topic, then the learner's first sentence as a quote */
+.session-topic {
+  align-items: center;
+  gap: 6px;
+}
+.session-topic .icon {
+  color: var(--c);
+}
+.row-quote {
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

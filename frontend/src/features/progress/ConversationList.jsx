@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { groupSessions, topicsUsed } from '@shared/history';
+import { scenarioStyle, topicStyle } from '@shared/topicStyle';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Icon from '../../components/ui/Icon';
 import LoadError from '../../components/ui/LoadError';
@@ -124,17 +125,19 @@ export default function ConversationList({ onOpen, onDeleted }) {
             {g.items.map((s) => (
               <li key={s.id} className="row session-row">
                 <button type="button" className="session-open" data-id={s.id} onClick={() => onOpen(s.id)}>
-                  <span className="row-title">{s.title || t('progress.untitled')}</span>
+                  <SessionTopic session={s} />
+                  {s.title && <span className="row-quote">“{s.title}”</span>}
                   <span className="row-sub">
-                    {s.topic_name} · {whenText(i18n.language, s.created_at, g.key)} ·{' '}
-                    {t('progress.messages', { count: s.message_count })}
+                    {whenText(i18n.language, s.created_at, g.key)} · {t('progress.turns', { count: s.turns })}
                   </span>
                 </button>
                 <ScorePill score={s.avg_score} label={t('progress.avg', { score: s.avg_score })} />
                 <button
                   type="button"
                   className="icon-btn press"
-                  aria-label={t('progress.deleteLabel', { title: s.title || s.topic_name })}
+                  aria-label={t('progress.deleteLabel', {
+                    title: s.title ? `${s.topic_name}: “${s.title}”` : s.topic_name,
+                  })}
                   title={t('common.delete')}
                   onClick={() => setPending(s)}
                 >
@@ -157,5 +160,21 @@ export default function ConversationList({ onOpen, onDeleted }) {
         onCancel={() => setPending(null)}
       />
     </section>
+  );
+}
+
+/**
+ * A conversation is named after its topic (or role-play), with its icon. The learner's first
+ * sentence follows as a quote: as a title it repeated their mistakes in large type.
+ */
+function SessionTopic({ session }) {
+  const { icon, color } = session.scenario?.id
+    ? scenarioStyle(session.scenario.id)
+    : topicStyle(session.topic_id);
+  return (
+    <span className="row-title session-topic" style={{ '--c': color }}>
+      <Icon name={icon} size="sm" />
+      {session.topic_name}
+    </span>
   );
 }

@@ -49,7 +49,8 @@ export interface LatestSession extends SessionSummary {
 }
 
 export interface SessionListItem extends SessionSummary {
-  message_count: number;
+  message_count: number; // Sao's lines too
+  turns: number; // the learner's sentences
   avg_score: number | null;
 }
 
