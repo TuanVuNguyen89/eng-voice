@@ -22,7 +22,8 @@ export default function TopicPicker({
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const matches = (item) => !q || item.name.toLowerCase().includes(q);
+  // The name shown, or the English one (a learner may type "cafe" in the Vietnamese interface).
+  const matches = (item) => !q || [item.name, item.name_en].some((n) => n?.toLowerCase().includes(q));
 
   const groups = TOPIC_GROUPS.map((g) => ({
     id: g,
