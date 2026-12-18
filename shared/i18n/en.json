@@ -736,5 +736,114 @@
       "s3": "Press Try again."
     },
     "afterSteps": "Then try again."
+  },
+  "topicNames": {
+    "daily": "Daily routine",
+    "food": "Food & cooking",
+    "travel": "Travel",
+    "work": "Work & career",
+    "interview": "Job interview",
+    "restaurant": "Ordering food",
+    "directions": "Asking directions",
+    "doctor": "At the doctor",
+    "shopping": "Shopping",
+    "hobbies": "Hobbies",
+    "movies": "Movies & TV",
+    "music": "Music",
+    "sports": "Sports & fitness",
+    "tech": "Technology",
+    "future": "Future plans",
+    "smalltalk": "Small talk",
+    "family": "Family & friends",
+    "weather": "Weather & seasons",
+    "environment": "Environment",
+    "tet": "Vietnamese culture",
+    "books": "Books & reading",
+    "education": "Education & studying",
+    "childhood": "Childhood memories",
+    "social": "Social media",
+    "city": "City vs countryside",
+    "stress": "Stress & wellbeing",
+    "money": "Money & budgeting",
+    "abroad": "Living abroad",
+    "meal": "A memorable meal"
+  },
+  "roleplay": {
+    "cafe": {
+      "name": "Order at a café",
+      "sao": "the barista",
+      "you": "a customer",
+      "goals": ["Order a drink and choose its size", "Ask for something to eat", "Ask how much it is and pay"]
+    },
+    "hotel": {
+      "name": "Check in at a hotel",
+      "sao": "the receptionist",
+      "you": "a guest with a booking",
+      "goals": [
+        "Say you have a booking and give your name",
+        "Ask what time breakfast is",
+        "Ask for the Wi-Fi password"
+      ]
+    },
+    "doctor": {
+      "name": "See a doctor",
+      "sao": "the doctor",
+      "you": "a patient who feels unwell",
+      "goals": [
+        "Describe two symptoms",
+        "Say how long you have felt ill",
+        "Ask how often to take the medicine"
+      ]
+    },
+    "directions": {
+      "name": "Ask for directions",
+      "sao": "a friendly local",
+      "you": "a tourist looking for the train station",
+      "goals": [
+        "Ask the way to the train station",
+        "Check how far it is or how long it takes",
+        "Thank them and repeat the directions"
+      ]
+    },
+    "shop-return": {
+      "name": "Return something at a shop",
+      "sao": "the shop assistant",
+      "you": "a customer who bought a jacket that is too small",
+      "goals": [
+        "Explain what is wrong with the jacket",
+        "Say when you bought it",
+        "Ask for a refund or a different size"
+      ]
+    },
+    "interview": {
+      "name": "Job interview",
+      "sao": "the interviewer",
+      "you": "a candidate",
+      "goals": [
+        "Introduce yourself and your experience",
+        "Give one strength with an example",
+        "Ask the interviewer a question about the job"
+      ]
+    },
+    "airport": {
+      "name": "Airport check-in",
+      "sao": "the check-in agent",
+      "you": "a passenger flying to London",
+      "goals": [
+        "Say where you are flying and show your passport",
+        "Ask for a window or aisle seat",
+        "Ask which gate and when boarding starts"
+      ]
+    },
+    "booking": {
+      "name": "Book a table by phone",
+      "sao": "the restaurant host on the phone",
+      "you": "a customer booking dinner",
+      "goals": [
+        "Say the day, time and number of people",
+        "Give your name and phone number",
+        "Ask a question about the food or parking"
+      ]
+    }
   }
 }

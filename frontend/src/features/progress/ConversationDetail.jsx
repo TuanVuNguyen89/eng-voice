@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/ui/Button';
 import LoadError from '../../components/ui/LoadError';
+import { sessionTopicName } from '../../i18n/content';
 import { dateText } from '../../i18n/format';
 import { getSession } from '../../lib/api';
 import ConversationReview from '../talk/ConversationReview';
@@ -59,7 +60,7 @@ export default function ConversationDetail({ id, lang, onBack, onContinue }) {
           <header>
             <h1 className="h1 h1-sm">
               {detail.title || t('progress.untitled')}
-              <em>{detail.topic_name}</em>
+              <em>{sessionTopicName(t, detail)}</em>
             </h1>
             <p className="muted">
               {dateText(i18n.language, detail.created_at)} · {t('progress.turns', { count: turns })}

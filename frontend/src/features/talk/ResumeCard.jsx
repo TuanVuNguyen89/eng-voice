@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import TopicLabel from '../../components/learning/TopicLabel';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
+import { sessionTopicName } from '../../i18n/content';
 import { agoText } from '../../i18n/format';
 
 /**
@@ -20,7 +21,7 @@ export default function ResumeCard({ session, onContinue, onDismiss }) {
   }, []);
 
   const scenario = session.scenario;
-  const subject = { id: scenario?.id || session.topic_id, name: session.topic_name };
+  const subject = { id: scenario?.id || session.topic_id, name: sessionTopicName(t, session) };
   const goals = scenario?.goals?.length || 0;
 
   return (
@@ -55,7 +56,7 @@ export default function ResumeCard({ session, onContinue, onDismiss }) {
         <Button
           icon="arrow"
           onClick={() => onContinue(session.id, session.topic_id, scenario?.id)}
-          aria-label={t('resume.goLabel', { name: session.topic_name })}
+          aria-label={t('resume.goLabel', { name: subject.name })}
         >
           {t('resume.go')}
         </Button>
