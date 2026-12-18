@@ -6,6 +6,7 @@ import Icon from '../../components/ui/Icon';
 import LoadError from '../../components/ui/LoadError';
 import ScorePill from '../../components/ui/ScorePill';
 import SearchField from '../../components/ui/SearchField';
+import { sessionTopicName } from '../../i18n/content';
 import { whenText } from '../../i18n/format';
 import { deleteSession, listSessions } from '../../lib/api';
 
@@ -37,11 +38,16 @@ export default function ConversationList({ onOpen, onDeleted }) {
     refresh();
   }, []);
 
-  const groups = useMemo(
-    () => groupSessions(sessions || [], { query, topicId: topicFilter }),
-    [sessions, query, topicFilter],
+  // Topic names in the interface language, for the rows, the search and the topic filter.
+  const named = useMemo(
+    () => (sessions || []).map((s) => ({ ...s, topic_name: sessionTopicName(t, s) })),
+    [sessions, t],
   );
-  const topics = useMemo(() => topicsUsed(sessions || []), [sessions]);
+  const groups = useMemo(
+    () => groupSessions(named, { query, topicId: topicFilter }),
+    [named, query, topicFilter],
+  );
+  const topics = useMemo(() => topicsUsed(named), [named]);
 
   // After a delete, keep keyboard focus in the list: the row now in its place, else the heading.
   useEffect(() => {
