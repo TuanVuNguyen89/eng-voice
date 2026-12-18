@@ -4,7 +4,7 @@
 
 const KEYS = {
   auth: 'speakbot.auth', // { username, token }: localStorage with "Remember me", else sessionStorage
-  remember: 'speakbot.remember', // '1' if "Remember me" was ticked last time
+  remember: 'speakbot.remember', // the "Remember me" choice last time (ticked until the learner unticks it)
   prefs: 'speakbot.prefs.v2', // see DEFAULT_PREFS
   mastered: 'speakbot.mastered', // copy of the account's mastered sentences, see @shared/mastered
 };
@@ -55,7 +55,9 @@ export function saveAuth(auth, remember = false) {
   if (auth) write(KEYS.auth, auth, remember ? localStorage : sessionStorage);
 }
 
-export const loadRemember = () => Boolean(read(KEYS.remember, false)); // older builds stored '1' / '0'
+// Ticked unless the learner unticked it: most use their own phone, and signing in every time
+// breaks the daily habit. Older builds stored '1' / '0'.
+export const loadRemember = () => Boolean(read(KEYS.remember, true));
 export const saveRemember = (remember) => write(KEYS.remember, remember);
 
 // ----- preferences -----
