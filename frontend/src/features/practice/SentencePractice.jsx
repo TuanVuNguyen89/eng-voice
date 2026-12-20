@@ -6,6 +6,7 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
 import Segmented from '../../components/ui/Segmented';
+import { focusText } from '@shared/focus';
 import { speak } from '../../lib/speech';
 import { useVoice } from '../../state/voice';
 import { useReadAloud } from './useReadAloud';
@@ -17,10 +18,12 @@ const LEVELS = [0, 1, 2, 3]; // 0: all levels
  * Practice sentences of the chosen topic, one big sentence at a time.
  * mastered: sentences read at 100% (any device); onMastered(text) records a new one.
  * suggestedLevel: the difficulty that suits the learner (placement test), 0 if unknown.
+ * explainLang: the language the sentence's focus is shown in.
  */
 export default function SentencePractice({
   topic,
   voiceInput,
+  explainLang,
   mastered,
   onMastered,
   suggestedLevel,
@@ -134,7 +137,7 @@ export default function SentencePractice({
           )}
 
           {current.focus && !reading.result && (
-            <p className="muted">{t('practice.focus', { focus: current.focus })}</p>
+            <p className="muted">{t('practice.focus', { focus: focusText(current.focus, explainLang) })}</p>
           )}
           <Verdict result={reading.result} error={reading.error} />
 

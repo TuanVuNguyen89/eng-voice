@@ -307,6 +307,7 @@ function Shell({ username, onLogout }) {
       <PracticePage
         topic={topic}
         voiceInput={voiceInput}
+        explainLang={explainLang}
         mastered={mastered}
         onMastered={markMastered}
         suggestedLevel={placement?.latest?.practice_level || 0}
