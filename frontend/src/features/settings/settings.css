@@ -24,6 +24,7 @@
 }
 .set-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long voice name must not widen the rows */
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
