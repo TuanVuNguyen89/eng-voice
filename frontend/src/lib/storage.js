@@ -16,7 +16,10 @@ const DEFAULT_PREFS = {
   autoListen: true,
   theme: 'system',
   voiceInput: 'auto', // speech recognizer: 'auto' | 'browser' | 'server', see @shared/voiceInput
-  explainLang: 'en', // language of corrections, tips and reviews: 'en' | 'vi'
+  // Language of corrections, tips and reviews: 'en' | 'vi', or null for the interface language.
+  // Kept only once the learner chose it (explainLangChosen); see explainLanguage().
+  explainLang: null,
+  explainLangChosen: false,
   uiLang: null, // interface language: 'en' | 'vi', or null to follow the browser
   dailyGoal: 10, // sentences a day; reaching it is celebrated (see features/goal)
   onboarded: false, // the first-visit welcome was finished or skipped on this browser
@@ -62,7 +65,17 @@ export const saveRemember = (remember) => write(KEYS.remember, remember);
 
 // ----- preferences -----
 
-export const loadPrefs = () => ({ ...DEFAULT_PREFS, ...read(KEYS.prefs, {}) });
+export function loadPrefs() {
+  const saved = read(KEYS.prefs, {});
+  // Older builds saved the default 'en' with every other setting, so a stored value is only a
+  // choice when it was marked as one: otherwise explanations follow the interface language.
+  if (!saved.explainLangChosen) delete saved.explainLang;
+  return { ...DEFAULT_PREFS, ...saved };
+}
+
+/** The language Sao explains in: the learner's choice, else the interface language. */
+export const explainLanguage = (prefs, uiLanguage) =>
+  prefs.explainLang || (uiLanguage === 'vi' ? 'vi' : 'en');
 export const savePrefs = (prefs) => write(KEYS.prefs, prefs);
 
 // ----- practice -----
