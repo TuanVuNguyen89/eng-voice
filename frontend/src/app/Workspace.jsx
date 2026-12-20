@@ -22,7 +22,7 @@ import { useMastered } from '../hooks/useMastered';
 import { setLanguage } from '../i18n';
 import { deleteAccount, getConfig, getPlacement, getScenarios, getSession, getTopics } from '../lib/api';
 import { englishVoices, voiceInputMode } from '../lib/speech';
-import { loadPrefs, saveMasteredCache, savePrefs } from '../lib/storage';
+import { explainLanguage, loadPrefs, saveMasteredCache, savePrefs } from '../lib/storage';
 import { applyTheme } from '../lib/theme';
 import { localRoleplay, localTopic } from '../i18n/content';
 import { leaveDialogEntry, popWasDialog } from '../lib/dialogHistory';
@@ -111,12 +111,11 @@ function Shell({ username, onLogout }) {
 
   // The first visit (nothing said yet, no level test, not seen before on this browser): a short
   // welcome before the first conversation.
+  // Sao explains in the learner's choice, else in the interface language.
+  const explainLang = explainLanguage(prefs, i18n.language);
+
   const showWelcome =
     !prefs.onboarded && progress.data?.total_turns === 0 && placement !== null && !placement.latest;
-  useEffect(() => {
-    // A learner using the app in Vietnamese most likely wants explanations in Vietnamese too.
-    if (showWelcome && i18n.language === 'vi' && prefs.explainLang !== 'vi') update({ explainLang: 'vi' });
-  }, [showWelcome]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function finishWelcome(next) {
     update({ onboarded: true });
@@ -293,7 +292,7 @@ function Shell({ username, onLogout }) {
         dueCount={dueCount}
         autoListen={prefs.autoListen}
         voiceInput={voiceInput}
-        lang={prefs.explainLang}
+        lang={explainLang}
         aiEnabled={aiEnabled}
         loadError={loadError}
         onStart={() => startConversation()}
@@ -344,7 +343,7 @@ function Shell({ username, onLogout }) {
       <ProgressPage
         progress={progress}
         placement={placement}
-        lang={prefs.explainLang}
+        lang={explainLang}
         openId={progressOpen}
         onOpen={setProgressOpen}
         onCloseConversation={closeProgressConversation}
@@ -394,9 +393,9 @@ function Shell({ username, onLogout }) {
       <Welcome
         open={showWelcome}
         username={username}
-        explainLang={prefs.explainLang}
+        explainLang={explainLang}
         voiceInput={voiceInput}
-        onExplainLang={(explainLang) => update({ explainLang })}
+        onExplainLang={(lang) => update({ explainLang: lang, explainLangChosen: true })}
         onDone={finishWelcome}
       />
 
@@ -408,7 +407,7 @@ function Shell({ username, onLogout }) {
         open={testOpen}
         onClose={() => setTestOpen(false)}
         voiceInput={voiceInput}
-        lang={prefs.explainLang}
+        lang={explainLang}
         onDone={(r) =>
           // A rough estimate that was not saved leaves the learner's level as it was.
           r.saved !== false &&

@@ -6,6 +6,7 @@ import Toggle from '../../components/ui/Toggle';
 import { LANGUAGES, resolveLanguage } from '../../i18n';
 import { canRecord } from '../../lib/recording';
 import { hasRecognition } from '../../lib/speech';
+import { explainLanguage } from '../../lib/storage';
 import { Row, Section } from './SetRow';
 import VoicePicker from './VoicePicker';
 import './settings.css';
@@ -18,7 +19,7 @@ const GOALS = [5, 10, 20]; // sentences a day
  * voiceInput: the recognizer in use (null: none works here).
  */
 export default function SettingsPage({ prefs, update, voices, config, voiceInput, onFeedback }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const available = {
     auto: true,
     browser: hasRecognition(),
@@ -49,8 +50,8 @@ export default function SettingsPage({ prefs, update, voices, config, voiceInput
           >
             <Segmented
               label={t('settings.explain')}
-              value={prefs.explainLang}
-              onChange={(v) => update({ explainLang: v })}
+              value={explainLanguage(prefs, i18n.language)}
+              onChange={(v) => update({ explainLang: v, explainLangChosen: true })}
               options={languages}
             />
           </Row>
