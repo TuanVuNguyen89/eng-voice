@@ -28,6 +28,21 @@ export function englishVoices() {
     .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
 }
 
+// Sao's voice when the learner has not picked one. Left to itself the browser may take a novelty
+// voice (Chrome and Edge on a Mac start with "Albert"), so: a natural-sounding US voice if there is
+// one, else any US voice, else any English one.
+const PREFERRED = [/natural/i, /^Google US English$/, /^Samantha$/, /^Microsoft (Aria|Jenny|Guy)\b/];
+export function defaultVoice(voices = englishVoices()) {
+  const us = voices.filter((v) => /^en[-_]US$/i.test(v.lang));
+  for (const pool of [us, voices]) {
+    for (const name of PREFERRED) {
+      const found = pool.find((v) => name.test(v.name));
+      if (found) return found;
+    }
+  }
+  return us.find((v) => v.default) || us[0] || voices[0] || null;
+}
+
 // Speaks once and resolves when finished: true if it played to the end (or could not play at all),
 // false if something cut it off (stopSpeaking, or another speak() call). Never repeats on its own.
 export function speak(text, { voiceName, rate = 0.95 } = {}) {
@@ -35,7 +50,8 @@ export function speak(text, { voiceName, rate = 0.95 } = {}) {
     if (!('speechSynthesis' in window) || !text) return resolve(true);
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const voice = speechSynthesis.getVoices().find((v) => v.name === voiceName);
+    const voice =
+      (voiceName && speechSynthesis.getVoices().find((v) => v.name === voiceName)) || defaultVoice();
     if (voice) {
       u.voice = voice;
       u.lang = voice.lang;

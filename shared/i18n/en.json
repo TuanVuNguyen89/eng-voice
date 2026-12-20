@@ -426,7 +426,7 @@
     "title": "Settings",
     "voiceGroup": "Sao's voice",
     "voice": "Voice",
-    "defaultVoice": "Browser default",
+    "defaultVoice": "Automatic",
     "online": "Online",
     "speed": "Speed",
     "handsFree": "Hands-free",

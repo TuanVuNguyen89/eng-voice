@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '../../components/ui/Icon';
-import { speak } from '../../lib/speech';
+import { defaultVoice, speak } from '../../lib/speech';
 
 // "Daniel (en-GB)" and "Microsoft Aria Online (Natural) - English (United States)" → the name alone.
 const shortName = (name) =>
@@ -43,9 +43,10 @@ export default function VoicePicker({ voices, value, rate, onChange }) {
   }, [voices, uiLang]);
 
   const current = voices.find((v) => v.name === value);
+  const auto = defaultVoice(voices); // the voice "Automatic" speaks with
   const summary = value
     ? `${shortName(value)}${current ? ` · ${regionName(current.lang, uiLang)}` : ''}`
-    : t('settings.defaultVoice');
+    : `${t('settings.defaultVoice')}${auto ? ` · ${shortName(auto.name)}` : ''}`;
 
   function pick(name) {
     onChange(name);
@@ -87,7 +88,7 @@ export default function VoicePicker({ voices, value, rate, onChange }) {
       </div>
       {open && (
         <div className="voice-list" id={listId} role="radiogroup" aria-labelledby={`${listId}-label`}>
-          {option('', t('settings.defaultVoice'))}
+          {option('', t('settings.defaultVoice'), auto ? shortName(auto.name) : '')}
           {groups.map(([region, list]) => (
             <div key={region} className="voice-group" role="presentation">
               <p className="voice-region" aria-hidden="true">

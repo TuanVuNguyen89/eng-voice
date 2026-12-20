@@ -12,10 +12,12 @@ const MODES = ['sentences', 'mistakes', 'pairs'];
 /**
  * The Practice screen: read one sentence at a time and let Sao check it. Three kinds:
  * the topic's sentences, the learner's own mistakes, and sounds that are easy to confuse.
+ * explainLang: the language of the tips ('vi' or 'en').
  */
 export default function PracticePage({
   topic,
   voiceInput,
+  explainLang,
   mastered,
   onMastered,
   suggestedLevel,
@@ -49,6 +51,7 @@ export default function PracticePage({
               <SentencePractice
                 topic={topic}
                 voiceInput={voiceInput}
+                explainLang={explainLang}
                 mastered={mastered}
                 onMastered={onMastered}
                 suggestedLevel={suggestedLevel}
@@ -60,7 +63,13 @@ export default function PracticePage({
             {mode === 'mistakes' && (
               <MistakeDrills voiceInput={voiceInput} onScore={(s) => setCheer(s === 100)} />
             )}
-            {mode === 'pairs' && <SoundPairs voiceInput={voiceInput} onScore={(s) => setCheer(s === 100)} />}
+            {mode === 'pairs' && (
+              <SoundPairs
+                voiceInput={voiceInput}
+                explainLang={explainLang}
+                onScore={(s) => setCheer(s === 100)}
+              />
+            )}
           </div>
         </div>
       </div>
