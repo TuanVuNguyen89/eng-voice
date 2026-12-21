@@ -254,3 +254,12 @@ test("the free plan's day limit has its own message", async () => {
   const vi = createApi({ limitMessage: (which) => `vi:${which}` });
   await assert.rejects(vi.getConfig(), { status: 429, limit: 'day', plan: 'free', message: 'vi:dayFree' });
 });
+
+test('postTurn says when the sentence was typed, and only then', async () => {
+  const calls = fakeFetch(200, {});
+  const api = createApi({});
+  await api.postTurn('s1', 'spoken', null, 'vi');
+  await api.postTurn('s1', 'typed', null, 'vi', true);
+  assert.equal(calls[0].init.body.get('typed'), null);
+  assert.equal(calls[1].init.body.get('typed'), 'true');
+});

@@ -256,6 +256,7 @@ export interface Api {
     text: string,
     audio?: unknown,
     lang?: ExplainLang,
+    typed?: boolean, // typed, not spoken: no pronunciation tips
   ): Promise<{
     user_message: Message;
     assistant_message: Message;
