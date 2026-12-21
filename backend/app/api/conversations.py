@@ -283,6 +283,7 @@ def add_turn(
     text: str = Form(...),
     audio: UploadFile | None = File(None),
     lang: Lang = Form("en"),
+    typed: bool = Form(False),  # typed instead of spoken: Sao gives no pronunciation tips
     user: User = Depends(current_user),
     db: DBSession = Depends(get_db),
 ):
@@ -307,10 +308,10 @@ def add_turn(
             level = latest_level(db, user)
             db.commit()  # hand the connection back to the pool while the AI answers
             if scenario:
-                out = roleplay(history, scenario, lang, level)
+                out = roleplay(history, scenario, lang, level, typed=typed)
             else:
                 opening_line = next((m.text for m in s.messages if m.role == "assistant"), topic["starter"])
-                out = chat(history, topic["name"], opening_line, lang, level)
+                out = chat(history, topic["name"], opening_line, lang, level, typed=typed)
         else:
             turn_index = sum(1 for m in s.messages if m.role == "assistant")
             if scenario:  # its scripted lines, in order: the scene goes on without the AI

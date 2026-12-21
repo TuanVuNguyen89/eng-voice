@@ -148,11 +148,13 @@ export function createApi({ origin = '', appendAudio, limitMessage }) {
     // lang: 'en' or 'vi', the language of the coach's explanations (the server's default is English).
     getReview: (id, lang) => request(`/sessions/${id}/review${lang ? `?lang=${lang}` : ''}`),
 
-    postTurn(sessionId, text, audio, lang) {
+    // typed: the learner typed the sentence instead of saying it, so Sao gives no pronunciation tips.
+    postTurn(sessionId, text, audio, lang, typed = false) {
       const form = new FormData();
       form.append('text', text);
       if (audio) appendAudio(form, audio);
       if (lang) form.append('lang', lang);
+      if (typed) form.append('typed', 'true');
       return request(`/sessions/${sessionId}/turns`, { method: 'POST', body: form });
     },
 
