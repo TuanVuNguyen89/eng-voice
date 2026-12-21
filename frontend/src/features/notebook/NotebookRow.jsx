@@ -10,6 +10,7 @@ import { useVocab } from '../../state/vocab';
 /**
  * One notebook item: the English (a correction shows what was said, struck through), its meaning
  * or note, the Vietnamese explanation (or a button to ask for one), when it is due, listen, delete.
+ * On a phone the last three go on a line of their own, so the words keep the row's full width.
  */
 export default function NotebookRow({ item, now, aiEnabled, onDelete }) {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ export default function NotebookRow({ item, now, aiEnabled, onDelete }) {
 
   const due = isDue(item, now);
   return (
-    <li className="row">
+    <li className="row nb-row">
       <div className="row-main">
         <p className="row-title">
           {item.text}
@@ -51,22 +52,24 @@ export default function NotebookRow({ item, now, aiEnabled, onDelete }) {
           </p>
         )}
       </div>
-      <span
-        className={`due ${due ? 'now' : ''}`}
-        title={t('notebook.dueTitle', { when: dueText(t, item, now) })}
-      >
-        {due ? t('notebook.due') : dueText(t, item, now)}
-      </span>
-      <ListenButton text={item.text} />
-      <button
-        type="button"
-        className="icon-btn press"
-        aria-label={t('notebook.deleteLabel', { text: item.text })}
-        title={t('common.delete')}
-        onClick={onDelete}
-      >
-        <Icon name="trash" size="sm" />
-      </button>
+      <div className="nb-actions">
+        <span
+          className={`due ${due ? 'now' : ''}`}
+          title={t('notebook.dueTitle', { when: dueText(t, item, now) })}
+        >
+          {due ? t('notebook.due') : dueText(t, item, now)}
+        </span>
+        <ListenButton text={item.text} />
+        <button
+          type="button"
+          className="icon-btn press"
+          aria-label={t('notebook.deleteLabel', { text: item.text })}
+          title={t('common.delete')}
+          onClick={onDelete}
+        >
+          <Icon name="trash" size="sm" />
+        </button>
+      </div>
     </li>
   );
 }
