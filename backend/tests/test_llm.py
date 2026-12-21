@@ -175,3 +175,34 @@ def test_placement_sends_both_parts(ai):
         'Part 1\n- target: "My name is Lan." | heard: "my name is lan" | score: 100\n'
         "Part 2\n- Q: Tell me about you.\n  A: I am a student\n- Q: Why?\n  A: (no answer)"
     )
+
+
+TIP = {"word": "ship", "tip": "Short /ɪ/."}
+
+
+def test_a_spoken_message_is_a_transcript_and_keeps_its_pronunciation_tips(ai):
+    ai.handler = lambda r: completion({"reply": "ok", "pronunciation_tips": [TIP]})
+    out = llm.chat([{"role": "user", "content": "I like sheep"}], "Food", "Hi")
+    system = json.loads(ai.requests[0].read())["messages"][0]["content"]
+    assert "speech-to-text transcript" in system and "typed" not in system
+    assert "{source}" not in system
+    assert out["feedback"]["tips"] == [TIP]
+
+
+def test_a_typed_message_gets_no_pronunciation_tips(ai):
+    ai.handler = lambda r: completion({"reply": "ok", "pronunciation_tips": [TIP]})
+    out = llm.chat([{"role": "user", "content": "I like sheep"}], "Food", "Hi", typed=True)
+    system = json.loads(ai.requests[0].read())["messages"][0]["content"]
+    assert "typed their last message" in system and "speech-to-text" not in system
+    assert out["feedback"]["tips"] == []  # even when the AI gives some
+
+
+def test_a_typed_role_play_message_gets_no_pronunciation_tips(ai):
+    ai.handler = lambda r: completion({"reply": "ok", "goals_done": [1], "pronunciation_tips": [TIP]})
+    spoken = llm.roleplay([{"role": "user", "content": "A latte"}], SCENARIO)
+    typed = llm.roleplay([{"role": "user", "content": "A latte"}], SCENARIO, typed=True)
+    first, second = (json.loads(r.read())["messages"][0]["content"] for r in ai.requests)
+    assert "speech-to-text" in first and "typed their last message" in second
+    assert "{source}" not in first and "{source}" not in second
+    assert spoken["feedback"]["tips"] == [TIP] and typed["feedback"]["tips"] == []
+    assert typed["goals_done"] == [0]

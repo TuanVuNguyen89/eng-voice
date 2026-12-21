@@ -12,12 +12,29 @@ class LLMError(Exception):
 SYSTEM_TEMPLATE = """You are a friendly English speaking partner and pronunciation coach for a Vietnamese learner.
 Topic: {topic}. Opening line you used: "{starter}". Stay on this topic.
 Reply in English with 1-3 short sentences that sound natural when spoken aloud, then ask one follow-up question.
-The learner's message is a speech-to-text transcript. If a word looks like a plausible mishearing of a similar-sounding word, treat it as a possible pronunciation issue (e.g. "ship" vs "sheep", "three" vs "tree").
+{source}
 Review the learner's LAST message and return ONLY a JSON object with this shape:
 {{"reply": string, "score": integer 0-100 (overall clarity and grammar of the last message),
  "corrections": [{{"said": string, "better": string, "why": string}}],
  "pronunciation_tips": [{{"word": string, "tip": string}}]}}
 {explain} Use empty arrays if nothing needs fixing."""
+
+# Where the learner's last message came from. Spoken: a speech-to-text transcript, where a
+# mishearing may point to a pronunciation issue. Typed: a misspelling is only a typo, and nothing
+# about pronunciation can be told from it.
+SOURCE_SPOKEN = (
+    "The learner's message is a speech-to-text transcript. If a word looks like a plausible mishearing of a "
+    'similar-sounding word, treat it as a possible pronunciation issue (e.g. "ship" vs "sheep", "three" vs "tree").'
+)
+SOURCE_TYPED = (
+    "The learner typed their last message instead of saying it: correct grammar and word choice, treat a "
+    "misspelling as a typo (not a pronunciation issue), and leave pronunciation_tips empty."
+)
+
+
+def source_hint(typed: bool) -> str:
+    return SOURCE_TYPED if typed else SOURCE_SPOKEN
+
 
 # The learner's level from the placement test (CEFR), so Sao speaks at a level they can follow.
 LEVEL_HINT = (
@@ -35,7 +52,7 @@ Stay in character: reply in English with 1-3 short, natural sentences, as {sao_r
 The learner has these goals:
 {goals}
 After the learner's LAST message, list which goals are now complete (counting earlier messages too); when all are done, close the scene politely.
-The learner's message is a speech-to-text transcript; a word that looks like a mishearing may be a pronunciation issue.
+{source}
 Return ONLY a JSON object:
 {{"reply": string, "goals_done": [integer goal numbers, starting at 1], "score": integer 0-100 (clarity and grammar of the last message),
  "corrections": [{{"said": string, "better": string, "why": string}}],
@@ -143,25 +160,43 @@ def _complete_json(messages: list[dict], temperature: float) -> dict:
     return data
 
 
+def _without_tips(out: dict, typed: bool) -> dict:
+    """A typed message says nothing about pronunciation, whatever the AI answered."""
+    if typed:
+        out["feedback"]["tips"] = []
+    return out
+
+
 def chat(
-    history: list[dict], topic_name: str, starter: str, lang: str = "en", level: str | None = None
+    history: list[dict],
+    topic_name: str,
+    starter: str,
+    lang: str = "en",
+    level: str | None = None,
+    typed: bool = False,
 ) -> dict:
     """history: [{"role": "user"|"assistant", "content": str}], last item is the learner's newest message.
 
     level: the learner's CEFR level from the placement test, if they took it.
+    typed: the newest message was typed, not spoken: no pronunciation tips.
     """
-    system = SYSTEM_TEMPLATE.format(topic=topic_name, starter=starter, explain=EXPLAIN[lang]) + level_hint(
-        level
-    )
+    system = SYSTEM_TEMPLATE.format(
+        topic=topic_name, starter=starter, explain=EXPLAIN[lang], source=source_hint(typed)
+    ) + level_hint(level)
     messages = [
         {"role": "system", "content": system},
         *history[-12:],
     ]
-    return _normalize(_complete_json(messages, temperature=0.7))
+    return _without_tips(_normalize(_complete_json(messages, temperature=0.7)), typed)
 
 
-def roleplay(history: list[dict], scenario: dict, lang: str = "en", level: str | None = None) -> dict:
-    """One turn of a role-play (see scenarios.json). Adds goals_done: 0-based indexes of completed goals."""
+def roleplay(
+    history: list[dict], scenario: dict, lang: str = "en", level: str | None = None, typed: bool = False
+) -> dict:
+    """One turn of a role-play (see scenarios.json). Adds goals_done: 0-based indexes of completed goals.
+
+    typed: the newest message was typed, not spoken: no pronunciation tips.
+    """
     goals = scenario["goals"]
     system = ROLEPLAY_TEMPLATE.format(
         sao_role=scenario["sao_role"],
@@ -170,9 +205,10 @@ def roleplay(history: list[dict], scenario: dict, lang: str = "en", level: str |
         opening=scenario["opening"],
         goals="\n".join(f"{i}. {g}" for i, g in enumerate(goals, 1)),
         explain=EXPLAIN[lang],
+        source=source_hint(typed),
     ) + level_hint(level)
     data = _complete_json([{"role": "system", "content": system}, *history[-16:]], temperature=0.7)
-    out = _normalize(data)
+    out = _without_tips(_normalize(data), typed)
     done = data.get("goals_done") if isinstance(data.get("goals_done"), list) else []
     numbers = {_goal_number(n) for n in done} - {None}
     out["goals_done"] = sorted({n - 1 for n in numbers} & set(range(len(goals))))
