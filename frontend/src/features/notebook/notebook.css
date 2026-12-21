@@ -15,6 +15,29 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+/* when it is due, listen, delete: beside the words, or under them on a phone */
+.nb-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .nb-row {
+    flex-wrap: wrap;
+  }
+  .nb-row .row-main {
+    flex-basis: 100%;
+  }
+  .nb-actions {
+    flex-basis: 100%;
+    gap: 4px;
+    margin: 2px 0 -6px;
+  }
+  .nb-actions .due {
+    margin-right: auto;
+  }
+}
 .due {
   font-size: 12px;
   font-weight: 500;
