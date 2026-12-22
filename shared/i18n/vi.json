@@ -771,7 +771,7 @@
       "goals": ["Nói chiếc áo có vấn đề gì", "Nói bạn mua khi nào", "Xin hoàn tiền hoặc đổi cỡ khác"]
     },
     "interview": {
-      "name": "Phỏng vấn xin việc",
+      "name": "Vào phòng phỏng vấn",
       "sao": "người phỏng vấn",
       "you": "ứng viên",
       "goals": [
