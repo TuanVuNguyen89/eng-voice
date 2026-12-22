@@ -8,7 +8,8 @@ import { agoText } from '../../i18n/format';
 
 /**
  * "Pick up where you left off" on Talk's start screen: the topic or role-play, how many sentences,
- * how long ago, Sao's last line, and Continue. The ✕ hides it for good (the conversation stays in
+ * how long ago (on the topic's line, so the heading keeps one line on a phone), Sao's last line,
+ * and Continue. The ✕ hides it for good (the conversation stays in
  * Progress). session: from GET /sessions/latest.
  */
 export default function ResumeCard({ session, onContinue, onDismiss }) {
@@ -30,7 +31,6 @@ export default function ResumeCard({ session, onContinue, onDismiss }) {
         <h2 id={titleId} className="resume-title">
           {t('resume.title')}
         </h2>
-        <span className="resume-ago">{agoText(i18n.language, session.last_active_at, now)}</span>
         <button
           type="button"
           className="icon-btn resume-x press"
@@ -46,6 +46,7 @@ export default function ResumeCard({ session, onContinue, onDismiss }) {
         {goals > 0 && (
           <span>{t('resume.goals', { done: scenario.goals_done?.length || 0, total: goals })}</span>
         )}
+        <span className="resume-ago">{agoText(i18n.language, session.last_active_at, now)}</span>
       </p>
       {session.last_reply && (
         <p className="resume-quote">
