@@ -29,3 +29,12 @@ test('every role-play has its name, roles and goals in both languages', () => {
     assert.equal(v.goals.length, s.goals.length, `vi goals: ${s.id}`);
   }
 });
+
+test('no role-play has the name of a topic, in either language', () => {
+  for (const lang of [en, vi]) {
+    const topicNames = new Set(Object.values(lang.topicNames).map((n) => n.toLowerCase()));
+    for (const [id, r] of Object.entries(lang.roleplay)) {
+      assert.ok(!topicNames.has(r.name.toLowerCase()), `${id}: ${r.name}`);
+    }
+  }
+});

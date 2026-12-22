@@ -753,13 +753,13 @@
       "goals": ["Nói bạn đã đặt phòng và cho biết tên", "Hỏi mấy giờ có bữa sáng", "Hỏi mật khẩu Wi-Fi"]
     },
     "doctor": {
-      "name": "Đi khám bác sĩ",
+      "name": "Kể bệnh với bác sĩ",
       "sao": "bác sĩ",
       "you": "bệnh nhân thấy không khoẻ",
       "goals": ["Kể hai triệu chứng", "Nói bạn bị ốm bao lâu rồi", "Hỏi uống thuốc mấy lần"]
     },
     "directions": {
-      "name": "Hỏi đường",
+      "name": "Hỏi đường khi bị lạc",
       "sao": "một người dân thân thiện",
       "you": "khách du lịch đang tìm ga tàu",
       "goals": ["Hỏi đường tới ga tàu", "Hỏi xa bao nhiêu hoặc đi mất bao lâu", "Cảm ơn và nhắc lại cách đi"]
@@ -771,7 +771,7 @@
       "goals": ["Nói chiếc áo có vấn đề gì", "Nói bạn mua khi nào", "Xin hoàn tiền hoặc đổi cỡ khác"]
     },
     "interview": {
-      "name": "Phỏng vấn xin việc",
+      "name": "Vào phòng phỏng vấn",
       "sao": "người phỏng vấn",
       "you": "ứng viên",
       "goals": [
