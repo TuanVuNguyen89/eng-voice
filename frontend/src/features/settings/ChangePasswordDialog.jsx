@@ -79,7 +79,11 @@ export default function ChangePasswordDialog({ open, onClose, username }) {
               onChange={set('next')}
               autoComplete="new-password"
               required
+              aria-describedby="new-password-rule"
             />
+            <small className="field-hint" id="new-password-rule">
+              {t('auth.passwordRule')}
+            </small>
           </label>
           <label className="field">
             {t('account.confirm')}
