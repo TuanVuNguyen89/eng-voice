@@ -753,7 +753,7 @@
       "goals": ["Nói bạn đã đặt phòng và cho biết tên", "Hỏi mấy giờ có bữa sáng", "Hỏi mật khẩu Wi-Fi"]
     },
     "doctor": {
-      "name": "Đi khám bác sĩ",
+      "name": "Kể bệnh với bác sĩ",
       "sao": "bác sĩ",
       "you": "bệnh nhân thấy không khoẻ",
       "goals": ["Kể hai triệu chứng", "Nói bạn bị ốm bao lâu rồi", "Hỏi uống thuốc mấy lần"]
