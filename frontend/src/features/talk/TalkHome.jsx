@@ -32,7 +32,7 @@ export default function TalkHome({
       <Scene sao={{ x: 20, y: 12, size: 96 }} say={t('home.hello', { name: username })} />
       <div className="screen-scroll">
         <section className="hero center" data-stagger>
-          <Badge withSao live="on">
+          <Badge withSao live="ready">
             {t('home.badge')}
           </Badge>
           <h1 className="h1">

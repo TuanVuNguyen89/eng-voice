@@ -120,13 +120,18 @@
   background: #22c55e;
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
 }
+/* green and still: ready; green and pulsing: listening or speaking; amber: thinking */
+.badge-dot.on {
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
 .badge-dot.busy {
   background: #f59e0b;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
-.badge-dot.idle {
-  background: var(--faint);
-  box-shadow: none;
+@keyframes dot-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.08);
+  }
 }
 
 /* ---------- panel, segmented, search, score ---------- */
