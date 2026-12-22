@@ -2,7 +2,8 @@ import Mascot from '../brand/Mascot';
 
 /**
  * The grey pill above a title. withSao: Sao's face at the start.
- * live: a dot at the end, green while Sao is active ('on'), amber while busy ('busy').
+ * live: a dot at the end: green when Sao is ready ('ready'), green and pulsing while Sao listens or
+ * speaks ('on'), amber while busy ('busy').
  */
 export default function Badge({ withSao = false, live, children }) {
   return (
