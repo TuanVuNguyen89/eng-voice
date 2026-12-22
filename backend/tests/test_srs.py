@@ -8,7 +8,8 @@ NOW = dt.datetime(2026, 12, 10, 14, 30, tzinfo=dt.UTC)
 
 
 def test_new_item_intervals():
-    assert srs.intervals(2.5, 0, 0) == {"again": 0, "hard": 1, "good": 1, "easy": 4}
+    # every grade a different wait, so the four buttons never offer the same thing
+    assert srs.intervals(2.5, 0, 0) == {"again": 0, "hard": 1, "good": 2, "easy": 4}
 
 
 def test_intervals_grow_and_stay_in_order():
@@ -16,10 +17,10 @@ def test_intervals_grow_and_stay_in_order():
     seen = []
     for _ in range(6):
         days = srs.intervals(state["ease"], state["interval"], state["reps"])
-        assert days["again"] < days["hard"] < days["good"] < days["easy"] or state["reps"] == 0
+        assert days["again"] < days["hard"] < days["good"] < days["easy"]
         state = srs.schedule(**state, grade="good")
         seen.append(state["interval"])
-    assert seen == [1, 3, 8, 20, 50, 125]
+    assert seen == [2, 3, 8, 20, 50, 125]
     assert state["reps"] == 6
 
 
