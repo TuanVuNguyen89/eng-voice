@@ -105,9 +105,11 @@ export default function LoginPage({ onAuthed }) {
               { value: 'register', label: t('auth.createAccount') },
             ]}
           />
-          <label className="field">
-            {t('auth.username')}
+          {/* hints sit outside the labels, so the fields keep their plain names */}
+          <div className="field">
+            <label htmlFor={`${formId}-username`}>{t('auth.username')}</label>
             <input
+              id={`${formId}-username`}
               className="input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -122,7 +124,7 @@ export default function LoginPage({ onAuthed }) {
                 {t('auth.usernameHint')}
               </small>
             )}
-          </label>
+          </div>
           <div className="field">
             <label htmlFor={`${formId}-password`}>{t('auth.password')}</label>
             <div className="password">
@@ -133,6 +135,7 @@ export default function LoginPage({ onAuthed }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={registering ? 'new-password' : 'current-password'}
+                aria-describedby={registering ? `${formId}-password-hint` : undefined}
               />
               <button
                 type="button"
@@ -144,6 +147,11 @@ export default function LoginPage({ onAuthed }) {
                 {showPassword ? t('auth.hide') : t('auth.show')}
               </button>
             </div>
+            {registering && (
+              <small className="field-hint" id={`${formId}-password-hint`}>
+                {t('auth.passwordRule')}
+              </small>
+            )}
           </div>
           <label className="check">
             <input

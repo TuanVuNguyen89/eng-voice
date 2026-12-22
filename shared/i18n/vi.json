@@ -56,6 +56,7 @@
     "hide": "Ẩn",
     "showPassword": "Hiện mật khẩu",
     "usernameHint": "3–32 ký tự: chữ, số, dấu _ . -",
+    "passwordRule": "Ít nhất 6 ký tự.",
     "badUsername": "Tên đăng nhập gồm 3–32 ký tự: chữ không dấu, số, dấu _ . - (không có khoảng trắng).",
     "wrong": "Sai tên đăng nhập hoặc mật khẩu. Kiểm tra lại rồi thử nhé.",
     "taken": "Tên này có người dùng rồi. Thử thêm số hoặc tên lớp của bạn nhé.",
