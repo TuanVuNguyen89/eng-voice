@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
@@ -20,6 +20,7 @@ export default function ChangePasswordDialog({ open, onClose, username }) {
     }
   }, [open]);
 
+  const nextId = useId();
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   async function save(e) {
@@ -70,21 +71,23 @@ export default function ChangePasswordDialog({ open, onClose, username }) {
               required
             />
           </label>
-          <label className="field">
-            {t('account.new')}
+          {/* the rule sits outside the label, so the field's name stays "New password" */}
+          <div className="field">
+            <label htmlFor={nextId}>{t('account.new')}</label>
             <input
+              id={nextId}
               className="input"
               type="password"
               value={form.next}
               onChange={set('next')}
               autoComplete="new-password"
               required
-              aria-describedby="new-password-rule"
+              aria-describedby={`${nextId}-rule`}
             />
-            <small className="field-hint" id="new-password-rule">
+            <small className="field-hint" id={`${nextId}-rule`}>
               {t('auth.passwordRule')}
             </small>
-          </label>
+          </div>
           <label className="field">
             {t('account.confirm')}
             <input
