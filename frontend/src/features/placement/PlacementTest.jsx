@@ -223,7 +223,12 @@ export default function PlacementTest({ open, onClose, voiceInput, lang, onDone 
           <Button variant="ghost" onClick={() => setIndex((i) => i - 1)} disabled={index === 0 || sending}>
             {t('placement.back')}
           </Button>
-          <Button onClick={next} disabled={listening || sending}>
+          {/* Skipping is possible but not the suggestion: until there is an answer it is secondary. */}
+          <Button
+            variant={last || answer.trim() ? 'primary' : 'ghost'}
+            onClick={next}
+            disabled={listening || sending}
+          >
             {sending
               ? t('placement.rating')
               : last
