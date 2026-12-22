@@ -19,7 +19,7 @@ import MissionBar from './MissionBar';
 import { useVoiceTurns } from './useVoiceTurns';
 
 const BADGE = {
-  idle: ['talk.badge.ready', 'idle'],
+  idle: ['talk.badge.ready', 'ready'],
   listening: ['talk.badge.listening', 'on'],
   transcribing: ['talk.badge.thinking', 'busy'],
   thinking: ['talk.badge.thinking', 'busy'],
