@@ -57,6 +57,7 @@
     "hide": "Hide",
     "showPassword": "Show password",
     "usernameHint": "3–32 characters: letters, digits, _ . -",
+    "passwordRule": "At least 6 characters.",
     "badUsername": "Usernames are 3–32 characters: letters, digits, _ . - (no spaces).",
     "wrong": "Wrong username or password. Check them and try again.",
     "taken": "That username is taken. Try adding a number or your class.",
