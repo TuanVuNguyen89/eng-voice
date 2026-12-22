@@ -28,6 +28,7 @@ export default function PlacementTest({ open, onClose, voiceInput, lang, onDone 
   const [answers, setAnswers] = useState({});
   const [listening, setListening] = useState(false);
   const [error, setError] = useState(null);
+  const [typing, setTyping] = useState(false); // the learner asked to type instead of recording
   const [result, setResult] = useState(null);
   const alive = useRef(true);
 
@@ -191,17 +192,27 @@ export default function PlacementTest({ open, onClose, voiceInput, lang, onDone 
             </Button>
           )}
         </div>
-        <label className="field">
-          {voiceInput ? t('placement.heardLabel') : t('placement.answerLabel')}
-          <textarea
-            className="input"
-            rows={step.kind === 'read' ? 2 : 4}
-            value={answer}
-            maxLength={2000}
-            onChange={(e) => setAnswer(e.target.value)}
-            disabled={sending}
-          />
-        </label>
+        {/* With a microphone, the text box shows what Sao heard, once there is something to fix;
+            typing stays one click away. */}
+        {!voiceInput || answer || error || typing ? (
+          <label className="field">
+            {voiceInput && !typing ? t('placement.heardLabel') : t('placement.answerLabel')}
+            <textarea
+              className="input"
+              rows={step.kind === 'read' ? 2 : 4}
+              value={answer}
+              maxLength={2000}
+              onChange={(e) => setAnswer(e.target.value)}
+              disabled={sending}
+            />
+          </label>
+        ) : (
+          <p className="pt-type">
+            <Button variant="text" icon="keyboard" onClick={() => setTyping(true)} disabled={listening}>
+              {t('placement.typeInsteadButton')}
+            </Button>
+          </p>
+        )}
         {error && (
           <p className="notice" role="alert">
             {voiceErrorText(t, error)}
@@ -212,7 +223,12 @@ export default function PlacementTest({ open, onClose, voiceInput, lang, onDone 
           <Button variant="ghost" onClick={() => setIndex((i) => i - 1)} disabled={index === 0 || sending}>
             {t('placement.back')}
           </Button>
-          <Button onClick={next} disabled={listening || sending}>
+          {/* Skipping is possible but not the suggestion: until there is an answer it is secondary. */}
+          <Button
+            variant={last || answer.trim() ? 'primary' : 'ghost'}
+            onClick={next}
+            disabled={listening || sending}
+          >
             {sending
               ? t('placement.rating')
               : last

@@ -62,3 +62,8 @@
 .pt-step .card-ask {
   text-align: center;
 }
+/* "Or type your answer", under the record button until there is something to fix */
+.pt-type {
+  margin-top: -6px;
+  text-align: center;
+}
