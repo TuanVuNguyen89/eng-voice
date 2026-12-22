@@ -133,6 +133,7 @@ export default function LoginPage({ onAuthed }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={registering ? 'new-password' : 'current-password'}
+                aria-describedby={registering ? `${formId}-password-hint` : undefined}
               />
               <button
                 type="button"
@@ -144,6 +145,11 @@ export default function LoginPage({ onAuthed }) {
                 {showPassword ? t('auth.hide') : t('auth.show')}
               </button>
             </div>
+            {registering && (
+              <small className="field-hint" id={`${formId}-password-hint`}>
+                {t('auth.passwordRule')}
+              </small>
+            )}
           </div>
           <label className="check">
             <input
