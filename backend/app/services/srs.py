@@ -18,8 +18,8 @@ RELEARN = dt.timedelta(minutes=10)
 
 def intervals(ease: float, interval: int, reps: int) -> dict[str, int]:
     """Days until the next review for each grade (0: again, in ten minutes)."""
-    if reps == 0:  # new, or forgotten last time
-        good = 1
+    if reps == 0:  # new, or forgotten last time: each grade its own day (hard 1, good 2, easy 4)
+        good = 2
         hard = 1
         easy = 4
     else:
